@@ -1,0 +1,13 @@
+# Kolej Live - Pasażerski asystent kolejowy PWA (KM / SKM Warszawa)
+# Copyright (C) 2026 Kolej Live Contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+services:
+  kolej-pwa:
+    build: .
+    container_name: kolej-pwa
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - PYTHONUNBUFFERED=1

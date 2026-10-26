@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0284c7" />
+      <stop offset="100%" stop-color="#0f172a" />
+    </linearGradient>
+    <linearGradient id="train-accent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#eab308" />
+      <stop offset="50%" stop-color="#ef4444" />
+      <stop offset="100%" stop-color="#22c55e" />
+    </linearGradient>
+  </defs>
+  <!-- Background with rounded corners -->
+  <rect width="512" height="512" rx="100" fill="url(#bg)" />
+  
+  <!-- Train tracks -->
+  <line x1="80" y1="440" x2="432" y2="440" stroke="#475569" stroke-width="12" stroke-linecap="round" />
+  <line x1="120" y1="460" x2="392" y2="460" stroke="#334155" stroke-width="8" stroke-linecap="round" />
+  
+  <!-- Train Front Body -->
+  <rect x="136" y="90" width="240" height="300" rx="40" fill="#f8fafc" />
+  
+  <!-- Windshield -->
+  <rect x="160" y="120" width="192" height="110" rx="20" fill="#0f172a" />
+  <!-- Windshield reflection -->
+  <path d="M 175 130 L 260 130 L 220 215 L 175 215 Z" fill="#38bdf8" opacity="0.3" />
+  
+  <!-- Tri-color stripe (SKM/KM accent) -->
+  <rect x="136" y="250" width="240" height="20" fill="url(#train-accent)" />
+  
+  <!-- Headlights -->
+  <circle cx="180" cy="330" r="22" fill="#fbbf24" filter="drop-shadow(0px 0px 8px #fef08a)" />
+  <circle cx="332" cy="330" r="22" fill="#fbbf24" filter="drop-shadow(0px 0px 8px #fef08a)" />
+  <circle cx="256" cy="105" r="14" fill="#f8fafc" />
+  
+  <!-- Grille / Bumper -->
+  <rect x="196" y="325" width="120" height="10" rx="5" fill="#94a3b8" />
+  <rect x="216" y="345" width="80" height="8" rx="4" fill="#94a3b8" />
+  
+  <!-- Underbody Coupler -->
+  <rect x="240" y="390" width="32" height="30" rx="6" fill="#334155" />
+</svg>

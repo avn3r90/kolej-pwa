@@ -1,0 +1,131 @@
+# Kolej Warszawska – SKM & KM Live (PWA v0.97)
+
+Lekka, nowoczesna aplikacja webowa typu PWA (Progressive Web App) do śledzenia odjazdów na żywo, opóźnień, peronów/torów, wyszukiwarki linii, statystyk dobowych, **ulubionych stacji i tras z serduszkiem (❤️) w Cookies** oraz **powiadomień push o utrudnieniach dla obserwowanych linii** dla **Szybkiej Kolei Miejskiej (SKM)** i **Kolei Mazowieckich (KM)**.
+
+---
+
+## 🚆 Główne Funkcje (Wersja 0.97)
+
+* **Ulubione z symbolem serduszka (❤️) i obsługa Cookies (NOWOŚĆ):** Zastąpiono dotychczasową gwiazdkę eleganckim, czerwonym symbolem serduszka. Przycisk dodawania do ulubionych umieszczono bezpośrednio obok nagłówka stacji kolejowej na tablicy odjazdów oraz przy trasach. Wybory są trwale przechowywane w ciasteczkach (`document.cookie`, 365 dni) z automatyczną synchronizacją z pamięcią urządzenia.
+* **Szybki dostęp do ulubionych w nagłówku (NOWOŚĆ):** W prawym górnym rogu obok dzwonka powiadomień dodano przycisk z serduszkiem otwierający z dowolnego miejsca okno ulubionych stacji i relacji A ➔ B z 1-klikowym przejściem do tablicy odjazdów.
+* **Naprawa wyszukiwarki mobilnej (NOWOŚĆ):** Całkowicie wyeliminowano nakładanie się na siebie ikonek lupy i przycisku ulubionych na ekranach smartfonów. Pole tekstowe stacji jest czyste, przestronne i w pełni czytelne.
+* **Pełna treść utrudnień i odnośniki WWW:** Na ekranie szczegółów wybranej linii każdy alert prezentuje interaktywne przyciski: **„Pełna treść”** (otwiera modal ze szczegółowym opisem sytuacji na torach) oraz **„Strona www ↗”** (bezpośredni odnośnik do oficjalnego komunikatu na stronie Kolei Mazowieckich / WTP / SKM).
+* **Zoptymalizowany interfejs Desktop (rozszerzony o 60%, 1100px):** Przestronny, nowoczesny układ z 3 kafelkami w 3-kolumnowej siatce dopasowany do szerokich ekranów komputerów z zachowaniem wygody na urządzeniach mobilnych.
+* **Stale widoczne statystyki dobowe:** Panel statystyk połączeń KM i SKM (ukończone, w trasie, przed odjazdem) prezentowany jest bezpośrednio pod kafelkami na ekranie głównym.
+* **Automatyczny powrót po 5 min nieobecności:** Powrót do karty aplikacji po przerwie dłuższej niż 5 minut przywraca ekran główny i odświeża dane w tle.
+* **3 Kafelki wyboru na ekranie głównym:**
+  * **1. Przejazd ze stacji A do B (Planer podróży):** Bezpośrednie połączenia pociągów SKM i KM, czasy odjazdów, czasy jazdy, perony i bieżące opóźnienia.
+  * **2. Szukaj linii (SKM i KM):** Pełny katalog 36 linii (5 SKM + 31 KM), z podziałem na relacje/kierunki oraz schematem stacji i szybkim przejściem do rozkładu.
+  * **3. Rozkład stacji kolejowej (LIVE):** Tablica odjazdów na żywo z peronami, torami i oznaczeniem przewoźników.
+* **Oznaczenia linii na pierwszym miejscu:** Pociągi prezentują w pierwszej kolejności czytelny badge linii (`S1`, `S2`, `S4`, `S40`, `R1`–`R9`, `RL`), a dopiero obok numer taboru/kursu.
+* **6 Motywów Kolorystycznych:**
+  * Ciemny Granat (Domyślny Cyber Neon)
+  * Klasyk Kolejowy (PKP Granat & Złoto)
+  * Mazowiecki (Zieleń i Biel Kolei Mazowieckich)
+  * Warszawski SKM (Czerwień i Żółty ZTM)
+  * Wysoki Kontrast (Czysta Czerń OLED dla maksymalnej czytelności na słońcu)
+  * Jasny Czysty (Nowoczesny, dzienny minimalizm o wysokim kontraście)
+* **Interaktywna Mapa Kolejowa (Leaflet, OpenStreetMap i Google Maps):** Trasa pociągu kreślona jest bezpośrednio po korytarzu torowym przez punkty GPS stacji (zamiast ulicami), z interaktywnymi dymkami godzin odjazdu i peronów. Użytkownik może w Ustawieniach ⚙️ wybrać podkład OpenStreetMap lub Google Maps (oba w trybie in-app z punktami GPS stacji i bezpośrednim linkiem zewnętrznym).
+* **Konfiguracja Autoodświeżania:** Domyślny interwał odświeżania danych na żywo to 1 minuta (zamiast 30s), z możliwością wyboru częstotliwości w Ustawieniach (30s, 1m, 2m, 5m lub tylko ręcznie) oraz ochroną tablicy przed chwilowymi opóźnieniami serwera Bilkom (brak fałszywych komunikatów „Brak odjazdów”).
+* **Ekran Powitalny Aktualizacji (Splash Screen):** Wykrywa nowszą wersję aplikacji, prezentuje dynamiczny pasek postępu ("Aktualizacja...") i bezpośrednio wyświetla pełny rejestr zmian (Changelog).
+* **Inteligentna Selekcja Utrudnień:** Wyświetlane są wyłącznie komunikaty z ostatnich 48 godzin (starsze są automatycznie odrzucane); wpisy z dnia poprzedniego są wyszarzone z tagiem „Wczoraj”, a bieżące wyróżnione na czerwono.
+* **100% Oficjalne Źródła Utrudnień (Zero Facebooka):** Alerty pobierane bezpośrednio z autoryzowanych kanałów WTP, Kolei Mazowieckich i portalu SKM z filtracją nieaktualnych wpisów archiwalnych.
+* **Powiadomienia Push:** Alerty o utrudnieniach na żywo dla wybranych linii kolejowych wysyłane wprost na telefon (ikona dzwonka 🔔).
+* **Historia Wersji (Changelog):** Dostępna bezpośrednio z nagłówka, stopki oraz menu ustawień.
+
+---
+
+## 🔔 Nowość: Powiadomienia Web Push dla wybranych linii
+* Możesz wybrać dokładnie te linie, którymi podróżujesz (np. tylko `S1` i `KM R1` lub `RL`).
+* W tle działa lekki asynchroniczny proces, który co 2 minuty sprawdza komunikaty WTP i Kolei Mazowieckich.
+* Gdy na Twojej linii pojawi się awaria lub utrudnienie, Twój telefon/przeglądarka otrzyma natychmiastowe powiadomienie push (nawet przy zamkniętej aplikacji!).
+
+---
+
+## 🚀 Architektura i Zużycie Zasobów
+* **Backend:** Python 3 (FastAPI + HTTPX + PyWebPush + SQLite) z asynchronicznym cache'em w pamięci RAM.
+* **Frontend:** Czysty Vanilla JS + HTML5 + CSS (zero node_modules, zero webpacka, zero bundlerów).
+* **PWA:** Pełne wsparcie dla instalacji na ekranie telefonu (iOS/Android) z Service Workerem.
+* **Baza danych:** Wbudowane SQLite (`data/push.db`) – zero konfiguracji baz zewnętrznych.
+* **Zużycie RAM na Alpine Linux:** **~30–50 MB**.
+
+---
+
+## 📦 Wdrożenie na Alpine Linux
+
+### Opcja A: Natywnie z OpenRC (Zalecana – najlżejsza)
+
+1. **Zainstaluj wymagane pakiety na Alpine:**
+   ```sh
+   apk update
+   apk add python3 py3-pip caddy git
+   ```
+
+2. **Wypakuj projekt w `/opt/kolej-pwa`:**
+   ```sh
+   mkdir -p /opt/kolej-pwa
+   tar -xzf /opt/kolej-pwa-v0.94.tar.gz -C /opt/kolej-pwa
+   cd /opt/kolej-pwa
+   ```
+
+3. **Utwórz wirtualne środowisko Pythona i zainstaluj zależności:**
+   ```sh
+   python3 -m venv venv
+   ./venv/bin/pip install --no-cache-dir -r requirements.txt
+   ```
+
+4. **Skonfiguruj usługę OpenRC (autostart po restarcie VPS):**
+   ```sh
+   cp openrc-kolej /etc/init.d/kolej
+   chmod +x /etc/init.d/kolej
+   rc-update add kolej default
+   rc-service kolej start
+   ```
+
+5. **Skonfiguruj Caddy (automatyczny darmowy SSL Let's Encrypt – kluczowy dla Web Push):**
+   Edytuj `/etc/caddy/Caddyfile`:
+   ```caddy
+   twoja-domena.pl {
+       reverse_proxy localhost:8000
+       encode gzip zstd
+   }
+   ```
+   Włącz i uruchom Caddy:
+   ```sh
+   rc-update add caddy default
+   rc-service caddy restart
+   ```
+
+---
+
+### Opcja B: Przez Docker Compose
+
+```sh
+apk update && apk add docker docker-compose caddy
+rc-update add docker default
+rc-service docker start
+
+mkdir -p /opt/kolej-pwa && tar -xzf /opt/kolej-pwa-v0.94.tar.gz -C /opt/kolej-pwa
+cd /opt/kolej-pwa
+docker compose up -d --build
+```
+Następnie skonfiguruj Caddy jak w Opcji A.
+
+---
+
+## 📱 Jak włączyć powiadomienia na telefonie?
+1. Otwórz swoją domenę (HTTPS) w przeglądarce w telefonie.
+2. Kliknij ikonę dzwonka 🔔 w prawym górnym rogu nagłówka.
+3. Włącz przełącznik **„Powiadomienia Push w telefonie”** i zaakceptuj prośbę o uprawnienia.
+4. Zaznacz linie, które Cię interesują (np. `S1`, `R1`).
+5. Możesz kliknąć przycisk **„Wyślij testowy alert”**, aby od razu sprawdzić działanie powiadomienia!
+
+---
+
+## ⚖️ Licencja i Prawa Autorskie
+
+Projekt **Kolej Live** jest wolnym i otwartym oprogramowaniem wydanym na warunkach licencji **GNU General Public License v2 (GPL-2.0)**.
+
+* Pełna treść licencji dostępna jest w pliku [`LICENSE`](LICENSE) oraz na stronie: [https://www.gnu.org/licenses/old-licenses/gpl-2.0.html](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html).
+* Dane kartograficzne i wektory torów kolejowych: [OpenStreetMap](https://www.openstreetmap.org/) (ODbL).
+* Komponent mapowy: [Leaflet.js](https://leafletjs.com/) (BSD 2-Clause).

@@ -1,0 +1,44 @@
+# Binaries & builds
+kolej-server*
+*.exe
+*.exe~
+*.tar.gz
+*.zip
+bin/
+dist/
+
+# Go
+*.out
+*.test
+
+# Python & caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+venv/
+.venv/
+
+# Backups & local scratch
+.backup*
+scratch/
+tmp/
+
+# SQLite databases & runtime state
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Logs & temp
+*.log
+.system_generated/
+*~
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+

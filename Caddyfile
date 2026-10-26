@@ -1,0 +1,19 @@
+# Kolej Live - Pasażerski asystent kolejowy PWA (KM / SKM Warszawa)
+# Copyright (C) 2026 Kolej Live Contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
+#
+# Zamień twoja-domena.pl na swoją domenę lub subdomenę.
+# Caddy automatycznie wygeneruje i odnowi darmowy certyfikat SSL (Let's Encrypt).
+
+twoja-domena.pl {
+    # Przekierowanie ruchu do backendu FastAPI
+    reverse_proxy localhost:8000
+
+    # Kompresja dla szybkiego działania na telefonie
+    encode gzip zstd
+
+    # Logowanie (opcjonalne)
+    log {
+        output file /var/log/caddy/kolej.log
+    }
+}

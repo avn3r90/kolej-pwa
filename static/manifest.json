@@ -1,0 +1,29 @@
+{
+  "name": "Kolej Warszawska – SKM & KM Live",
+  "short_name": "Kolej Live",
+  "description": "Rozkład jazdy na żywo, opóźnienia i alerty o utrudnieniach dla SKM i Kolei Mazowieckich",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0284c7",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/static/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/static/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/static/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
