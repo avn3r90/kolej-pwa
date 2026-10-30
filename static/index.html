@@ -35,7 +35,7 @@
   <link rel="icon" type="image/svg+xml" href="/static/icons/icon.svg">
 
   <link rel="stylesheet" href="/static/leaflet.css">
-  <link rel="stylesheet" href="/static/style.css?v=0.97.2">
+  <link rel="stylesheet" href="/static/style.css?v=0.98">
 </head>
 <body>
 
@@ -45,7 +45,7 @@
       <div class="brand" id="brandBtn" role="button" tabindex="0" title="Kolej Live - Strona główna">
         <img src="/static/icons/icon.svg" alt="Logo" class="brand-icon">
         <span class="brand-title">Kolej Live</span>
-        <span class="version-badge" id="versionBadge" role="button" tabindex="0" title="Historia wersji (v0.97)">v0.97</span>
+        <span class="version-badge" id="versionBadge" role="button" tabindex="0" title="Historia wersji (v0.98)">v0.98</span>
       </div>
       <div class="header-actions">
         <!-- Osobna ikonka Ulubionych (Serduszko ❤️) obok Powiadomień (Dzwonek 🔔) -->
@@ -92,18 +92,6 @@
   </header>
 
   <main>
-    <!-- Simple GUI (Rozkładzik Mode) Direct Navigation Bar -->
-    <div id="simpleGuiNavBar" class="simple-gui-nav" style="display: none;">
-      <div class="simple-gui-tabs">
-        <button type="button" class="simple-gui-tab active" data-view="home">🏠 Start</button>
-        <button type="button" class="simple-gui-tab" data-view="station">🚉 Rozkład stacji</button>
-        <button type="button" class="simple-gui-tab" data-view="route">⇄ Trasa A ➔ B</button>
-        <button type="button" class="simple-gui-tab" data-view="lines">🧭 Linie</button>
-      </div>
-      <button type="button" id="simpleGuiSwitchBackBtn" class="simple-gui-switch-back" title="Wróć do standardowego interfejsu">
-        <span>Standardowy</span> <span>✕</span>
-      </button>
-    </div>
     <!-- Disruptions Banner -->
     <div id="disruptionCard" class="disruption-card" style="display: none;">
       <div class="disruption-header">
@@ -681,7 +669,7 @@
   <footer class="app-footer">
     <div class="footer-inner">
       <span class="footer-brand">Kolej Live</span>
-      <button id="footerVersionBtn" class="footer-version-btn" type="button" title="Historia wersji">v0.97</button>
+      <button id="footerVersionBtn" class="footer-version-btn" type="button" title="Historia wersji (v0.98)">v0.98</button>
       <span class="footer-sep">•</span>
       <button id="openChangelogBtn" class="footer-text-btn" type="button">Historia zmian</button>
       <span class="footer-sep">•</span>
@@ -703,30 +691,6 @@
       </div>
 
       <div class="modal-body" style="padding: 18px 20px; overflow-y: auto; max-height: 75vh;">
-        <!-- Tryb interfejsu (Nowe GUI Beta) -->
-        <div class="settings-block" style="margin-bottom: 22px;">
-          <div class="settings-block-title" style="display: flex; align-items: center; justify-content: space-between;">
-            <span>Tryb interfejsu</span>
-            <span class="settings-beta-tag" style="font-size: 0.72rem; padding: 2px 7px; border-radius: 4px; background: rgba(56, 189, 248, 0.15); color: var(--accent-cyan); font-weight: 700; border: 1px solid rgba(56, 189, 248, 0.3);">BETA</span>
-          </div>
-          <div class="settings-block-desc">Wybierz styl wyglądu i prezentacji rozkładów:</div>
-          <div class="gui-mode-grid" id="guiModeGrid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px;">
-            <button type="button" class="gui-mode-card active" data-gui-mode="standard">
-              <div class="gui-mode-icon">✨</div>
-              <div class="gui-mode-info">
-                <div class="gui-mode-title">Standardowy</div>
-                <div class="gui-mode-desc">Pełny, nowoczesny styl z kartami i animacjami</div>
-              </div>
-            </button>
-            <button type="button" class="gui-mode-card" data-gui-mode="simple">
-              <div class="gui-mode-icon">📋</div>
-              <div class="gui-mode-info">
-                <div class="gui-mode-title">Rozkładzik (Beta)</div>
-                <div class="gui-mode-desc">Maksymalnie prosty, tabelaryczny i szybki</div>
-              </div>
-            </button>
-          </div>
-        </div>
         <!-- Dodaj stację do ulubionych (Wyszukiwarka) -->
         <div class="fav-add-search-block">
           <label class="fav-search-label" for="favModalStationSearch">Dodaj nową stację do ulubionych:</label>
@@ -1054,7 +1018,7 @@
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
             <div>
               <div style="font-weight: 700; color: var(--text-primary);">Kolej Live</div>
-              <div style="font-size: 0.8rem; color: var(--text-muted);" id="settingsAppVer">Wersja v0.97</div>
+              <div style="font-size: 0.8rem; color: var(--text-muted);" id="settingsAppVer">Wersja v0.98</div>
             </div>
             <button type="button" id="openChangelogFromSettingsBtn" class="btn-secondary" style="font-size: 0.82rem; padding: 6px 12px;">
               📜 Historia zmian
@@ -1439,7 +1403,7 @@
     </div>
   </div>
 
-  <!-- Onboarding Wizard Modal (Kreator pierwszego uruchomienia - v0.97) -->
+  <!-- Onboarding Wizard Modal (Kreator pierwszego uruchomienia - v0.98) -->
   <div id="onboardingModal" class="modal-overlay">
     <div class="modal-content onboarding-card">
       <div class="onboarding-header">
@@ -1634,7 +1598,7 @@
           <img src="/static/icons/icon.svg" alt="Kolej Live" class="update-splash-icon">
         </div>
         <div class="update-splash-badge">Aktualizacja systemu</div>
-        <h2 class="update-splash-title">Nowa wersja Kolej Live <span id="updateSplashVer">v0.97</span></h2>
+        <h2 class="update-splash-title">Nowa wersja Kolej Live <span id="updateSplashVer">v0.98</span></h2>
         <p class="update-splash-desc">Wdrażanie oznaczeń ulubionych (❤️), obsługi Cookies i szybkiego dostępu...</p>
       </div>
 
@@ -1664,6 +1628,6 @@
   <div id="appToast" class="app-toast" role="status" aria-live="polite"></div>
 
   <script src="/static/leaflet.js"></script>
-  <script src="/static/app.js?v=0.97.2"></script>
+  <script src="/static/app.js?v=0.98"></script>
 </body>
 </html>

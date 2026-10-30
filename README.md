@@ -1,10 +1,13 @@
-# Kolej Warszawska – SKM & KM Live (PWA v0.97)
+# Kolej Warszawska – SKM & KM Live (PWA v0.98)
 
-Lekka, nowoczesna aplikacja webowa typu PWA (Progressive Web App) do śledzenia odjazdów na żywo, opóźnień, peronów/torów, wyszukiwarki linii, statystyk dobowych, **ulubionych stacji i tras z serduszkiem (❤️) w Cookies** oraz **powiadomień push o utrudnieniach dla obserwowanych linii** dla **Szybkiej Kolei Miejskiej (SKM)** i **Kolei Mazowieckich (KM)**.
+Lekka, nowoczesna aplikacja webowa typu PWA (Progressive Web App) do śledzenia odjazdów na żywo, opóźnień, peronów/torów, wyszukiwarki linii, statystyk dobowych, **ulubionych stacji i tras z serduszkiem (❤️) w Cookies**, **powiadomień push o utrudnieniach dla obserwowanych linii** dla **Szybkiej Kolei Miejskiej (SKM)** i **Kolei Mazowieckich (KM)**.
 
 ---
 
-## 🚆 Główne Funkcje (Wersja 0.97)
+## 🚆 Główne Funkcje (Wersja 0.98)
+
+* **Pozioma oś stacji pośrednich na trasie A ➔ B (NOWOŚĆ w v0.98):** Na ekranach desktop i tabletach stacje pośrednie trasy prezentowane są w czytelnej linii poziomej bezpośrednio między stacją początkową a docelową bez konieczności rozwijania listy w dół. Na ekranach smartfonów zachowano kompaktową szufladę pionową.
+* **Systemowe udostępnianie trasy z emoji (NOWOŚĆ w v0.98):** Przycisk „Udostępnij” na karcie połączenia wywołujący natywne menu systemowe urządzenia (Web Share API) lub kopiujący gotowy tekst ze statystyką i emoji do schowka (np. 🚆 Startuję ze stacji... 🛤️ po drodze mam X stacji 🏁 O XX:XX wysiadam...).
 
 * **Ulubione z symbolem serduszka (❤️) i obsługa Cookies (NOWOŚĆ):** Zastąpiono dotychczasową gwiazdkę eleganckim, czerwonym symbolem serduszka. Przycisk dodawania do ulubionych umieszczono bezpośrednio obok nagłówka stacji kolejowej na tablicy odjazdów oraz przy trasach. Wybory są trwale przechowywane w ciasteczkach (`document.cookie`, 365 dni) z automatyczną synchronizacją z pamięcią urządzenia.
 * **Szybki dostęp do ulubionych w nagłówku (NOWOŚĆ):** W prawym górnym rogu obok dzwonka powiadomień dodano przycisk z serduszkiem otwierający z dowolnego miejsca okno ulubionych stacji i relacji A ➔ B z 1-klikowym przejściem do tablicy odjazdów.
@@ -64,7 +67,7 @@ Lekka, nowoczesna aplikacja webowa typu PWA (Progressive Web App) do śledzenia 
 2. **Wypakuj projekt w `/opt/kolej-pwa`:**
    ```sh
    mkdir -p /opt/kolej-pwa
-   tar -xzf /opt/kolej-pwa-v0.94.tar.gz -C /opt/kolej-pwa
+   tar -xzf /opt/kolej-pwa-v0.98.tar.gz -C /opt/kolej-pwa
    cd /opt/kolej-pwa
    ```
 
@@ -105,7 +108,7 @@ apk update && apk add docker docker-compose caddy
 rc-update add docker default
 rc-service docker start
 
-mkdir -p /opt/kolej-pwa && tar -xzf /opt/kolej-pwa-v0.94.tar.gz -C /opt/kolej-pwa
+mkdir -p /opt/kolej-pwa && tar -xzf /opt/kolej-pwa-v0.98.tar.gz -C /opt/kolej-pwa
 cd /opt/kolej-pwa
 docker compose up -d --build
 ```

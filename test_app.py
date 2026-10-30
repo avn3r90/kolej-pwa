@@ -284,19 +284,19 @@ async def run_tests():
         assert 'id="lineDirectionsStep"' in html
         assert 'id="lineStationsStep"' in html
         assert 'id="stationLineContextBanner"' in html
-        assert 'v0.97' in html
-        print("   Static index.html validated: btnChooseLine present, linesView 3 steps, v0.97 badge.")
+        assert 'v0.98' in html
+        print("   Static index.html validated: btnChooseLine present, linesView 3 steps, v0.98 badge.")
 
-        # 13.4 Validate app.js for v0.97 & Line Search logic
-        assert "CURRENT_APP_VERSION = 'v0.97'" in app_js
-        assert "version: 'v0.97'" in app_js
+        # 13.4 Validate app.js for v0.98 & Line Search logic
+        assert "CURRENT_APP_VERSION = 'v0.98'" in app_js
+        assert "version: 'v0.98'" in app_js and "version: 'v0.97'" in app_js
         assert "renderLinesListStep" in app_js
         assert "selectLine" in app_js
         assert "selectDirection" in app_js
         assert "selectStationFromLine" in app_js
         assert "returnToLineStations" in app_js
         assert "FALLBACK_LINES_DATA" in app_js
-        print("   Static app.js validated: v0.94 changelog and complete line/direction/station state flow.")
+        print("   Static app.js validated: v0.98 changelog and complete line/direction/station state flow.")
 
         print("\n14. Testing Real-time Train Statistics & Home Screen Layout Order ...")
         # 14.1 Test GET /api/stats/trains-summary
@@ -358,11 +358,11 @@ async def run_tests():
         assert 'class="home-stats-card"' in html
         print("   Stats section permanently visible on home view validated.")
 
-        # 15.4 Verify settings modal has NO "Wersja 0.6", but contains "v0.97"
+        # 15.4 Verify settings modal has NO "Wersja 0.6", but contains "v0.98"
         assert "Wersja 0.6" not in html, "Obsolete 'Wersja 0.6' must not exist in index.html"
         assert "settingsAppVer" in html
-        assert "v0.97" in html
-        print("   Settings modal version validated: no 'Wersja 0.6', updated to v0.97.")
+        assert "v0.98" in html
+        print("   Settings modal version validated: no 'Wersja 0.6', updated to v0.98.")
 
         # 15.5 Verify desktop CSS expands max-width (50-70% wider) and sets 3-column cards grid
         css_path = Path(r"C:\Users\avn3r\.gemini\antigravity\scratch\kolej-pwa\static\style.css")
@@ -545,7 +545,7 @@ async def run_tests():
         assert 'id="openWizardFromSettingsBtn"' in html
 
         # 20.3 Verify app.js wizard logic & changelog
-        assert "version: 'v0.97'" in app_js and "version: 'v0.96'" in app_js
+        assert "version: 'v0.98'" in app_js and "version: 'v0.96'" in app_js
         assert "initOnboardingWizard" in app_js
         assert "openOnboardingWizard" in app_js
         assert "closeOnboardingWizard" in app_js
@@ -726,14 +726,14 @@ async def run_tests():
         assert "await setStation(dep.direction)" in app_js
         print("   Clickable train destination schedule navigation validated successfully!")
 
-        # Verify No Empty Hearts in Line Stations Timeline (v0.97)
+        # Verify No Empty Hearts in Line Stations Timeline (v0.98)
         timeline_fn = app_js.split("if (elements.lineStationsTimeline) {")[1].split("elements.lineStationsTimeline.appendChild")[0]
         assert "dest-fav-btn" not in timeline_fn, "Empty heart button dest-fav-btn must not exist in line timeline"
         assert "heart-icon" not in timeline_fn, "SVG heart-icon must not clutter line timeline"
         assert "isFav ? `<span class=\"train-fav-badge" in timeline_fn
-        print("   Clean line stations timeline without empty hearts (v0.97) validated successfully!")
+        print("   Clean line stations timeline without empty hearts (v0.98) validated successfully!")
 
-        # Verify Technical Specification modal & links in Settings (v0.97)
+        # Verify Technical Specification modal & links in Settings (v0.98)
         assert 'id="openTechSpecFromSettingsBtn"' in html_content, "Settings must contain openTechSpecFromSettingsBtn"
         assert 'id="techSpecModal"' in html_content, "techSpecModal overlay must exist in index.html"
         assert 'https://fastapi.tiangolo.com/' in html_content
@@ -751,15 +751,15 @@ async def run_tests():
         assert 'closeSettingsModal(false)' in app_js, "Submodal triggers in settings must pass false to avoid history.back race"
         assert 'history.replaceState({ type: \'modal\', name }, \'\')' in app_js, "navHistory must replace state when modal already active"
         assert 'openNotifyModal()' in app_js and 'closeNotifyModal(' in app_js
-        print("   Technical specifications modal blink fix & seamless history modal replacement (v0.97) validated successfully!")
+        print("   Technical specifications modal blink fix & seamless history modal replacement (v0.98) validated successfully!")
 
-        # Verify Red and Halved Thickness Route Line on Map (v0.97)
+        # Verify Red and Halved Thickness Route Line on Map (v0.98)
         assert "color: '#ef4444'" in app_js, "Active route track line must be colored red (#ef4444)"
         assert "weight: 2.75" in app_js, "Active route track line weight must be halved to 2.75"
         assert "weight: 4.75" in app_js, "Active route ballast border weight must be halved to 4.75"
-        print("   Red and halved thickness live train map route line (v0.97) validated successfully!")
+        print("   Red and halved thickness live train map route line (v0.98) validated successfully!")
 
-        # Verify Variant A OSM Track Geometry & Red Legend / Route Summary (v0.97)
+        # Verify Variant A OSM Track Geometry & Red Legend / Route Summary (v0.98)
         import json, os
         assert os.path.exists("static/track_segments.json"), "track_segments.json must exist in static"
         with open("static/track_segments.json", "r", encoding="utf-8") as f:
@@ -777,9 +777,9 @@ async def run_tests():
         # Verify red legend line and summary styling
         assert ".legend-line-bold" in css_content and "background: #ef4444" in css_content
         assert 'color:#ef4444' in app_js, "Twój odcinek summary header must be styled red in app.js"
-        print("   High-precision OSM track vectors (Variant A) & red legend styling (v0.97) validated successfully!")
+        print("   High-precision OSM track vectors (Variant A) & red legend styling (v0.98) validated successfully!")
 
-        # Verify Horizontal Inline Intermediate Stops on Desktop vs Mobile Drawer (v0.97)
+        # Verify Horizontal Inline Intermediate Stops on Desktop vs Mobile Drawer (v0.98)
         assert "conn-inline-stops" in app_js, "conn-inline-stops must be rendered in app.js"
         assert "conn-inline-track-line" in app_js, "conn-inline-track-line must be in app.js"
         assert "conn-inline-stop-dot" in app_js, "conn-inline-stop-dot must be in app.js"
@@ -788,14 +788,14 @@ async def run_tests():
         assert ".conn-inline-track-line" in css_content, ".conn-inline-track-line must be styled in style.css"
         assert ".conn-inline-stop-dot" in css_content, ".conn-inline-stop-dot must be styled in style.css"
         assert "display: none !important" in css_content.split("@media (min-width: 768px)")[1].split(".toggle-stops-btn")[1], "toggle-stops-btn must be hidden on desktop"
-        print("   Horizontal inline intermediate stops track on desktop (v0.97) validated successfully!")
+        print("   Horizontal inline intermediate stops track on desktop (v0.98) validated successfully!")
 
         # Verify GNU GPL v2 License in Settings and index.html
         assert "Licencja GNU GPL v2" in html_content, "GNU GPL v2 notice must be present in index.html"
         assert "https://www.gnu.org/licenses/old-licenses/gpl-2.0.html" in html_content, "GPL v2 link must be present in index.html"
         print("   GNU GPL v2 license notice and full text link in settings validated successfully!")
 
-        # Verify Route Sharing & System Web Share API / Clipboard Feature with Emojis (v0.97)
+        # Verify Route Sharing & System Web Share API / Clipboard Feature with Emojis (v0.98)
         assert "share-pill" in app_js, "share-pill button must be rendered in app.js"
         assert "shareConnectionRoute" in app_js, "shareConnectionRoute function must be defined in app.js"
         assert "formatIntermediateStationsPhrase" in app_js, "formatIntermediateStationsPhrase must be defined in app.js"
@@ -808,23 +808,62 @@ async def run_tests():
         assert ".share-pill" in css_content, ".share-pill must be styled in style.css"
         assert ".app-toast" in css_content, ".app-toast must be styled in style.css"
         assert 'id="appToast"' in html_content, "appToast element must exist in index.html"
-        print("   Route sharing with emojis, native system share and clipboard copy (v0.97) validated successfully!")
+        print("   Route sharing with emojis, native system share and clipboard copy (v0.98) validated successfully!")
+        # Verify Complete Rollback of Beta Rozkładzik GUI & Clean Removal
+        assert 'id="guiModeGrid"' not in html_content, "guiModeGrid must be removed from Settings modal"
+        assert 'id="simpleGuiNavBar"' not in html_content, "simpleGuiNavBar must be removed from index.html"
+        assert 'data-gui-mode="simple"' not in html_content, "data-gui-mode='simple' must not exist in index.html"
+        assert 'applyGuiMode' not in app_js, "applyGuiMode function must be removed from app.js"
+        assert 'body[data-gui-mode="simple"]' not in css_content, "body[data-gui-mode='simple'] must be removed from style.css"
+        assert ".gui-mode-card" not in css_content, ".gui-mode-card must not exist in style.css"
+        assert ".simple-gui-nav" not in css_content, ".simple-gui-nav must not exist in style.css"
 
-        # Verify Optional Simple GUI (Beta - Rozkładzik mode) in Settings & CSS (v0.97)
-        assert 'id="guiModeGrid"' in html_content, "guiModeGrid must exist in Settings modal"
-        assert 'data-gui-mode="simple"' in html_content, "data-gui-mode='simple' card must exist in index.html"
-        assert 'data-gui-mode="standard"' in html_content, "data-gui-mode='standard' card must exist in index.html"
-        assert 'id="simpleGuiNavBar"' in html_content, "simpleGuiNavBar must exist in index.html"
-        assert "applyGuiMode" in app_js, "applyGuiMode function must be defined in app.js"
-        assert "kolej_gui_mode" in app_js, "kolej_gui_mode localStorage persistence must exist in app.js"
-        assert 'body[data-gui-mode="simple"]' in css_content, "body[data-gui-mode='simple'] scoped styles must exist in style.css"
-        assert ".gui-mode-card" in css_content, ".gui-mode-card must be styled in style.css"
-        assert ".simple-gui-nav" in css_content, ".simple-gui-nav must be styled in style.css"
-        print("   Optional Simple GUI (Beta - Rozkładzik mode) with instant rollback/toggle validated successfully!")
+        # Verify Strict v0.98 Versioning Everywhere (Header badge, footer button, settings, splash, sw, assets)
+        assert 'id="versionBadge"' in html_content and 'v0.98' in html_content, "Header badge must show v0.98"
+        assert 'id="footerVersionBtn"' in html_content and 'v0.98' in html_content, "Footer button must show v0.98"
+        assert 'id="settingsAppVer">Wersja v0.98<' in html_content, "Settings modal must show Wersja v0.98"
+        assert 'id="updateSplashVer">v0.98<' in html_content, "Update splash must show v0.98"
+        assert 'style.css?v=0.98' in html_content, "style.css asset must be versioned ?v=0.98"
+        assert 'app.js?v=0.98' in html_content, "app.js asset must be versioned ?v=0.98"
+        assert "CURRENT_APP_VERSION = 'v0.98'" in app_js, "CURRENT_APP_VERSION must be 'v0.98'"
+        assert "version: 'v0.98'" in app_js, "CHANGELOG must include v0.98"
+        assert 'kolej-live-v098' in sw_js, "Service worker CACHE_NAME must be kolej-live-v098"
+        print("   Complete rollback of Beta Rozkladzik GUI and strict v0.98 versioning validated successfully!")
 
         print("   24h Time Selector, NTP Poland Time Sync, Train Favorite Hearts & Cookies validated successfully!")
 
-    print("\nALL VERIFICATION TESTS PASSED SUCCESSFULLY! All 21 test suites passed!")
+        print("\n22. Testing Docker Healthcheck & /health API Endpoints ...")
+        # 22.1 Test GET /health
+        resp_h = await client.get("/health")
+        assert resp_h.status_code == 200
+        h_json = resp_h.json()
+        assert h_json.get("status") == "healthy"
+        assert h_json.get("version") == "v0.98"
+
+        # 22.2 Test GET /api/health
+        resp_ah = await client.get("/api/health")
+        assert resp_ah.status_code == 200
+        ah_json = resp_ah.json()
+        assert ah_json.get("status") == "healthy"
+
+        # 22.3 Validate docker-compose.yml healthcheck definition
+        compose_path = Path(r"C:\Users\avn3r\.gemini\antigravity\scratch\kolej-pwa\docker-compose.yml")
+        compose_content = compose_path.read_text(encoding="utf-8")
+        assert "healthcheck:" in compose_content
+        assert "http://127.0.0.1:8000/api/health" in compose_content
+        assert "interval:" in compose_content
+        assert "timeout:" in compose_content
+        assert "retries:" in compose_content
+        assert "start_period:" in compose_content
+
+        # 22.4 Validate Dockerfile HEALTHCHECK definition
+        dockerfile_path = Path(r"C:\Users\avn3r\.gemini\antigravity\scratch\kolej-pwa\Dockerfile")
+        dockerfile_content = dockerfile_path.read_text(encoding="utf-8")
+        assert "HEALTHCHECK" in dockerfile_content
+        assert "http://127.0.0.1:8000/api/health" in dockerfile_content
+        print("   Docker Compose & Dockerfile healthcheck and /health endpoints validated successfully!")
+
+    print("\nALL VERIFICATION TESTS PASSED SUCCESSFULLY! All 22 test suites passed!")
 
 
 if __name__ == "__main__":

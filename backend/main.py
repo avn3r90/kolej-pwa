@@ -25,11 +25,13 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Query, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 from .cache import cache
+from .http_client import close_http_client
 from .bilkom import search_stations, fetch_station_board, fetch_connections, fetch_train_stops
 from .disruptions import get_all_disruptions
 from .lines import COMMUTER_LINES_DATA, get_all_lines, get_line_by_id
@@ -83,9 +85,11 @@ async def lifespan(app: FastAPI):
         await asyncio.gather(worker_task, watcher_task, return_exceptions=True)
     except Exception:
         pass
+    await close_http_client()
 
-app = FastAPI(title="Kolej Warszawska PWA (SKM & KM)", version="1.2.0", lifespan=lifespan)
+app = FastAPI(title="Kolej Warszawska PWA (SKM & KM)", version="0.98", lifespan=lifespan)
 
+app.add_middleware(GZipMiddleware, minimum_size=1000)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -166,6 +170,16 @@ POPULAR_STATIONS = [
 ]
 
 # API Endpoints
+@app.get("/health")
+@app.get("/api/health")
+async def health_check():
+    """Health check endpoint for Docker Compose, container orchestrators, and uptime monitors."""
+    return {
+        "status": "healthy",
+        "app": "kolej-pwa",
+        "version": "v0.98"
+    }
+
 @app.get("/api/popular-stations")
 async def get_popular_stations():
     return POPULAR_STATIONS

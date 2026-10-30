@@ -119,22 +119,23 @@ def is_km_skm_station(station_name: str) -> bool:
         
     return False
 
+# Pre-normalized tuples (display_name, normalized_name) computed once at module load
+PRE_NORMALIZED_KM_SKM = [(s, normalize_station_name(s)) for s in KM_SKM_STATIONS]
+
 def find_candidate_stations(query: str, limit: int = 8) -> List[str]:
-    """Finds matching KM/SKM stations by substring locally."""
+    """Finds matching KM/SKM stations by substring locally using pre-normalized cache."""
     norm_q = normalize_station_name(query)
     if len(norm_q) < 2:
         return []
         
     matches = []
     # Exact start matches first
-    for s in KM_SKM_STATIONS:
-        norm_s = normalize_station_name(s)
+    for s, norm_s in PRE_NORMALIZED_KM_SKM:
         if norm_s.startswith(norm_q):
             matches.append(s)
             
     # Substring matches second
-    for s in KM_SKM_STATIONS:
-        norm_s = normalize_station_name(s)
+    for s, norm_s in PRE_NORMALIZED_KM_SKM:
         if norm_q in norm_s and s not in matches:
             matches.append(s)
             

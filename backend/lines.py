@@ -3711,6 +3711,10 @@ COMMUTER_LINES_DATA: List[Dict[str, Any]] = [
     }
 ]
 
+COMMUTER_LINES_MAP: Dict[str, Dict[str, Any]] = {
+    l["id"].upper(): l for l in COMMUTER_LINES_DATA
+}
+
 def get_all_lines(operator_filter: Optional[str] = None) -> List[Dict[str, Any]]:
     """Returns all commuter lines, optionally filtered by operator ('skm' or 'km')."""
     if not operator_filter or operator_filter.lower() == "all":
@@ -3719,9 +3723,7 @@ def get_all_lines(operator_filter: Optional[str] = None) -> List[Dict[str, Any]]
     return [l for l in COMMUTER_LINES_DATA if l["operator"].upper() == op_clean]
 
 def get_line_by_id(line_id: str) -> Optional[Dict[str, Any]]:
-    """Look up a commuter line by its ID (e.g. 'S4', 'R1', 'RE1', etc.)."""
-    target = line_id.strip().upper()
-    for l in COMMUTER_LINES_DATA:
-        if l["id"].upper() == target:
-            return l
-    return None
+    """Look up a commuter line by its ID in O(1) time."""
+    if not line_id:
+        return None
+    return COMMUTER_LINES_MAP.get(line_id.strip().upper())

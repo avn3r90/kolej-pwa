@@ -19,18 +19,20 @@
  * SPDX-License-Identifier: GPL-2.0-or-later
  */
 
-const CACHE_NAME = 'kolej-live-v097-2'; // upgraded from kolej-live-v096 to force clean refresh
+const CACHE_NAME = 'kolej-live-v098'; // upgraded from kolej-live-v096 to force clean refresh
 const STATIC_ASSETS = [
   '/',
   '/index.html',
   '/manifest.json',
-  '/static/style.css?v=0.97.2',
-  '/static/app.js?v=0.97.2',
+  '/static/style.css?v=0.98',
+  '/static/app.js?v=0.98',
   '/static/leaflet.css',
   '/static/leaflet.js',
   '/static/icons/icon.svg',
   '/static/icons/icon-192.png',
-  '/static/icons/icon-512.png'
+  '/static/icons/icon-512.png',
+  '/static/lines_data.json',
+  '/static/track_segments.json'
 ];
 
 self.addEventListener('install', (event) => {
@@ -57,7 +59,13 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
 
   // API calls: Network-first, fallback to cache if available
-  if (url.pathname.startsWith('/api/')) {
+  if (url.pathname.startsWith('/api/') || url.pathname === '/health') {
+    // Purely transient live endpoints are never persisted in CacheStorage to prevent bloat
+    if (url.pathname === '/api/time' || url.pathname.startsWith('/api/stats/') || url.pathname === '/api/health' || url.pathname === '/health') {
+      event.respondWith(fetch(event.request));
+      return;
+    }
+
     event.respondWith(
       fetch(event.request)
         .then((response) => {

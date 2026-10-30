@@ -52,7 +52,7 @@ def get_poland_tz_offset(dt_utc: datetime.datetime) -> datetime.timezone:
     else:
         return datetime.timezone(datetime.timedelta(hours=1), "CET")
 
-def query_ntp_server(host: str = "tempus1.gum.gov.pl", timeout: float = 1.0) -> Optional[float]:
+def query_ntp_server(host: str = "tempus1.gum.gov.pl", timeout: float = 0.4) -> Optional[float]:
     """Queries an NTP server (default: Główny Urząd Miar w Warszawie). Returns Unix timestamp."""
     client = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     client.settimeout(timeout)
@@ -82,9 +82,9 @@ def sync_ntp_offset_if_needed() -> float:
     if now_mono - _LAST_NTP_SYNC < 600.0 and _LAST_NTP_SYNC > 0:
         return _NTP_OFFSET_SECONDS
 
-    ntp_ts = query_ntp_server("tempus1.gum.gov.pl", timeout=1.0)
+    ntp_ts = query_ntp_server("tempus1.gum.gov.pl", timeout=0.4)
     if ntp_ts is None:
-        ntp_ts = query_ntp_server("pool.ntp.org", timeout=1.0)
+        ntp_ts = query_ntp_server("pool.ntp.org", timeout=0.4)
 
     if ntp_ts is not None:
         sys_ts = time.time()

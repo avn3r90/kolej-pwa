@@ -19,9 +19,11 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 
 import re
+import asyncio
 import xml.etree.ElementTree as ET
 from typing import List, Dict, Any, Optional
 import httpx
+from .http_client import get_http_client
 
 RAIL_KEYWORDS = [
     'skm', 's1', 's2', 's3', 's4', 's40', 'kolej', 'kolei', 'km',
@@ -81,59 +83,58 @@ def detect_affected_lines(title: str, desc: str, raw_lines: Optional[List[str]] 
         return sorted(list(detected))
     return raw_lines or []
 
-async def fetch_wtp_disruptions() -> List[Dict[str, Any]]:
+async def fetch_wtp_disruptions(client: Optional[httpx.AsyncClient] = None) -> List[Dict[str, Any]]:
     """Fetch and filter WTP disruptions for SKM and railway incidents."""
     url = "https://www.wtp.waw.pl/feed/?post_type=impediment"
     headers = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'}
     
     results = []
     try:
-        async with httpx.AsyncClient(timeout=8.0) as client:
-            resp = await client.get(url, headers=headers)
-            if resp.status_code != 200:
-                return []
-            content = resp.text
-            root = ET.fromstring(content)
+        c = client or get_http_client()
+        resp = await c.get(url, headers=headers, timeout=6.0)
+        if resp.status_code != 200:
+            return []
+        content = resp.text
+        root = ET.fromstring(content)
+        
+        for item in root.findall('.//item'):
+            title = item.find('title').text or ""
+            link = item.find('link').text or ""
+            desc = item.find('description').text if item.find('description') is not None else ""
+            pubDate = item.find('pubDate').text if item.find('pubDate') is not None else ""
             
-            for item in root.findall('.//item'):
-                title = item.find('title').text or ""
-                link = item.find('link').text or ""
-                desc = item.find('description').text if item.find('description') is not None else ""
-                pubDate = item.find('pubDate').text if item.find('pubDate') is not None else ""
-                
-                # Clean html tags in desc
-                clean_desc = re.sub(r'<[^>]+>', ' ', desc)
-                clean_desc = re.sub(r'\s+', ' ', clean_desc).strip()
-                
-                # Check relevance
-                combined_text = (title + " " + clean_desc).lower()
-                is_rail = any(re.search(r'\b' + re.escape(kw) + r'\b', combined_text) for kw in RAIL_KEYWORDS)
-                
-                if is_rail:
-                    # Detect lines accurately
-                    fallback = ['KM'] if ('koleje mazowieckie' in combined_text or ' km' in combined_text) else ['SKM']
-                    lines_found = detect_affected_lines(title, clean_desc, raw_lines=fallback)
+            # Clean html tags in desc
+            clean_desc = re.sub(r'<[^>]+>', ' ', desc)
+            clean_desc = re.sub(r'\s+', ' ', clean_desc).strip()
+            
+            # Check relevance
+            combined_text = (title + " " + clean_desc).lower()
+            is_rail = any(re.search(r'\b' + re.escape(kw) + r'\b', combined_text) for kw in RAIL_KEYWORDS)
+            
+            if is_rail:
+                # Detect lines accurately
+                fallback = ['KM'] if ('koleje mazowieckie' in combined_text or ' km' in combined_text) else ['SKM']
+                lines_found = detect_affected_lines(title, clean_desc, raw_lines=fallback)
 
-                    results.append({
-                        'source': 'WTP (SKM)',
-                        'title': title,
-                        'description': clean_desc,
-                        'url': link,
-                        'published': pubDate,
-                        'lines': lines_found,
-                        'severity': 'alert' if 'utrudnien' in combined_text or 'awaria' in combined_text else 'info'
-                    })
+                results.append({
+                    'source': 'WTP (SKM)',
+                    'title': title,
+                    'description': clean_desc,
+                    'url': link,
+                    'published': pubDate,
+                    'lines': lines_found,
+                    'severity': 'alert' if 'utrudnien' in combined_text or 'awaria' in combined_text else 'info'
+                })
     except Exception as e:
         print(f"Error fetching WTP disruptions: {e}")
         
     return results
 
-async def fetch_km_disruptions() -> List[Dict[str, Any]]:
-    """Fetch active disruption announcements from Koleje Mazowieckie."""
+async def fetch_km_disruptions(client: Optional[httpx.AsyncClient] = None) -> List[Dict[str, Any]]:
+    """Fetch active disruption announcements from Koleje Mazowieckie concurrently."""
     headers = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'}
     results = []
     
-    # Priority line endpoints on mazowieckie.com.pl
     lines_to_check = [
         ('/pl/utrudnienia/warszawski-wezel-kolejowy', 'Warszawski Węzeł Kolejowy'),
         ('/pl/utrudnienia/warszawa-skierniewice', 'R1: Warszawa - Skierniewice'),
@@ -144,114 +145,119 @@ async def fetch_km_disruptions() -> List[Dict[str, Any]]:
         ('/pl/utrudnienia/warszawa-skarzysko-kamienna', 'R8: Warszawa - Skarżysko-Kamienna/Radom'),
         ('/pl/utrudnienia/pociagi-lotniskowe', 'RL: Pociągi lotniskowe'),
     ]
-    
-    try:
-        async with httpx.AsyncClient(timeout=8.0) as client:
-            for path, line_name in lines_to_check:
-                url = f"https://www.mazowieckie.com.pl{path}"
-                try:
-                    resp = await client.get(url, headers=headers)
-                    if resp.status_code == 200:
-                        html = resp.text
-                        main_m = re.search(r'<main[^>]*>(.*?)</main>', html, re.DOTALL)
-                        if main_m:
-                            clean = re.sub(r'<[^>]+>', ' ', main_m.group(1))
-                            clean = re.sub(r'\s+', ' ', clean).strip()
-                            
-                            # If there's text beyond just the title of the line
-                            if len(clean) > len(line_name) + 30:
-                                # Extract date if present (e.g. 2026-10-21 17:16)
-                                date_m = re.search(r'([0-9]{4}-[0-9]{2}-[0-9]{2}\s+[0-9]{2}:[0-9]{2})', clean)
-                                pub_date = date_m.group(1) if date_m else ""
-                                
-                                fallback_line = [line_name.split(':')[0].strip()] if ':' in line_name else []
-                                lines_found = detect_affected_lines(f"{line_name} – utrudnienia w ruchu", clean, raw_lines=fallback_line)
 
-                                results.append({
-                                    'source': 'Koleje Mazowieckie',
-                                    'title': f"{line_name} – utrudnienia w ruchu",
-                                    'description': clean[:350] + ("..." if len(clean) > 350 else ""),
-                                    'url': url,
-                                    'published': pub_date,
-                                    'lines': lines_found if lines_found else ['KM'],
-                                    'severity': 'alert'
-                                })
-                except Exception:
-                    continue
+    c = client or get_http_client()
+
+    async def fetch_single_km(path: str, line_name: str) -> List[Dict[str, Any]]:
+        sub_items = []
+        url = f"https://www.mazowieckie.com.pl{path}"
+        try:
+            resp = await c.get(url, headers=headers, timeout=5.0)
+            if resp.status_code == 200:
+                html = resp.text
+                main_m = re.search(r'<main[^>]*>(.*?)</main>', html, re.DOTALL)
+                if main_m:
+                    clean = re.sub(r'<[^>]+>', ' ', main_m.group(1))
+                    clean = re.sub(r'\s+', ' ', clean).strip()
+                    if len(clean) > len(line_name) + 30:
+                        date_m = re.search(r'([0-9]{4}-[0-9]{2}-[0-9]{2}\s+[0-9]{2}:[0-9]{2})', clean)
+                        pub_date = date_m.group(1) if date_m else ""
+                        fallback_line = [line_name.split(':')[0].strip()] if ':' in line_name else []
+                        lines_found = detect_affected_lines(f"{line_name} – utrudnienia w ruchu", clean, raw_lines=fallback_line)
+
+                        sub_items.append({
+                            'source': 'Koleje Mazowieckie',
+                            'title': f"{line_name} – utrudnienia w ruchu",
+                            'description': clean[:350] + ("..." if len(clean) > 350 else ""),
+                            'url': url,
+                            'published': pub_date,
+                            'lines': lines_found if lines_found else ['KM'],
+                            'severity': 'alert'
+                        })
+        except Exception:
+            pass
+        return sub_items
+
+    try:
+        tasks = [fetch_single_km(path, name) for path, name in lines_to_check]
+        gathered = await asyncio.gather(*tasks, return_exceptions=True)
+        for item_list in gathered:
+            if isinstance(item_list, list):
+                results.extend(item_list)
     except Exception as e:
         print(f"Error fetching KM disruptions: {e}")
         
     return results
 
-async def fetch_skm_website_disruptions() -> List[Dict[str, Any]]:
+async def fetch_skm_website_disruptions(client: Optional[httpx.AsyncClient] = None) -> List[Dict[str, Any]]:
     """Fetch official schedule changes and impediment notices directly from SKM portal."""
     sitemap_url = "https://www.skm.warszawa.pl/schedule-changes-sitemap.xml"
     headers = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'}
     results = []
     try:
-        async with httpx.AsyncClient(timeout=6.0) as client:
-            resp = await client.get(sitemap_url, headers=headers)
-            if resp.status_code != 200:
-                return []
-            # Match each url entry with its loc and lastmod
-            url_entries = re.findall(r'<url>(.*?)</url>', resp.text, re.DOTALL)
-            parsed_items = []
-            for entry in url_entries:
-                loc_m = re.search(r'<loc>(https://www\.skm\.warszawa\.pl/zmiany-w-kursowaniu/[^<]+)</loc>', entry)
-                lastmod_m = re.search(r'<lastmod>(.*?)</lastmod>', entry)
-                if loc_m:
-                    link = loc_m.group(1)
-                    if '/en/' in link:
+        c = client or get_http_client()
+        resp = await c.get(sitemap_url, headers=headers, timeout=5.0)
+        if resp.status_code != 200:
+            return []
+        # Match each url entry with its loc and lastmod
+        url_entries = re.findall(r'<url>(.*?)</url>', resp.text, re.DOTALL)
+        parsed_items = []
+        for entry in url_entries:
+            loc_m = re.search(r'<loc>(https://www\.skm\.warszawa\.pl/zmiany-w-kursowaniu/[^<]+)</loc>', entry)
+            lastmod_m = re.search(r'<lastmod>(.*?)</lastmod>', entry)
+            if loc_m:
+                link = loc_m.group(1)
+                if '/en/' in link:
+                    continue
+                lastmod = lastmod_m.group(1) if lastmod_m else ""
+                parsed_items.append((link, lastmod))
+        
+        # Sort by lastmod descending (newest announcements first)
+        parsed_items.sort(key=lambda x: x[1], reverse=True)
+        
+        # Keep only fresh announcements (exclude obsolete 2025 or older archive posts)
+        for link, pub_date in parsed_items:
+            if len(results) >= 4:
+                break
+            if not pub_date or not pub_date.startswith('2026-10'):
+                continue
+            try:
+                art_resp = await client.get(link, headers=headers)
+                if art_resp.status_code == 200:
+                    h1_m = re.search(r'<h1[^>]*>(.*?)</h1>', art_resp.text, re.DOTALL)
+                    title = re.sub(r'<[^>]+>', ' ', h1_m.group(1)).strip() if h1_m else "Zmiana w kursowaniu SKM"
+                    
+                    # Extra safeguard: skip if title refers to old year
+                    if "2025" in title or "2024" in title:
                         continue
-                    lastmod = lastmod_m.group(1) if lastmod_m else ""
-                    parsed_items.append((link, lastmod))
-            
-            # Sort by lastmod descending (newest announcements first)
-            parsed_items.sort(key=lambda x: x[1], reverse=True)
-            
-            # Keep only fresh announcements (exclude obsolete 2025 or older archive posts)
-            for link, pub_date in parsed_items:
-                if len(results) >= 4:
-                    break
-                if not pub_date or not pub_date.startswith('2026-10'):
-                    continue
-                try:
-                    art_resp = await client.get(link, headers=headers)
-                    if art_resp.status_code == 200:
-                        h1_m = re.search(r'<h1[^>]*>(.*?)</h1>', art_resp.text, re.DOTALL)
-                        title = re.sub(r'<[^>]+>', ' ', h1_m.group(1)).strip() if h1_m else "Zmiana w kursowaniu SKM"
+                    
+                    p_matches = re.findall(r'<p[^>]*>(.*?)</p>', art_resp.text, re.DOTALL)
+                    clean_paras = []
+                    for p in p_matches:
+                        txt = re.sub(r'<[^>]+>', ' ', p).strip()
+                        if len(txt) > 35 and not any(skip in txt.lower() for skip in ['o nas', 'wszelkie prawa', 'strefa pasażera']):
+                            clean_paras.append(txt)
+                    
+                    summary = " ".join(clean_paras[:2])
+                    if len(summary) > 350:
+                        summary = summary[:350] + "..."
+                    
+                    combined = (title + " " + summary).upper()
+                    lines = [l for l in ['S1', 'S2', 'S3', 'S4', 'S40'] if l in combined]
+                    if not lines:
+                        lines = ['SKM']
                         
-                        # Extra safeguard: skip if title refers to old year
-                        if "2025" in title or "2024" in title:
-                            continue
-                        
-                        p_matches = re.findall(r'<p[^>]*>(.*?)</p>', art_resp.text, re.DOTALL)
-                        clean_paras = []
-                        for p in p_matches:
-                            txt = re.sub(r'<[^>]+>', ' ', p).strip()
-                            if len(txt) > 35 and not any(skip in txt.lower() for skip in ['o nas', 'wszelkie prawa', 'strefa pasażera']):
-                                clean_paras.append(txt)
-                        
-                        summary = " ".join(clean_paras[:2])
-                        if len(summary) > 350:
-                            summary = summary[:350] + "..."
-                        
-                        combined = (title + " " + summary).upper()
-                        lines = [l for l in ['S1', 'S2', 'S3', 'S4', 'S40'] if l in combined]
-                        if not lines:
-                            lines = ['SKM']
-                            
-                        results.append({
-                            'source': 'SKM Warszawa',
-                            'title': title,
-                            'description': summary or "Szczegóły dotyczące zmian w kursowaniu na stronie SKM.",
-                            'url': link,
-                            'published': pub_date[:10] if pub_date else "",
-                            'lines': lines,
-                            'severity': 'info'
-                        })
-                except Exception:
-                    continue
+                    results.append({
+                        'source': 'SKM Warszawa',
+                        'title': title,
+                        'description': summary or "Szczegóły dotyczące zmian w kursowaniu na stronie SKM.",
+                        'url': link,
+                        'published': pub_date[:10] if pub_date else "",
+                        'lines': lines,
+                        'severity': 'info'
+                    })
+            except Exception:
+                continue
     except Exception as e:
         print(f"Error fetching SKM disruptions: {e}")
         
@@ -384,9 +390,14 @@ async def get_all_disruptions() -> List[Dict[str, Any]]:
     import time
     from datetime import datetime
 
-    wtp_items = await fetch_wtp_disruptions()
-    km_items = await fetch_km_disruptions()
-    skm_items = await fetch_skm_website_disruptions()
+    c = get_http_client()
+    wtp_task = fetch_wtp_disruptions(c)
+    km_task = fetch_km_disruptions(c)
+    skm_task = fetch_skm_website_disruptions(c)
+    gathered = await asyncio.gather(wtp_task, km_task, skm_task, return_exceptions=True)
+    wtp_items = gathered[0] if isinstance(gathered[0], list) else []
+    km_items = gathered[1] if isinstance(gathered[1], list) else []
+    skm_items = gathered[2] if isinstance(gathered[2], list) else []
 
     now_ts = time.time()
     now_dt = datetime.fromtimestamp(now_ts)

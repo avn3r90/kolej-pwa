@@ -75,6 +75,12 @@ def to_minutes(time_str: str) -> int:
         now = get_warsaw_now()
         return now.hour * 60 + now.minute
 
+# Pre-compute static line minutes and step intervals at module load
+for _cfg in LINE_SCHEDULE_CONFIG.values():
+    _cfg["_f_min"] = to_minutes(_cfg["first_dep"])
+    _cfg["_l_min"] = to_minutes(_cfg["last_dep"])
+    _cfg["_step"] = (_cfg["_l_min"] - _cfg["_f_min"]) / max(1, _cfg["runs_per_day"] - 1)
+
 def get_daily_trains_summary(cur_time_str: Optional[str] = None) -> Dict[str, Any]:
     if not cur_time_str or ":" not in cur_time_str:
         now = get_warsaw_now()
@@ -98,10 +104,8 @@ def get_daily_trains_summary(cur_time_str: Optional[str] = None) -> Dict[str, An
         op = cfg["op"]
         n_runs = cfg["runs_per_day"]
         dur = cfg["avg_duration_min"]
-        f_min = to_minutes(cfg["first_dep"])
-        l_min = to_minutes(cfg["last_dep"])
-        
-        step = (l_min - f_min) / max(1, n_runs - 1)
+        f_min = cfg["_f_min"]
+        step = cfg["_step"]
         
         line_tot = n_runs
         line_comp = 0

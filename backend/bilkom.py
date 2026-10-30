@@ -29,6 +29,21 @@ import httpx
 import asyncio
 
 from .km_skm_stations import is_km_skm_station, find_candidate_stations, normalize_station_name
+from .http_client import get_http_client
+
+# Pre-compiled regular expressions for HTML parsing
+RE_ROW_BLOCKS_1 = re.compile(r'<div class="timeTableRow">(.*?)</div>\s*</div>\s*</li>', re.DOTALL)
+RE_ROW_BLOCKS_2 = re.compile(r'<div class="timeTableRow">(.*?)<div class="btnWrapper">', re.DOTALL)
+RE_CARRIER = re.compile(r'<div class="[^"]*mobile-carrier[^"]*">\s*([^<]+)\s*</div>')
+RE_TRAIN_NUM = re.compile(r'([0-9]{3,6})')
+RE_TIME_DIFF = re.compile(r'<div class="time\s+([^"]*)"[^>]*data-difference="([^"]*)"[^>]*>\s*([0-9]{1,2}:[0-9]{2})\s*</div>')
+RE_TIME_SIMPLE = re.compile(r'<div class="time[^"]*">\s*([0-9]{1,2}:[0-9]{2})\s*</div>')
+RE_DIFF_NUM = re.compile(r'\+?(-?[0-9]+)')
+RE_DIRECTION = re.compile(r'<div class="direction">\s*([^<]+)\s*</div>')
+RE_TRACK = re.compile(r'<div class="track">\s*([^<]+)\s*</div>')
+RE_DETAILS_LINK = re.compile(r'href=[\'"](/podroz/szczegoly[^\'"]+)[\'"]')
+RE_JSON_PATH = re.compile(r'<input class="jsonPath" type="hidden"\s+value="([^"]+)"')
+RE_LINE_BADGE = re.compile(r'title=[\'"]([A-Z0-9]+)\s*&lt;hr/&gt;')
 
 ROMAN_MAP = {
     'I': 1, 'II': 2, 'III': 3, 'IV': 4, 'V': 5,
@@ -183,7 +198,7 @@ async def resolve_line_for_train(client: httpx.AsyncClient, train: Dict[str, Any
         try:
             resp = await client.get(details_link, timeout=2.5)
             if resp.status_code == 200:
-                m = re.search(r'title=[\"\']([A-Z0-9]+)\s*&lt;hr/&gt;', resp.text)
+                m = RE_LINE_BADGE.search(resp.text)
                 if m:
                     line_code = m.group(1).strip()
                     LINE_CODE_CACHE[cache_key] = line_code
@@ -217,9 +232,10 @@ async def search_stations(query: str) -> List[Dict[str, Any]]:
     results = []
     seen_ids = set()
 
-    async with httpx.AsyncClient(timeout=8.0) as client:
+    client = get_http_client()
+    try:
         # 1. Query Bilkom national autocomplete
-        resp = await client.get(url, headers=headers)
+        resp = await client.get(url, headers=headers, timeout=6.0)
         if resp.status_code == 200:
             data = resp.json()
             for s in data.get('stations', []):
@@ -258,6 +274,8 @@ async def search_stations(query: str) -> List[Dict[str, Any]]:
                                 })
                 except Exception:
                     pass
+    except Exception:
+        pass
 
     return results
 
@@ -296,25 +314,28 @@ async def fetch_station_board(
         'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'
     }
     
-    async with httpx.AsyncClient(timeout=10.0) as client:
-        resp = await client.get(url, headers=headers)
+    client = get_http_client()
+    try:
+        resp = await client.get(url, headers=headers, timeout=8.0)
         if resp.status_code != 200:
             return []
         html_content = resp.text
+    except Exception:
+        return []
 
     # Parse rows
-    row_blocks = re.findall(r'<div class="timeTableRow">(.*?)</div>\s*</div>\s*</li>', html_content, re.DOTALL)
+    row_blocks = RE_ROW_BLOCKS_1.findall(html_content)
     if not row_blocks:
-        row_blocks = re.findall(r'<div class="timeTableRow">(.*?)<div class="btnWrapper">', html_content, re.DOTALL)
+        row_blocks = RE_ROW_BLOCKS_2.findall(html_content)
 
     raw_trains = []
     
     for block in row_blocks:
         # 1. Carrier code & name
-        carrier_m = re.search(r'<div class=\"[^\"]*mobile-carrier[^\"]*\">\s*([^<]+)\s*</div>', block)
+        carrier_m = RE_CARRIER.search(block)
         raw_carrier = carrier_m.group(1).strip() if carrier_m else ""
         
-        num_m = re.search(r'([0-9]{3,6})', raw_carrier)
+        num_m = RE_TRAIN_NUM.search(raw_carrier)
         train_number = num_m.group(1) if num_m else ""
 
         # Determine operator
@@ -331,9 +352,9 @@ async def fetch_station_board(
             op_code = "POLREGIO"
         
         # 2. Scheduled Time & Delay
-        time_m = re.search(r'<div class=\"time\s+([^\"]*)\"[^>]*data-difference=\"([^\"]*)\"[^>]*>\s*([0-9]{1,2}:[0-9]{2})\s*</div>', block)
+        time_m = RE_TIME_DIFF.search(block)
         if not time_m:
-            time_m = re.search(r'<div class=\"time[^\"]*\">\s*([0-9]{1,2}:[0-9]{2})\s*</div>', block)
+            time_m = RE_TIME_SIMPLE.search(block)
             scheduled_time = time_m.group(1) if time_m else ""
             delay_minutes = 0
             is_late = False
@@ -341,21 +362,21 @@ async def fetch_station_board(
             status_class = time_m.group(1)
             raw_diff = time_m.group(2)
             scheduled_time = time_m.group(3)
-            diff_match = re.search(r'\+?(-?[0-9]+)', raw_diff)
+            diff_match = RE_DIFF_NUM.search(raw_diff)
             delay_minutes = int(diff_match.group(1)) if diff_match else 0
             is_late = "late" in status_class or delay_minutes > 0
             
         # 3. Direction / Destination
-        dir_m = re.search(r'<div class=\"direction\">\s*([^<]+)\s*</div>', block)
+        dir_m = RE_DIRECTION.search(block)
         direction = dir_m.group(1).strip() if dir_m else ""
         
         # 4. Track and Platform
-        track_m = re.search(r'<div class=\"track\">\s*([^<]+)\s*</div>', block)
+        track_m = RE_TRACK.search(block)
         raw_track = track_m.group(1).strip() if track_m else ""
         platform_text, track_text = parse_roman_platform(raw_track)
         
         # 5. Details link (unescaped URL!)
-        link_m = re.search(r'href=[\"\'](/podroz/szczegoly[^\"]+)[\"\']', block)
+        link_m = RE_DETAILS_LINK.search(block)
         details_link = f"https://bilkom.pl{html.unescape(link_m.group(1))}" if link_m else None
         
         # Compute actual estimated departure time
@@ -388,17 +409,22 @@ async def fetch_station_board(
     # Strictly filter only SKM and KM trains (discard IC, TLK, PR, etc.)
     raw_trains = [t for t in raw_trains if t.get('operator') in ('SKM', 'KM')]
 
-    # Resolve official line codes (S1-S40, R1-R9, RL, RE) in parallel with fast timeout
-    async with httpx.AsyncClient(headers=headers, timeout=3.5) as client:
-        tasks = [resolve_line_for_train(client, t) for t in raw_trains]
-        trains_with_lines = await asyncio.gather(*tasks)
+    # Resolve official line codes (S1-S40, R1-R9, RL, RE) in parallel with bounded concurrency
+    sem = asyncio.Semaphore(10)
+
+    async def sem_resolve(t):
+        async with sem:
+            return await resolve_line_for_train(client, t)
+
+    tasks = [sem_resolve(t) for t in raw_trains]
+    trains_with_lines = await asyncio.gather(*tasks)
 
     return trains_with_lines
 
 def parse_connections_from_json(raw_html: str, default_from: str, default_to: str) -> List[Dict[str, Any]]:
     """Extracts structured connections directly from Bilkom's embedded jsonPath."""
     warsaw_tz = get_warsaw_timezone()
-    json_paths = re.findall(r'<input class="jsonPath" type="hidden"\s+value="([^"]+)"', raw_html)
+    json_paths = RE_JSON_PATH.findall(raw_html)
     if not json_paths:
         return []
 
@@ -629,11 +655,14 @@ async def fetch_connections(
         'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'
     }
 
-    async with httpx.AsyncClient(timeout=12.0) as client:
-        resp = await client.get(url, headers=headers)
+    client = get_http_client()
+    try:
+        resp = await client.get(url, headers=headers, timeout=10.0)
         if resp.status_code != 200:
             return []
         raw_html = resp.text
+    except Exception:
+        return []
 
     # 1. First try parsing Bilkom's structured jsonPath (provides exact line badges S1-S40, RE, R1-R90)
     json_conns = parse_connections_from_json(raw_html, from_name, to_name)
@@ -759,11 +788,11 @@ async def fetch_train_stops(details_url: str) -> List[Dict[str, Any]]:
     }
     
     try:
-        async with httpx.AsyncClient(headers=headers, timeout=6.5) as client:
-            resp = await client.get(details_url)
-            if resp.status_code != 200:
-                return []
-            html_content = resp.text
+        client = get_http_client()
+        resp = await client.get(details_url, headers=headers, timeout=5.0)
+        if resp.status_code != 200:
+            return []
+        html_content = resp.text
 
         items = re.findall(r'<li[^>]*id="([0-9]+)"[^>]*>(.*?)</li>', html_content, re.DOTALL)
         stops = []

@@ -22,8 +22,11 @@ import time
 from typing import Any, Optional
 
 class SimpleCache:
-    def __init__(self):
+    """In-memory cache with TTL support and capacity bounds to prevent memory leaks."""
+
+    def __init__(self, max_entries: int = 1500):
         self._store: dict[str, tuple[float, Any]] = {}
+        self._max_entries = max_entries
 
     def get(self, key: str) -> Optional[Any]:
         if key in self._store:
@@ -34,6 +37,19 @@ class SimpleCache:
         return None
 
     def set(self, key: str, value: Any, ttl_seconds: int = 30) -> None:
+        # Prevent unbounded growth: prune expired or oldest keys when over threshold
+        if len(self._store) >= self._max_entries:
+            now = time.time()
+            expired = [k for k, (exp, _) in self._store.items() if exp <= now]
+            for k in expired:
+                del self._store[k]
+
+            # If still over limit, evict oldest 20% of entries
+            if len(self._store) >= self._max_entries:
+                evict_count = max(1, len(self._store) // 5)
+                for k in list(self._store.keys())[:evict_count]:
+                    del self._store[k]
+
         self._store[key] = (time.time() + ttl_seconds, value)
 
     def clear(self) -> None:
