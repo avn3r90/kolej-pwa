@@ -1,11 +1,15 @@
-# Kolej Warszawska – SKM & KM Live (PWA v0.98)
+# Kolej Warszawska – SKM & KM Live (PWA v0.99)
 
 Lekka, nowoczesna aplikacja webowa typu PWA (Progressive Web App) do śledzenia odjazdów na żywo, opóźnień, peronów/torów, wyszukiwarki linii, statystyk dobowych, **ulubionych stacji i tras z serduszkiem (❤️) w Cookies**, **powiadomień push o utrudnieniach dla obserwowanych linii** dla **Szybkiej Kolei Miejskiej (SKM)** i **Kolei Mazowieckich (KM)**.
 
 ---
 
-## 🚆 Główne Funkcje (Wersja 0.98)
+## 🚆 Główne Funkcje (Wersja 0.99)
 
+* **Silnik połączeń z 1 przesiadką (Hub Transfer Routing – NOWOŚĆ w v0.99):** Gdy w relacji A ➔ B nie ma pociągów bezpośrednich (0 wyników), planer podróży natychmiast automatycznie wyszukuje połączenia z 1 przesiadką na węzłach aglomeracji (Warszawa Wschodnia, Zachodnia, Śródmieście/Centralna, Gdańska). Wyświetla dokładny czas na przesiadkę, peron przyjazdu i odjazdu, linię każdego etapu oraz osobną rozwijaną listę przystanków dla każdego pociągu.
+* **Klastrowanie stacji bliźniaczych (Twin Station Clustering – NOWOŚĆ w v0.99):** Gdy użytkownik wybierze stację dalekobieżną zamiast aglomeracyjnej (np. *Warszawa Centralna* zamiast *Warszawa Śródmieście*, lub *Warszawa Zachodnia* zamiast *Warszawa Zachodnia peron 9* dla linii w kierunku Radomia/Gdańskiej), system wyświetla inteligentny baner podpowiedzi z 1-klikowym przyciskiem natychmiastowej zamiany stacji.
+* **Natywny Healthcheck w Docker Compose & Dockerfile:** Endpointy `/health` oraz `/api/health` w FastAPI zintegrowane z dyrektywą `healthcheck` w `docker-compose.yml` (`wget` co 30s) i instrukcją `HEALTHCHECK` w `Dockerfile` dla automatycznego monitorowania stanu kontenera i restartu w razie awarii.
+* **Kompleksowy pakiet optymalizacji wydajności i oszczędzania baterii (NOWOŚĆ w v0.98):** Wbudowana kompresja `GZipMiddleware` w FastAPI (odpowiedzi > 1 KB), trwała pula połączeń HTTP Keep-Alive w cyklu życia aplikacji (`lifespan`), równoległe asynchroniczne scrapowanie utrudnień (`asyncio.gather`), lżejsza o 50% wektorowa geometria torów (318 KB), asynchroniczne leniwe ładowanie katalogu linii (`lines_data.json`) odchudzające kod JS o 3600+ linii oraz Page Visibility API wstrzymujące odpytywanie po zminimalizowaniu karty.
 * **Pozioma oś stacji pośrednich na trasie A ➔ B (NOWOŚĆ w v0.98):** Na ekranach desktop i tabletach stacje pośrednie trasy prezentowane są w czytelnej linii poziomej bezpośrednio między stacją początkową a docelową bez konieczności rozwijania listy w dół. Na ekranach smartfonów zachowano kompaktową szufladę pionową.
 * **Systemowe udostępnianie trasy z emoji (NOWOŚĆ w v0.98):** Przycisk „Udostępnij” na karcie połączenia wywołujący natywne menu systemowe urządzenia (Web Share API) lub kopiujący gotowy tekst ze statystyką i emoji do schowka (np. 🚆 Startuję ze stacji... 🛤️ po drodze mam X stacji 🏁 O XX:XX wysiadam...).
 
@@ -21,12 +25,13 @@ Lekka, nowoczesna aplikacja webowa typu PWA (Progressive Web App) do śledzenia 
   * **2. Szukaj linii (SKM i KM):** Pełny katalog 36 linii (5 SKM + 31 KM), z podziałem na relacje/kierunki oraz schematem stacji i szybkim przejściem do rozkładu.
   * **3. Rozkład stacji kolejowej (LIVE):** Tablica odjazdów na żywo z peronami, torami i oznaczeniem przewoźników.
 * **Oznaczenia linii na pierwszym miejscu:** Pociągi prezentują w pierwszej kolejności czytelny badge linii (`S1`, `S2`, `S4`, `S40`, `R1`–`R9`, `RL`), a dopiero obok numer taboru/kursu.
-* **6 Motywów Kolorystycznych:**
+* **7 Dopracowanych Motywów Kolorystycznych:**
   * Ciemny Granat (Domyślny Cyber Neon)
   * Klasyk Kolejowy (PKP Granat & Złoto)
   * Mazowiecki (Zieleń i Biel Kolei Mazowieckich)
   * Warszawski SKM (Czerwień i Żółty ZTM)
   * Wysoki Kontrast (Czysta Czerń OLED dla maksymalnej czytelności na słońcu)
+  * Matrix (Cyfrowy zielony terminal retro)
   * Jasny Czysty (Nowoczesny, dzienny minimalizm o wysokim kontraście)
 * **Interaktywna Mapa Kolejowa (Leaflet, OpenStreetMap i Google Maps):** Trasa pociągu kreślona jest bezpośrednio po korytarzu torowym przez punkty GPS stacji (zamiast ulicami), z interaktywnymi dymkami godzin odjazdu i peronów. Użytkownik może w Ustawieniach ⚙️ wybrać podkład OpenStreetMap lub Google Maps (oba w trybie in-app z punktami GPS stacji i bezpośrednim linkiem zewnętrznym).
 * **Konfiguracja Autoodświeżania:** Domyślny interwał odświeżania danych na żywo to 1 minuta (zamiast 30s), z możliwością wyboru częstotliwości w Ustawieniach (30s, 1m, 2m, 5m lub tylko ręcznie) oraz ochroną tablicy przed chwilowymi opóźnieniami serwera Bilkom (brak fałszywych komunikatów „Brak odjazdów”).
@@ -46,7 +51,8 @@ Lekka, nowoczesna aplikacja webowa typu PWA (Progressive Web App) do śledzenia 
 ---
 
 ## 🚀 Architektura i Zużycie Zasobów
-* **Backend:** Python 3 (FastAPI + HTTPX + PyWebPush + SQLite) z asynchronicznym cache'em w pamięci RAM.
+* **Backend:** Python 3 (FastAPI + HTTPX + PyWebPush + SQLite) z asynchronicznym cache'em w pamięci RAM, kompresją GZip w locie oraz trwałą pulą Keep-Alive.
+* **Healthcheck & Monitoring:** Natywne endpointy `/health` i `/api/health` z automatycznym testem `wget` w Docker i Docker Compose co 30s.
 * **Frontend:** Czysty Vanilla JS + HTML5 + CSS (zero node_modules, zero webpacka, zero bundlerów).
 * **PWA:** Pełne wsparcie dla instalacji na ekranie telefonu (iOS/Android) z Service Workerem.
 * **Baza danych:** Wbudowane SQLite (`data/push.db`) – zero konfiguracji baz zewnętrznych.
@@ -67,7 +73,7 @@ Lekka, nowoczesna aplikacja webowa typu PWA (Progressive Web App) do śledzenia 
 2. **Wypakuj projekt w `/opt/kolej-pwa`:**
    ```sh
    mkdir -p /opt/kolej-pwa
-   tar -xzf /opt/kolej-pwa-v0.98.tar.gz -C /opt/kolej-pwa
+   tar -xzf /opt/kolej-pwa-v0.99.tar.gz -C /opt/kolej-pwa
    cd /opt/kolej-pwa
    ```
 
@@ -108,7 +114,7 @@ apk update && apk add docker docker-compose caddy
 rc-update add docker default
 rc-service docker start
 
-mkdir -p /opt/kolej-pwa && tar -xzf /opt/kolej-pwa-v0.98.tar.gz -C /opt/kolej-pwa
+mkdir -p /opt/kolej-pwa && tar -xzf /opt/kolej-pwa-v0.99.tar.gz -C /opt/kolej-pwa
 cd /opt/kolej-pwa
 docker compose up -d --build
 ```

@@ -20,6 +20,8 @@
 
 import sys
 from pathlib import Path
+if sys.stdout and hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8')
 
 # Add project root to path
 sys.path.insert(0, r"C:\Users\avn3r\.gemini\antigravity\scratch\kolej-pwa")
@@ -118,12 +120,35 @@ async def run_tests():
         assert "stops" in first_conn and len(first_conn["stops"]) > 0
         print(f"   Train stops between Zachodnia and Pruszków: {len(first_conn['stops'])} stops: {[s['name'] for s in first_conn['stops']]}")
 
-        print("\n7. Testing Strict Direct-Only Filter (Legionowo Przystanek -> Otwock) ...")
-        resp_direct = await client.get("/api/connections?from_name=Legionowo Przystanek&to_name=Otwock")
+        print("\n7. Testing Strict Direct-Only Filter & Hub-based 1-Transfer Engine (Legionowo Przystanek -> Otwock) ...")
+        resp_direct = await client.get("/api/connections?from_name=Legionowo Przystanek&to_name=Otwock&direct_only=true")
         assert resp_direct.status_code == 200
         direct_data = resp_direct.json()
-        print(f"   Connections returned for route needing transfers: {direct_data.get('count')} (expected 0 direct)")
+        print(f"   Direct-only filter: {direct_data.get('count')} direct trains (expected 0).")
         assert direct_data.get("count") == 0
+
+        # Hub-based transfer routing fallback when direct_only=false
+        resp_transfer = await client.get("/api/connections?from_name=Legionowo Przystanek&to_name=Otwock")
+        assert resp_transfer.status_code == 200
+        trans_data = resp_transfer.json()
+        if trans_data.get("count") == 0:
+            await asyncio.sleep(1)
+            resp_transfer = await client.get("/api/connections?from_name=Legionowo Przystanek&to_name=Otwock")
+            trans_data = resp_transfer.json()
+        assert trans_data.get("count") > 0, "Expected >0 connecting trains for Legionowo Przystanek -> Otwock"
+        assert trans_data.get("is_transfer") is True
+        first_t = trans_data["connections"][0]
+        assert first_t.get("transfers") == 1
+        assert "transfer_station" in first_t
+        assert len(first_t.get("legs", [])) == 2
+        print(f"   Hub-based 1-transfer connection validated: {first_t['line']} via {first_t['transfer_station']} ({first_t['transfer_wait_min']} min wait)")
+
+        # Twin station clustering (Warszawa Centralna -> Warszawa Śródmieście)
+        resp_twin = await client.get("/api/connections?from_name=Warszawa Centralna&to_name=Otwock")
+        assert resp_twin.status_code == 200
+        twin_suggs = resp_twin.json().get("twin_suggestions", [])
+        assert any(s["station"] == "Warszawa Śródmieście" for s in twin_suggs)
+        print("   Twin station clustering (Centralna <-> Śródmieście) validated successfully!")
 
         print("\n8. Testing Timetable Watcher & Discovered Lines (/api/schedule-updates) ...")
         resp_sched = await client.get("/api/schedule-updates")
@@ -284,12 +309,12 @@ async def run_tests():
         assert 'id="lineDirectionsStep"' in html
         assert 'id="lineStationsStep"' in html
         assert 'id="stationLineContextBanner"' in html
-        assert 'v0.98' in html
-        print("   Static index.html validated: btnChooseLine present, linesView 3 steps, v0.98 badge.")
+        assert 'v0.99' in html
+        print("   Static index.html validated: btnChooseLine present, linesView 3 steps, v0.99 badge.")
 
         # 13.4 Validate app.js for v0.98 & Line Search logic
-        assert "CURRENT_APP_VERSION = 'v0.98'" in app_js
-        assert "version: 'v0.98'" in app_js and "version: 'v0.97'" in app_js
+        assert "CURRENT_APP_VERSION = 'v0.99'" in app_js
+        assert "version: 'v0.99'" in app_js and "version: 'v0.98'" in app_js
         assert "renderLinesListStep" in app_js
         assert "selectLine" in app_js
         assert "selectDirection" in app_js
@@ -324,11 +349,15 @@ async def run_tests():
         assert 'id="statNumUpcoming"' in html
         print("   Home screen layout order validated: disruptions at top, cards in middle, stats at bottom.")
 
-        # 14.3 Test app.js stats wiring
+        # 14.3 Test app.js stats wiring and natural wording ('Przed odjazdem' instead of 'Przed soba')
         assert "fetchDailyTrainsStats" in app_js
         assert "renderDailyTrainsStats" in app_js
         assert "statsTrainsData" in app_js
-        print("   Frontend app.js validated: daily train stats fetching, state & reactive rendering.")
+        assert "Przed odjazdem" in html, "Stats box must say 'Przed odjazdem'"
+        assert "Przed sobą" not in html, "Stats box must not say 'Przed sobą'"
+        assert "przed sobą" not in app_js, "app.js stats text must not say 'przed sobą'"
+        assert "przed odjazdem" in app_js, "app.js stats text must say 'przed odjazdem'"
+        print("   Frontend app.js validated: daily train stats fetching, natural wording ('Przed odjazdem') and reactive rendering.")
 
         print("\n15. Testing 3 Home Choice Cards, Desktop Grid & Settings Version ...")
         # 15.1 Verify exact 3-card sequence inside .choice-cards-container:
@@ -361,8 +390,8 @@ async def run_tests():
         # 15.4 Verify settings modal has NO "Wersja 0.6", but contains "v0.98"
         assert "Wersja 0.6" not in html, "Obsolete 'Wersja 0.6' must not exist in index.html"
         assert "settingsAppVer" in html
-        assert "v0.98" in html
-        print("   Settings modal version validated: no 'Wersja 0.6', updated to v0.98.")
+        assert "v0.99" in html
+        print("   Settings modal version validated: no 'Wersja 0.6', updated to v0.99.")
 
         # 15.5 Verify desktop CSS expands max-width (50-70% wider) and sets 3-column cards grid
         css_path = Path(r"C:\Users\avn3r\.gemini\antigravity\scratch\kolej-pwa\static\style.css")
@@ -545,7 +574,7 @@ async def run_tests():
         assert 'id="openWizardFromSettingsBtn"' in html
 
         # 20.3 Verify app.js wizard logic & changelog
-        assert "version: 'v0.98'" in app_js and "version: 'v0.96'" in app_js
+        assert "version: 'v0.99'" in app_js and "version: 'v0.98'" in app_js
         assert "initOnboardingWizard" in app_js
         assert "openOnboardingWizard" in app_js
         assert "closeOnboardingWizard" in app_js
@@ -695,19 +724,41 @@ async def run_tests():
         assert '"matrix"' in app_js and "matrix-swatch" in app_js
         print("   Matrix color theme (terminal green & black) validated successfully!")
 
-        # Verify Glass theme (renamed from iOS Glass, v0.97)
-        assert '[data-theme="glass"]' in css_content and '[data-theme="ios-glass"]' in css_content
-        assert ".glass-swatch" in css_content and ".ios-glass-swatch" in css_content
-        assert 'data-theme="glass"' in html_content
-        assert '"glass"' in app_js and "glass-swatch" in app_js
-        # Verify Glass theme Leaflet high-contrast map popups (no transparent white over map)
-        assert '[data-theme="glass"] .leaflet-popup-content-wrapper' in css_content
-        assert 'rgba(11, 16, 27, 0.94)' in css_content
+        # Verify Clean Removal of Glass theme & Safe Fallback
+        assert '[data-theme="glass"]' not in css_content, "Glass theme CSS rules must be removed"
+        assert '[data-theme="ios-glass"]' not in css_content, "iOS-glass theme CSS rules must be removed"
+        assert ".glass-swatch" not in css_content, "glass-swatch CSS must be removed"
+        assert 'data-theme="glass"' not in html_content, "glass theme button must be removed from HTML"
+        assert "t === 'glass' || t === 'ios-glass'" in app_js, "app.js must safely fall back from legacy glass to cyber-dark"
         # Verify seamless route station input (no inner oval/capsule) & right-docked swap button
-        assert '[data-theme="glass"] .route-station-input' in css_content
+        assert '.route-station-input' in css_content
         assert 'background: transparent !important' in css_content
         assert 'position: absolute' in css_content and 'right: 12px' in css_content
-        print("   Glass theme, high-contrast map popup & clean route inputs validated successfully!")
+        print("   Clean removal of Glass theme and safe cyber-dark fallback validated successfully!")
+
+        # Verify Special Limited Halloween Theme (active until 02.11 23:59:59)
+        assert '[data-theme="halloween"]' in css_content, "Halloween theme CSS must be present"
+        assert ".halloween-swatch" in css_content, "Halloween swatch CSS must be present"
+        assert ".halloween-event-banner" in css_content, "Halloween event banner CSS must be present"
+        assert "halloweenSettingsBanner" in html_content, "Halloween banner must be in HTML"
+        assert "halloweenThemeCard" in html_content, "Halloween theme card must be in HTML"
+        assert "HALLOWEEN_EXPIRY" in app_js, "HALLOWEEN_EXPIRY constant must be present in app.js"
+        assert "2026-11-02T23:59:59" in app_js, "HALLOWEEN_EXPIRY must target 2 November 23:59:59"
+        assert "isHalloweenActive" in app_js, "isHalloweenActive function must be present in app.js"
+        assert "locked-halloween" in app_js, "locked-halloween logic must be present in app.js"
+        assert "updateThemeUI" in app_js, "updateThemeUI function must be present in app.js"
+        print("   Halloween special theme (default, locked until 02.11 23:59:59, auto-expiry) validated successfully!")
+
+        # Verify Enhanced Halloween Elements (Bats, Spiderweb, Card Watermarks, Easter Egg)
+        assert "halloween-decorations" in html_content, "Halloween decorations layer must be in HTML"
+        assert ".halloween-bat" in css_content, "Halloween flying bats must be in CSS"
+        assert ".halloween-spider" in css_content, "Halloween spider must be in CSS"
+        assert ".halloween-web-svg" in css_content, "Halloween spiderweb must be in CSS"
+        assert "#btnChooseRoute::before" in css_content, "Pumpkin watermark on route card must be in CSS"
+        assert "#btnChooseLine::before" in css_content, "Bat watermark on line card must be in CSS"
+        assert "#btnChooseStation::before" in css_content, "Ghost watermark on station card must be in CSS"
+        assert "triggerHalloweenSpook" in app_js, "triggerHalloweenSpook Easter egg must be in app.js"
+        print("   Enhanced Halloween elements (flying bats, spiderwebs, card watermarks, spooky Easter egg) validated successfully!")
 
         # Verify Esc key fix (no finishUpdateSplash on generic Escape)
         assert "finishUpdateSplash()" not in app_js.split("// Global Escape key")[1].split("// Mobile & PWA")[0]
@@ -819,16 +870,16 @@ async def run_tests():
         assert ".simple-gui-nav" not in css_content, ".simple-gui-nav must not exist in style.css"
 
         # Verify Strict v0.98 Versioning Everywhere (Header badge, footer button, settings, splash, sw, assets)
-        assert 'id="versionBadge"' in html_content and 'v0.98' in html_content, "Header badge must show v0.98"
-        assert 'id="footerVersionBtn"' in html_content and 'v0.98' in html_content, "Footer button must show v0.98"
-        assert 'id="settingsAppVer">Wersja v0.98<' in html_content, "Settings modal must show Wersja v0.98"
-        assert 'id="updateSplashVer">v0.98<' in html_content, "Update splash must show v0.98"
-        assert 'style.css?v=0.98' in html_content, "style.css asset must be versioned ?v=0.98"
-        assert 'app.js?v=0.98' in html_content, "app.js asset must be versioned ?v=0.98"
-        assert "CURRENT_APP_VERSION = 'v0.98'" in app_js, "CURRENT_APP_VERSION must be 'v0.98'"
-        assert "version: 'v0.98'" in app_js, "CHANGELOG must include v0.98"
-        assert 'kolej-live-v098' in sw_js, "Service worker CACHE_NAME must be kolej-live-v098"
-        print("   Complete rollback of Beta Rozkladzik GUI and strict v0.98 versioning validated successfully!")
+        assert 'id="versionBadge"' in html_content and 'v0.99' in html_content, "Header badge must show v0.99"
+        assert 'id="footerVersionBtn"' in html_content and 'v0.99' in html_content, "Footer button must show v0.99"
+        assert 'id="settingsAppVer">Wersja v0.99<' in html_content, "Settings modal must show Wersja v0.99"
+        assert 'id="updateSplashVer">v0.99<' in html_content, "Update splash must show v0.99"
+        assert 'style.css?v=0.99' in html_content, "style.css asset must be versioned ?v=0.98"
+        assert 'app.js?v=0.99' in html_content, "app.js asset must be versioned ?v=0.98"
+        assert "CURRENT_APP_VERSION = 'v0.99'" in app_js, "CURRENT_APP_VERSION must be 'v0.98'"
+        assert "version: 'v0.99'" in app_js, "CHANGELOG must include v0.99"
+        assert 'kolej-live-v099' in sw_js, "Service worker CACHE_NAME must be kolej-live-v099"
+        print("   Complete rollback of Beta Rozkladzik GUI and strict v0.99 versioning validated successfully!")
 
         print("   24h Time Selector, NTP Poland Time Sync, Train Favorite Hearts & Cookies validated successfully!")
 
@@ -838,7 +889,7 @@ async def run_tests():
         assert resp_h.status_code == 200
         h_json = resp_h.json()
         assert h_json.get("status") == "healthy"
-        assert h_json.get("version") == "v0.98"
+        assert h_json.get("version") == "v0.99"
 
         # 22.2 Test GET /api/health
         resp_ah = await client.get("/api/health")

@@ -32,7 +32,7 @@ from pydantic import BaseModel
 
 from .cache import cache
 from .http_client import close_http_client
-from .bilkom import search_stations, fetch_station_board, fetch_connections, fetch_train_stops
+from .bilkom import search_stations, fetch_station_board, fetch_connections, fetch_train_stops, get_twin_suggestions
 from .disruptions import get_all_disruptions
 from .lines import COMMUTER_LINES_DATA, get_all_lines, get_line_by_id
 from .stats import get_daily_trains_summary
@@ -87,7 +87,7 @@ async def lifespan(app: FastAPI):
         pass
     await close_http_client()
 
-app = FastAPI(title="Kolej Warszawska PWA (SKM & KM)", version="0.98", lifespan=lifespan)
+app = FastAPI(title="Kolej Warszawska PWA (SKM & KM)", version="0.99", lifespan=lifespan)
 
 app.add_middleware(GZipMiddleware, minimum_size=1000)
 app.add_middleware(
@@ -177,7 +177,7 @@ async def health_check():
     return {
         "status": "healthy",
         "app": "kolej-pwa",
-        "version": "v0.98"
+        "version": "v0.99"
     }
 
 @app.get("/api/popular-stations")
@@ -202,9 +202,10 @@ async def api_get_connections(
     from_id: Optional[str] = Query(None, description="ID stacji początkowej"),
     to_id: Optional[str] = Query(None, description="ID stacji docelowej"),
     time: Optional[str] = Query(None, description="Godzina klienta HH:MM"),
-    date: Optional[str] = Query(None, description="Data klienta DDMMYYYYHHmm")
+    date: Optional[str] = Query(None, description="Data klienta DDMMYYYYHHmm"),
+    direct_only: bool = Query(False, description="Tylko połączenia bezpośrednie")
 ):
-    cache_key = f"conn:{from_name.strip().lower()}:{to_name.strip().lower()}:{time}"
+    cache_key = f"conn:{from_name.strip().lower()}:{to_name.strip().lower()}:{time}:{date}:{direct_only}"
     cached = cache.get(cache_key)
     if cached is not None:
         return cached
@@ -215,19 +216,26 @@ async def api_get_connections(
         to_name=to_name.strip(),
         to_id=to_id,
         query_time=time,
-        query_date=date
+        query_date=date,
+        direct_only=direct_only
     )
-    conn_route_key = f"{from_name.strip().lower()}:{to_name.strip().lower()}"
+    conn_route_key = f"{from_name.strip().lower()}:{to_name.strip().lower()}:{direct_only}"
     if conns and len(conns) > 0:
         LAST_CONNECTIONS_CACHE[conn_route_key] = conns
     elif conn_route_key in LAST_CONNECTIONS_CACHE and len(LAST_CONNECTIONS_CACHE[conn_route_key]) > 0:
         conns = LAST_CONNECTIONS_CACHE[conn_route_key]
+
+    is_transfer = bool(conns and conns[0].get("is_transfer", False))
+    twin_suggestions = get_twin_suggestions(from_name, to_name)
+
     result = {
         "success": True,
         "from_station": from_name,
         "to_station": to_name,
         "count": len(conns),
-        "connections": conns
+        "is_transfer": is_transfer,
+        "connections": conns,
+        "twin_suggestions": twin_suggestions
     }
     if conns and len(conns) > 0:
         cache.set(cache_key, result, ttl_seconds=30)

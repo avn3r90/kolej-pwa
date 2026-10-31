@@ -167,160 +167,478 @@
   box-shadow: 0 6px 20px rgba(0, 255, 102, 0.16);
 }
 
-[data-theme="glass"],
-[data-theme="ios-glass"] {
-  --bg-primary: #0b101b;
-  --bg-secondary: rgba(22, 28, 44, 0.68);
-  --bg-tertiary: rgba(30, 38, 60, 0.78);
-  --bg-card: rgba(255, 255, 255, 0.07);
-  --bg-card-hover: rgba(255, 255, 255, 0.12);
-  --border-color: rgba(255, 255, 255, 0.16);
-  --border-active: #0a84ff;
-  --text-primary: #ffffff;
-  --text-secondary: rgba(240, 246, 255, 0.85);
-  --text-muted: rgba(200, 215, 240, 0.6);
-  --accent-blue: #0a84ff;
-  --accent-cyan: #64d2ff;
-  --header-bg: rgba(11, 16, 27, 0.72);
-  --status-on-time: #30d158;
-  --status-delayed: #ff453a;
-  --status-warning: #ff9f0a;
-  --km-color: #30d158;
-  --skm-color: #ff453a;
-  --ic-color: #ff9f0a;
+
+/* =========================================
+   HALLOWEEN THEME (Specjalna Edycja do 02.11 23:59 - Dynie, Nietoperze & Pająki)
+   ========================================= */
+[data-theme="halloween"] {
+  --bg-primary: #0a0612;
+  --bg-secondary: #130a24;
+  --bg-tertiary: #1f0f38;
+  --bg-card: #150a26;
+  --bg-card-hover: #210f3c;
+  --border-color: #3e1a66;
+  --border-active: #ff7518;
+  --text-primary: #fff7ed;
+  --text-secondary: #fed7aa;
+  --text-muted: #c084fc;
+  --accent-blue: #ea580c;
+  --accent-cyan: #ff7518;
+  --header-bg: rgba(10, 6, 18, 0.96);
+  --status-on-time: #10b981;
+  --status-delayed: #ef4444;
+  --status-warning: #f59e0b;
+  --km-color: #ff7518;
+  --skm-color: #facc15;
+  --ic-color: #ff4500;
 }
 
-[data-theme="glass"] body,
-[data-theme="ios-glass"] body {
-  background: 
-    radial-gradient(at 10% 10%, rgba(10, 132, 255, 0.22) 0px, transparent 50%),
-    radial-gradient(at 90% 15%, rgba(191, 90, 242, 0.16) 0px, transparent 50%),
-    radial-gradient(at 50% 85%, rgba(48, 209, 88, 0.14) 0px, transparent 55%),
-    #0b101b !important;
-  background-attachment: fixed !important;
+[data-theme="halloween"] body {
+  background-color: #0a0612;
+  background-image: 
+    radial-gradient(circle at 85% 10%, rgba(192, 132, 252, 0.12) 0%, transparent 45%),
+    radial-gradient(circle at 15% 35%, rgba(255, 117, 24, 0.08) 0%, transparent 50%),
+    radial-gradient(circle at 50% 90%, rgba(62, 26, 102, 0.25) 0%, transparent 60%);
+  background-attachment: fixed;
 }
 
-[data-theme="glass"] header,
-[data-theme="ios-glass"] header {
-  background: rgba(11, 16, 27, 0.72) !important;
-  backdrop-filter: blur(28px) saturate(190%) !important;
-  -webkit-backdrop-filter: blur(28px) saturate(190%) !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+[data-theme="halloween"] .brand-title {
+  color: #ff7518;
+  text-shadow: 0 0 14px rgba(255, 117, 24, 0.7);
+  letter-spacing: 0.5px;
 }
 
-[data-theme="glass"] .brand-title,
-[data-theme="ios-glass"] .brand-title {
-  background: linear-gradient(135deg, #ffffff 40%, #bfdbfe 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  font-weight: 800;
-  letter-spacing: -0.02em;
+[data-theme="halloween"] .brand-title::after {
+  content: " 🎃";
+  font-size: 0.95em;
+  display: inline-block;
+  animation: halloween-pumpkin-bob 2.8s ease-in-out infinite;
+  filter: drop-shadow(0 0 8px #ff7518);
+  transform-origin: center bottom;
 }
 
-[data-theme="glass"] .live-dot,
-[data-theme="ios-glass"] .live-dot {
-  background: #30d158;
-  box-shadow: 0 0 10px rgba(48, 209, 88, 0.75);
+@keyframes halloween-pumpkin-bob {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  25% { transform: rotate(-10deg) scale(1.12); }
+  75% { transform: rotate(10deg) scale(1.12); }
 }
 
-[data-theme="glass"] .choice-card,
-[data-theme="ios-glass"] .choice-card,
-[data-theme="glass"] .departure-card,
-[data-theme="ios-glass"] .departure-card,
-[data-theme="glass"] .conn-card,
-[data-theme="ios-glass"] .conn-card,
-[data-theme="glass"] .line-card,
-[data-theme="ios-glass"] .line-card,
-[data-theme="glass"] .line-hero-card,
-[data-theme="ios-glass"] .line-hero-card,
-[data-theme="glass"] .line-dir-card,
-[data-theme="ios-glass"] .line-dir-card,
-[data-theme="glass"] .modal-content,
-[data-theme="ios-glass"] .modal-content,
-[data-theme="glass"] .home-stats-card,
-[data-theme="ios-glass"] .home-stats-card,
-[data-theme="glass"] .home-disruptions-notice,
-[data-theme="ios-glass"] .home-disruptions-notice,
-[data-theme="glass"] .theme-card,
-[data-theme="ios-glass"] .theme-card,
-[data-theme="glass"] .map-choice-card,
-[data-theme="ios-glass"] .map-choice-card,
-[data-theme="glass"] .changelog-card,
-[data-theme="ios-glass"] .changelog-card,
-[data-theme="glass"] .tech-card,
-[data-theme="ios-glass"] .tech-card,
-[data-theme="ios-glass"] .wizard-card {
-  background: rgba(255, 255, 255, 0.07) !important;
-  backdrop-filter: blur(24px) saturate(190%) !important;
-  -webkit-backdrop-filter: blur(24px) saturate(190%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.16) !important;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
-  border-radius: 16px;
+[data-theme="halloween"] .live-dot {
+  background: #ff7518;
+  box-shadow: 0 0 10px #ff7518;
 }
 
-[data-theme="glass"] .choice-card:hover,
-[data-theme="ios-glass"] .choice-card:hover,
-[data-theme="glass"] .departure-card:hover,
-[data-theme="ios-glass"] .departure-card:hover,
-[data-theme="glass"] .conn-card:hover,
-[data-theme="ios-glass"] .conn-card:hover,
-[data-theme="glass"] .line-card:hover,
-[data-theme="ios-glass"] .line-card:hover,
-[data-theme="glass"] .theme-card:hover,
-[data-theme="ios-glass"] .theme-card:hover {
-  background: rgba(255, 255, 255, 0.12) !important;
-  border-color: rgba(255, 255, 255, 0.3) !important;
-  box-shadow: 0 14px 40px rgba(10, 132, 255, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+/* Wodne znaki na 3 głównych kafelkach wyboru (Dynie, Nietoperze, Duszki) */
+[data-theme="halloween"] .choice-card {
+  position: relative;
+  overflow: hidden;
+  border-color: #3e1a66;
+  background: linear-gradient(135deg, #150a26 0%, #1c0d35 100%);
+  transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
 }
 
-[data-theme="glass"] .theme-card.active,
-[data-theme="ios-glass"] .theme-card.active {
-  border-color: #0a84ff !important;
-  box-shadow: 0 0 0 2px #0a84ff, 0 8px 24px rgba(10, 132, 255, 0.35) !important;
+[data-theme="halloween"] .choice-card:hover {
+  border-color: #ff7518;
+  box-shadow: 0 6px 24px rgba(255, 117, 24, 0.25);
 }
 
-[data-theme="glass"] input[type="text"]:not(.route-station-input),
-[data-theme="ios-glass"] input[type="text"]:not(.route-station-input),
-[data-theme="glass"] input[type="search"],
-[data-theme="ios-glass"] input[type="search"],
-[data-theme="glass"] select,
-[data-theme="ios-glass"] select {
-  background: rgba(255, 255, 255, 0.08) !important;
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.2) !important;
-  color: #ffffff !important;
-  border-radius: 12px;
+/* Kafelek 1 (A do B): Wyszczerzona Dynia 🎃 */
+[data-theme="halloween"] #btnChooseRoute::before {
+  content: "🎃";
+  position: absolute;
+  right: 14px;
+  bottom: 8px;
+  font-size: 2.3rem;
+  opacity: 0.22;
+  filter: drop-shadow(0 0 6px #ff7518);
+  transition: opacity 0.3s ease, transform 0.3s ease, filter 0.3s ease;
+  pointer-events: none;
+}
+[data-theme="halloween"] #btnChooseRoute:hover::before {
+  opacity: 0.85;
+  transform: scale(1.2) rotate(-8deg);
+  filter: drop-shadow(0 0 14px #ff7518);
 }
 
-[data-theme="glass"] input[type="text"]:not(.route-station-input):focus,
-[data-theme="ios-glass"] input[type="text"]:not(.route-station-input):focus,
-[data-theme="glass"] input[type="search"]:focus,
-[data-theme="ios-glass"] input[type="search"]:focus {
-  border-color: #0a84ff !important;
-  box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.3) !important;
+/* Kafelek 2 (Szukaj linii): Tajemniczy Nietoperz 🦇 */
+[data-theme="halloween"] #btnChooseLine::before {
+  content: "🦇";
+  position: absolute;
+  right: 14px;
+  bottom: 8px;
+  font-size: 2.3rem;
+  opacity: 0.22;
+  filter: drop-shadow(0 0 6px #c084fc);
+  transition: opacity 0.3s ease, transform 0.3s ease, filter 0.3s ease;
+  pointer-events: none;
+}
+[data-theme="halloween"] #btnChooseLine:hover::before {
+  opacity: 0.85;
+  transform: scale(1.2) rotate(10deg);
+  filter: drop-shadow(0 0 14px #c084fc);
 }
 
-[data-theme="glass"] .btn-primary,
-[data-theme="ios-glass"] .btn-primary,
-[data-theme="ios-glass"] .btn-wizard-finish {
-  background: linear-gradient(135deg, #0a84ff, #0070e0) !important;
-  border: 1px solid rgba(255, 255, 255, 0.25) !important;
-  box-shadow: 0 4px 18px rgba(10, 132, 255, 0.4) !important;
-  border-radius: 12px;
+/* Kafelek 3 (Rozkład stacji): Przyjazny Duszek 👻 */
+[data-theme="halloween"] #btnChooseStation::before {
+  content: "👻";
+  position: absolute;
+  right: 14px;
+  bottom: 8px;
+  font-size: 2.3rem;
+  opacity: 0.22;
+  filter: drop-shadow(0 0 6px #fcd34d);
+  transition: opacity 0.3s ease, transform 0.3s ease, filter 0.3s ease;
+  pointer-events: none;
+}
+[data-theme="halloween"] #btnChooseStation:hover::before {
+  opacity: 0.85;
+  transform: scale(1.2) rotate(-6deg);
+  filter: drop-shadow(0 0 14px #fcd34d);
 }
 
-[data-theme="glass"] .home-fav-pill,
-[data-theme="ios-glass"] .home-fav-pill,
-[data-theme="glass"] .station-pill,
-[data-theme="ios-glass"] .station-pill,
-[data-theme="glass"] .route-sample-pill,
-[data-theme="ios-glass"] .route-sample-pill {
-  background: rgba(255, 255, 255, 0.08) !important;
-  backdrop-filter: blur(14px) !important;
-  -webkit-backdrop-filter: blur(14px) !important;
-  border: 1px solid rgba(255, 255, 255, 0.16) !important;
-  border-radius: 20px;
+[data-theme="halloween"] .choice-card-icon {
+  background: rgba(255, 117, 24, 0.12);
+  border: 1px solid rgba(255, 117, 24, 0.35);
+  box-shadow: 0 0 12px rgba(255, 117, 24, 0.2);
+}
+
+[data-theme="halloween"] .choice-card-title {
+  color: #fff7ed;
+  text-shadow: 0 0 8px rgba(255, 117, 24, 0.3);
+}
+
+[data-theme="halloween"] .choice-card-desc {
+  color: #fed7aa;
+}
+
+/* Przyciski i formularze */
+[data-theme="halloween"] .btn-primary {
+  background: linear-gradient(135deg, #ea580c, #ff7518);
+  border-color: #ff7518;
+  box-shadow: 0 3px 12px rgba(255, 117, 24, 0.35);
+}
+
+[data-theme="halloween"] .btn-primary:hover {
+  background: linear-gradient(135deg, #c2410c, #ea580c);
+  box-shadow: 0 4px 16px rgba(255, 117, 24, 0.5);
+}
+
+[data-theme="halloween"] .input-box {
+  background: #150a26;
+  border-color: #3e1a66;
+}
+
+[data-theme="halloween"] .input-box:focus-within {
+  border-color: #ff7518;
+  box-shadow: 0 0 0 3px rgba(255, 117, 24, 0.25);
+}
+
+[data-theme="halloween"] .modal-content {
+  background: #0f071c;
+  border-color: #3e1a66;
+  box-shadow: 0 12px 36px rgba(10, 6, 18, 0.85), 0 0 22px rgba(255, 117, 24, 0.18);
+}
+
+[data-theme="halloween"] .tab-item.active {
+  color: #ff7518;
+  text-shadow: 0 0 8px rgba(255, 117, 24, 0.5);
+}
+
+[data-theme="halloween"] .tab-item.active::after {
+  background: #ff7518;
+  box-shadow: 0 0 8px #ff7518;
+}
+
+[data-theme="halloween"] .pill.active {
+  background-color: #ff7518;
+  color: #0a0612;
+  font-weight: 700;
+  box-shadow: 0 0 10px rgba(255, 117, 24, 0.5);
+}
+
+[data-theme="halloween"] .stats-icon-bg {
+  color: #ff7518;
+}
+
+[data-theme="halloween"] .stat-card {
+  background: #140924;
+  border-color: #3e1a66;
+}
+
+[data-theme="halloween"] .stat-card:hover {
+  border-color: #ff7518;
+  box-shadow: 0 0 14px rgba(255, 117, 24, 0.25);
+}
+
+[data-theme="halloween"] .stat-value {
+  color: #ff7518;
+  text-shadow: 0 0 10px rgba(255, 117, 24, 0.45);
+}
+
+/* Pociągi i odjazdy na żywo */
+[data-theme="halloween"] .departure-item,
+[data-theme="halloween"] .train-card {
+  border-color: #3b175d;
+  background: #140924;
+  box-shadow: 0 3px 12px rgba(10, 6, 18, 0.5);
+}
+
+[data-theme="halloween"] .departure-item:hover,
+[data-theme="halloween"] .train-card:hover {
+  border-color: #ff7518;
+  box-shadow: 0 4px 18px rgba(255, 117, 24, 0.22);
+}
+
+[data-theme="halloween"] .station-title::after {
+  content: " 🎃";
+  font-size: 0.85em;
+  filter: drop-shadow(0 0 8px #ff7518);
+}
+
+/* Baner utrudnień na ekranie głównym */
+[data-theme="halloween"] .home-disruptions-banner {
+  background: linear-gradient(135deg, rgba(62, 26, 102, 0.65), rgba(255, 117, 24, 0.18));
+  border-color: #ff7518;
+  box-shadow: 0 0 16px rgba(255, 117, 24, 0.28);
+}
+
+/* =========================================
+   HALLOWEEN DECORATIVE LAYER (Nietoperze, Pajęczyna, Pająk)
+   ========================================= */
+.halloween-decorations {
+  display: none;
+  pointer-events: none;
+  user-select: none;
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  overflow: hidden;
+}
+
+[data-theme="halloween"] .halloween-decorations {
+  display: block;
+}
+
+/* Spiderweb w prawym górnym rogu */
+.halloween-web-svg {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 95px;
+  height: 95px;
+  pointer-events: none;
+  opacity: 0.75;
+  filter: drop-shadow(0 0 4px rgba(192, 132, 252, 0.4));
+}
+
+/* Wiszący i bujający się pajączek */
+.halloween-spider {
+  position: absolute;
+  top: 0;
+  right: 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+  animation: halloween-spider-sway 4.5s ease-in-out infinite;
+  transform-origin: top center;
+}
+
+.halloween-spider-thread {
+  width: 1px;
+  height: 38px;
+  background: linear-gradient(to bottom, rgba(192, 132, 252, 0.7), rgba(255, 255, 255, 0.3));
+}
+
+.halloween-spider-body {
+  font-size: 16px;
+  line-height: 1;
+  transform: translateY(-2px);
+  filter: drop-shadow(0 0 6px rgba(255, 117, 24, 0.6));
+}
+
+@keyframes halloween-spider-sway {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(14deg) translateY(2px); }
+  75% { transform: rotate(-12deg) translateY(-1px); }
+}
+
+/* Latające nietoperze */
+.halloween-bat {
+  position: absolute;
+  pointer-events: none;
+  filter: drop-shadow(0 0 6px rgba(255, 117, 24, 0.6));
+}
+
+.halloween-bat .bat-svg {
+  width: 100%;
+  height: 100%;
+  animation: halloween-bat-flap 0.35s ease-in-out infinite alternate;
+  transform-origin: center;
+}
+
+@keyframes halloween-bat-flap {
+  0% { transform: scaleY(1) rotate(0deg); }
+  50% { transform: scaleY(0.35) translateY(3px); }
+  100% { transform: scaleY(0.88) rotate(-4deg); }
+}
+
+/* Nietoperz 1: Przelatuje majestatycznie od prawej do lewej nad ekranem */
+.halloween-bat.bat-1 {
+  width: 38px;
+  height: 22px;
+  top: 14px;
+  right: -50px;
+  animation: halloween-flight-1 15s linear infinite;
+}
+
+@keyframes halloween-flight-1 {
+  0% {
+    transform: translate(0, 0) scale(0.85);
+    opacity: 0;
+  }
+  5% { opacity: 0.85; }
+  50% {
+    transform: translate(-55vw, 30px) scale(1) rotate(-8deg);
+    opacity: 0.95;
+  }
+  90% { opacity: 0.85; }
+  100% {
+    transform: translate(-115vw, 12px) scale(0.7) rotate(-14deg);
+    opacity: 0;
+  }
+}
+
+/* Nietoperz 2: Mniejszy, szybszy nietoperz w tle */
+.halloween-bat.bat-2 {
+  width: 26px;
+  height: 16px;
+  top: 90px;
+  left: -40px;
+  animation: halloween-flight-2 18s linear 4s infinite;
+}
+
+@keyframes halloween-flight-2 {
+  0% {
+    transform: translate(0, 0) scale(0.7);
+    opacity: 0;
+  }
+  8% { opacity: 0.75; }
+  50% {
+    transform: translate(60vw, -25px) scale(0.82) rotate(10deg);
+    opacity: 0.85;
+  }
+  92% { opacity: 0.75; }
+  100% {
+    transform: translate(115vw, 20px) scale(0.65) rotate(6deg);
+    opacity: 0;
+  }
+}
+
+/* Nietoperz 3: Mały nietoperz trzepoczący skrzydłami w narożniku */
+.halloween-bat.bat-3 {
+  width: 22px;
+  height: 14px;
+  top: 45px;
+  right: -30px;
+  animation: halloween-flight-3 24s linear 9s infinite;
+}
+
+@keyframes halloween-flight-3 {
+  0% {
+    transform: translate(0, 0) scale(0.6);
+    opacity: 0;
+  }
+  6% { opacity: 0.7; }
+  55% {
+    transform: translate(-45vw, 42px) scale(0.75) rotate(-6deg);
+    opacity: 0.8;
+  }
+  94% { opacity: 0.7; }
+  100% {
+    transform: translate(-110vw, -10px) scale(0.55);
+    opacity: 0;
+  }
+}
+
+/* Interaktywny Easter Egg (Dymek Spooka) */
+.halloween-spook-float {
+  position: fixed;
+  z-index: 9999;
+  background: rgba(19, 10, 36, 0.96);
+  border: 1px solid #ff7518;
+  color: #fed7aa;
+  font-weight: 700;
+  font-size: 0.9rem;
+  padding: 8px 16px;
+  border-radius: 24px;
+  box-shadow: 0 6px 22px rgba(255, 117, 24, 0.45);
+  pointer-events: none;
+  animation: halloween-spook-up 1.8s ease-out forwards;
+}
+
+@keyframes halloween-spook-up {
+  0% { transform: translateY(0) scale(0.8); opacity: 0; }
+  15% { transform: translateY(-6px) scale(1.06); opacity: 1; }
+  75% { transform: translateY(-24px) scale(1); opacity: 1; }
+  100% { transform: translateY(-42px) scale(0.9); opacity: 0; }
+}
+
+/* Swatch Halloween */
+.halloween-swatch {
+  background: #0a0612;
+  border-color: #3e1a66;
+}
+.halloween-swatch .b1 { background: #ff7518; box-shadow: 0 0 8px rgba(255, 117, 24, 0.8); }
+.halloween-swatch .b2 { background: #c084fc; box-shadow: 0 0 8px rgba(192, 132, 252, 0.8); }
+
+/* Banner Halloween w Ustawieniach */
+.halloween-event-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: linear-gradient(135deg, rgba(255, 117, 24, 0.18), rgba(62, 26, 102, 0.5));
+  border: 1px solid #ff7518;
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  margin-bottom: 14px;
+}
+
+.halloween-event-icon {
+  font-size: 1.8rem;
+  line-height: 1;
+  flex-shrink: 0;
+  animation: halloween-pulse 2s infinite ease-in-out;
+}
+
+@keyframes halloween-pulse {
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 4px #ff7518); }
+  50% { transform: scale(1.12); filter: drop-shadow(0 0 12px #ff7518); }
+}
+
+.halloween-event-text strong {
+  display: block;
+  font-size: 0.88rem;
+  color: #ff7518;
+  margin-bottom: 2px;
+}
+
+.halloween-event-text span {
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+  line-height: 1.35;
+  display: block;
+}
+
+.theme-card.locked-halloween {
+  opacity: 0.42;
+  cursor: not-allowed !important;
+  filter: grayscale(35%);
+}
+
+.theme-card.locked-halloween:hover {
+  transform: none !important;
+  border-color: var(--border-color) !important;
 }
 
 * {
@@ -1676,9 +1994,7 @@ main {
   margin-bottom: 2px;
 }
 
-.route-station-input,
-[data-theme="glass"] .route-station-input,
-[data-theme="ios-glass"] .route-station-input {
+.route-station-input {
   background: transparent !important;
   border: none !important;
   outline: none !important;
@@ -1740,25 +2056,6 @@ main {
 
 .route-swap-btn:active {
   transform: scale(0.92) rotate(180deg);
-}
-
-[data-theme="glass"] .route-swap-btn,
-[data-theme="ios-glass"] .route-swap-btn {
-  background: rgba(255, 255, 255, 0.12) !important;
-  backdrop-filter: blur(16px) !important;
-  -webkit-backdrop-filter: blur(16px) !important;
-  border: 1px solid rgba(255, 255, 255, 0.25) !important;
-  color: #ffffff !important;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
-}
-
-[data-theme="glass"] .route-swap-btn:hover,
-[data-theme="ios-glass"] .route-swap-btn:hover {
-  background: rgba(10, 132, 255, 0.85) !important;
-  border-color: #64d2ff !important;
-  color: #ffffff !important;
-  box-shadow: 0 0 16px rgba(10, 132, 255, 0.6) !important;
-  transform: rotate(180deg) scale(1.08);
 }
 
 .route-sample-pills {
@@ -3218,25 +3515,6 @@ input:checked + .slider:before {
 .matrix-swatch .b1 { background: #00cc44; box-shadow: 0 0 6px rgba(0, 255, 102, 0.6); }
 .matrix-swatch .b2 { background: #00ff66; box-shadow: 0 0 8px rgba(0, 255, 102, 0.9); }
 
-.glass-swatch,
-.ios-glass-swatch {
-  background: linear-gradient(135deg, rgba(10, 132, 255, 0.45), rgba(191, 90, 242, 0.35)), #0b101b;
-  border-color: rgba(255, 255, 255, 0.32);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45);
-}
-.glass-swatch .b1,
-.ios-glass-swatch .b1 {
-  background: #0a84ff;
-  box-shadow: 0 0 8px rgba(10, 132, 255, 0.7);
-}
-.glass-swatch .b2,
-.ios-glass-swatch .b2 {
-  background: rgba(255, 255, 255, 0.9);
-  box-shadow: 0 0 8px rgba(255, 255, 255, 0.85);
-}
-
 .light-clean-swatch {
   background: #ffffff;
   border-color: #cbd5e1;
@@ -3753,67 +4031,6 @@ input:checked + .slider:before {
   font-size: 0.75rem;
   color: var(--text-muted);
   margin-top: 2px;
-}
-
-/* Glass Theme: High-Contrast Frosted Glass Leaflet Popups over Map */
-[data-theme="glass"] .leaflet-popup-content-wrapper,
-[data-theme="ios-glass"] .leaflet-popup-content-wrapper {
-  background: rgba(11, 16, 27, 0.94) !important;
-  backdrop-filter: blur(24px) saturate(190%) !important;
-  -webkit-backdrop-filter: blur(24px) saturate(190%) !important;
-  color: #ffffff !important;
-  border: 1px solid rgba(255, 255, 255, 0.22) !important;
-  border-radius: 14px !important;
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
-}
-
-[data-theme="glass"] .leaflet-popup-tip,
-[data-theme="ios-glass"] .leaflet-popup-tip {
-  background: rgba(11, 16, 27, 0.94) !important;
-  border-left: 1px solid rgba(255, 255, 255, 0.22) !important;
-  border-top: 1px solid rgba(255, 255, 255, 0.22) !important;
-}
-
-[data-theme="glass"] .leaflet-popup-close-button,
-[data-theme="ios-glass"] .leaflet-popup-close-button {
-  color: #cbd5e1 !important;
-  font-size: 20px !important;
-  padding: 6px !important;
-  top: 8px !important;
-  right: 8px !important;
-}
-
-[data-theme="glass"] .train-live-popup-title,
-[data-theme="ios-glass"] .train-live-popup-title {
-  color: #ffffff !important;
-}
-
-[data-theme="glass"] .train-live-popup-status,
-[data-theme="ios-glass"] .train-live-popup-status {
-  color: #e2e8f0 !important;
-}
-
-[data-theme="glass"] .station-map-popup-title,
-[data-theme="ios-glass"] .station-map-popup-title {
-  color: #ffffff !important;
-}
-
-[data-theme="glass"] .station-map-popup,
-[data-theme="ios-glass"] .station-map-popup {
-  color: #f1f5f9 !important;
-}
-
-[data-theme="glass"] .station-map-popup-platform,
-[data-theme="ios-glass"] .station-map-popup-platform {
-  color: #94a3b8 !important;
-}
-
-[data-theme="glass"] .train-live-phase-badge.phase-approaching,
-[data-theme="ios-glass"] .train-live-phase-badge.phase-approaching {
-  background: rgba(245, 158, 11, 0.3) !important;
-  color: #fde047 !important;
-  border: 1px solid rgba(250, 204, 21, 0.5) !important;
-  font-weight: 800 !important;
 }
 
 /* =========================================================
@@ -6599,9 +6816,116 @@ input:checked + .slider:before {
   box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15), 0 0 10px rgba(2, 132, 199, 0.2);
 }
 
-[data-theme="glass"] .app-toast {
-  background: rgba(18, 24, 38, 0.9);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  border-color: rgba(56, 189, 248, 0.4);
+/* =========================================================
+   Twin Station Suggestions & Hub Transfer Routing (v0.99)
+   ========================================================= */
+.twin-suggestion-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: rgba(14, 165, 233, 0.12);
+  border: 1px solid rgba(14, 165, 233, 0.35);
+  border-radius: 12px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  font-size: 0.88rem;
+  color: var(--text-primary);
+  flex-wrap: wrap;
+}
+
+.twin-suggestion-content {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 220px;
+}
+
+.twin-suggestion-icon {
+  font-size: 1.15rem;
+}
+
+.btn-twin-swap {
+  background: #0284c7;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.btn-twin-swap:hover {
+  background: #0369a1;
+  transform: translateY(-1px);
+}
+
+.transfer-pill-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(245, 158, 11, 0.18);
+  color: #f59e0b;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+}
+
+.conn-transfer-alert-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(245, 158, 11, 0.1);
+  border-left: 3px solid #f59e0b;
+  padding: 6px 10px;
+  border-radius: 0 8px 8px 0;
+  margin: 8px 0 4px;
+  font-size: 0.82rem;
+  color: var(--text-primary);
+}
+
+.conn-legs-box {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.conn-leg-card {
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 0.82rem;
+}
+
+.conn-leg-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+  font-weight: 700;
+}
+
+.conn-leg-details {
+  display: flex;
+  justify-content: space-between;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+.conn-transfer-divider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #f59e0b;
 }

@@ -421,7 +421,157 @@ async def fetch_station_board(
 
     return trains_with_lines
 
-def parse_connections_from_json(raw_html: str, default_from: str, default_to: str) -> List[Dict[str, Any]]:
+TWIN_STATIONS = {
+    "warszawa centralna": {
+        "twin_name": "Warszawa Śródmieście",
+        "dist": "120 m",
+        "desc": "stacja podmiejska (S1, S2, R1, R2, R3, R7, R8)"
+    },
+    "warszawa śródmieście": {
+        "twin_name": "Warszawa Centralna",
+        "dist": "120 m",
+        "desc": "dworzec dalekobieżny / przyspieszony (RE, RL)"
+    },
+    "warszawa zachodnia": {
+        "twin_name": "Warszawa Zachodnia peron 9",
+        "dist": "linia obwodowa",
+        "desc": "peron linii obwodowej (S4, S40, R90)"
+    },
+    "warszawa zachodnia peron 9": {
+        "twin_name": "Warszawa Zachodnia",
+        "dist": "główny dworzec",
+        "desc": "perony 1-8 linii średnicowej (S1, S2, R1-R8)"
+    }
+}
+
+def get_twin_suggestions(from_name: str, to_name: str) -> List[Dict[str, Any]]:
+    suggestions = []
+    f_norm = (from_name or "").strip().lower()
+    t_norm = (to_name or "").strip().lower()
+    if f_norm in TWIN_STATIONS:
+        info = TWIN_STATIONS[f_norm]
+        suggestions.append({
+            "type": "origin",
+            "station": info["twin_name"],
+            "dist": info["dist"],
+            "desc": info["desc"],
+            "label": f"Pociągi podmiejskie KM/SKM odjeżdżają też z pobliskiej stacji {info['twin_name']} ({info['dist']})"
+        })
+    if t_norm in TWIN_STATIONS:
+        info = TWIN_STATIONS[t_norm]
+        suggestions.append({
+            "type": "destination",
+            "station": info["twin_name"],
+            "dist": info["dist"],
+            "desc": info["desc"],
+            "label": f"Sprawdź też stację docelową {info['twin_name']} ({info['dist']})"
+        })
+    return suggestions
+
+def _parse_single_leg(leg: Dict[str, Any], default_from: str = "", default_to: str = "") -> Dict[str, Any]:
+    warsaw_tz = get_warsaw_timezone()
+    stops = leg.get('stops', [])
+    first_stop = stops[0] if stops else {}
+    last_stop = stops[-1] if stops else {}
+
+    stop_list = []
+    for st in stops:
+        dep_ts = st.get('departureDate') or st.get('arrivalDate')
+        real_dep_ts = st.get('realDepartureDate') or st.get('realArrivalDate')
+        st_time = datetime.fromtimestamp(dep_ts / 1000, tz=warsaw_tz).strftime("%H:%M") if dep_ts else ""
+        st_delay = int(round((real_dep_ts - dep_ts) / 60000)) if (real_dep_ts and dep_ts and real_dep_ts > dep_ts) else 0
+        plat_info = st.get('platformAndTrack') or (f"peron {st.get('platform')}" if st.get('platform') else "")
+        geo = st.get('geoPoint') or {}
+        lat = geo.get('lat') if isinstance(geo, dict) else None
+        lon = geo.get('lon') if isinstance(geo, dict) else None
+        if lat is None or lon is None:
+            fb_lat, fb_lon = get_station_coords(st.get('name'))
+            if lat is None: lat = fb_lat
+            if lon is None: lon = fb_lon
+
+        stop_list.append({
+            'name': st.get('name'),
+            'time': st_time,
+            'delay_minutes': st_delay,
+            'platform': plat_info,
+            'lat': lat,
+            'lon': lon
+        })
+
+    dep_ms = first_stop.get('departureDate') or leg.get('startDate')
+    real_dep_ms = first_stop.get('realDepartureDate') or leg.get('realStartDate')
+    arr_ms = last_stop.get('arrivalDate') or leg.get('stopDate')
+    real_arr_ms = last_stop.get('realArrivalDate') or leg.get('realStopDate')
+
+    dep_time = datetime.fromtimestamp(dep_ms / 1000, tz=warsaw_tz).strftime("%H:%M") if dep_ms else ""
+    arr_time = datetime.fromtimestamp(arr_ms / 1000, tz=warsaw_tz).strftime("%H:%M") if arr_ms else ""
+
+    delay_minutes = 0
+    if real_dep_ms and dep_ms and real_dep_ms > dep_ms:
+        delay_minutes = int(round((real_dep_ms - dep_ms) / 60000))
+
+    means = leg.get('meansOfTransport', {})
+    op_id = (means.get('id') or '').upper()
+    train_num = str(leg.get('num') or means.get('name') or '')
+    commercial = (leg.get('trainCommercialName') or '').strip()
+
+    operator = "OTHER"
+    if op_id in ['SKW', 'SKM'] or 'SKM' in commercial.upper() or commercial.startswith('S'):
+        operator = "SKM"
+    elif op_id in ['KM', 'KOLMAZ'] or 'KM' in commercial.upper() or commercial.startswith('R'):
+        operator = "KM"
+
+    line_code = commercial
+    if not line_code or line_code.upper() in ['TRAIN', 'NULL']:
+        if operator == 'SKM':
+            if train_num.startswith('982') or '982' in train_num:
+                line_code = 'S40'
+            elif train_num.startswith('994') or train_num.startswith('112'):
+                line_code = 'S4'
+            elif train_num.startswith('991') or train_num.startswith('992') or train_num.startswith('993'):
+                line_code = 'S1'
+            elif train_num.startswith('108') or train_num.startswith('972') or train_num.startswith('973'):
+                line_code = 'S2'
+            elif train_num.startswith('995') or train_num.startswith('996'):
+                line_code = 'S3'
+            else:
+                line_code = fallback_deduce_line(operator, default_to, train_num)
+        elif operator == 'KM':
+            line_code = fallback_deduce_line(operator, default_to, train_num)
+        else:
+            line_code = operator
+
+    line_code = line_code.strip()
+    dep_plat = first_stop.get('platformAndTrack') or (f"peron {first_stop.get('platform')}" if first_stop.get('platform') else "")
+    arr_plat = last_stop.get('platformAndTrack') or (f"peron {last_stop.get('platform')}" if last_stop.get('platform') else "")
+
+    leg_id = leg.get('id')
+    tc = leg.get('carrierCode') or means.get('id') or ''
+    tn = leg.get('num') or train_num
+    details_link = f"https://bilkom.pl/podroz/szczegoly?id={urllib.parse.quote(str(leg_id))}&tc={tc}&tn={tn}" if leg_id else None
+
+    from_st_name = first_stop.get('name') or default_from
+    to_st_name = last_stop.get('name') or default_to
+
+    return {
+        'operator': operator,
+        'line': line_code,
+        'train_number': train_num,
+        'carrier': f"{operator} nr {train_num}".strip() if train_num else operator,
+        'from_station': from_st_name,
+        'to_station': to_st_name,
+        'departure_time': dep_time,
+        'arrival_time': arr_time,
+        'dep_ms': dep_ms,
+        'arr_ms': arr_ms,
+        'delay_minutes': delay_minutes,
+        'departure_platform': dep_plat,
+        'arrival_platform': arr_plat,
+        'stops': stop_list,
+        'details_link': details_link
+    }
+
+def parse_connections_from_json(raw_html: str, default_from: str, default_to: str, allow_transfers: bool = False) -> List[Dict[str, Any]]:
     """Extracts structured connections directly from Bilkom's embedded jsonPath."""
     warsaw_tz = get_warsaw_timezone()
     json_paths = RE_JSON_PATH.findall(raw_html)
@@ -443,155 +593,100 @@ def parse_connections_from_json(raw_html: str, default_from: str, default_to: st
             if not train_legs:
                 continue
 
-            # Strict direct train filter: do not show transfer journeys when direct route is expected
-            if len(train_legs) > 1 or len(legs) > 1:
-                continue
+            if not allow_transfers:
+                # Direct trips only
+                if len(train_legs) > 1 or len(legs) > 1:
+                    continue
 
-            first_leg = train_legs[0]
-            last_leg = train_legs[-1]
+                p_leg = _parse_single_leg(train_legs[0], default_from, default_to)
+                if p_leg['operator'] not in ('SKM', 'KM'):
+                    continue
 
-            first_stops = first_leg.get('stops', [])
-            last_stops = last_leg.get('stops', [])
+                is_late = p_leg['delay_minutes'] > 0
+                est_dep_dt = datetime.fromtimestamp((p_leg['dep_ms'] or 0) / 1000 + p_leg['delay_minutes'] * 60, tz=warsaw_tz)
+                est_dep_time = est_dep_dt.strftime("%H:%M") if p_leg['dep_ms'] else p_leg['departure_time']
 
-            first_stop = first_stops[0] if first_stops else {}
-            last_stop = last_stops[-1] if last_stops else {}
+                tot_sec = sum(leg.get('totalTime') or leg.get('duration') or 0 for leg in legs)
+                if tot_sec == 0 and p_leg['arr_ms'] and p_leg['dep_ms']:
+                    tot_sec = int((p_leg['arr_ms'] - p_leg['dep_ms']) / 1000)
+                dur_min = max(1, int(round(tot_sec / 60)))
+                dur_str = f"{dur_min} min" if dur_min < 60 else f"{dur_min // 60}h {dur_min % 60}m"
 
-            # Intermediate stops extraction
-            stop_list = []
-            for st in first_stops:
-                dep_ts = st.get('departureDate') or st.get('arrivalDate')
-                real_dep_ts = st.get('realDepartureDate') or st.get('realArrivalDate')
-                st_time = datetime.fromtimestamp(dep_ts / 1000, tz=warsaw_tz).strftime("%H:%M") if dep_ts else ""
-                st_delay = int(round((real_dep_ts - dep_ts) / 60000)) if (real_dep_ts and dep_ts and real_dep_ts > dep_ts) else 0
-                plat_info = st.get('platformAndTrack') or (f"peron {st.get('platform')}" if st.get('platform') else "")
-                geo = st.get('geoPoint') or {}
-                lat = geo.get('lat') if isinstance(geo, dict) else None
-                lon = geo.get('lon') if isinstance(geo, dict) else None
-                if lat is None or lon is None:
-                    fb_lat, fb_lon = get_station_coords(st.get('name'))
-                    if lat is None: lat = fb_lat
-                    if lon is None: lon = fb_lon
-
-                stop_list.append({
-                    'name': st.get('name'),
-                    'time': st_time,
-                    'delay_minutes': st_delay,
-                    'platform': plat_info,
-                    'lat': lat,
-                    'lon': lon
+                results.append({
+                    'from_station': p_leg['from_station'],
+                    'to_station': p_leg['to_station'],
+                    'departure_time': p_leg['departure_time'],
+                    'estimated_departure_time': est_dep_time,
+                    'arrival_time': p_leg['arrival_time'],
+                    'duration': dur_str,
+                    'carrier': p_leg['carrier'],
+                    'operator': p_leg['operator'],
+                    'train_number': p_leg['train_number'],
+                    'line': p_leg['line'],
+                    'delay_minutes': p_leg['delay_minutes'],
+                    'delay_text': f"+{p_leg['delay_minutes']} min" if p_leg['delay_minutes'] > 0 else "o czasie",
+                    'is_late': is_late,
+                    'departure_platform': p_leg['departure_platform'],
+                    'arrival_platform': p_leg['arrival_platform'],
+                    'transfers': 0,
+                    'is_transfer': False,
+                    'details_link': p_leg['details_link'],
+                    'stops': p_leg['stops'],
+                    'legs': []
                 })
 
-            dep_ms = first_stop.get('departureDate') or first_leg.get('startDate')
-            real_dep_ms = first_stop.get('realDepartureDate') or first_leg.get('realStartDate')
+            else:
+                # 1-Transfer trips
+                if len(train_legs) != 2:
+                    continue
 
-            arr_ms = last_stop.get('arrivalDate') or last_leg.get('stopDate')
-            real_arr_ms = last_stop.get('realArrivalDate') or last_leg.get('realStopDate')
+                p_leg1 = _parse_single_leg(train_legs[0], default_from, "")
+                p_leg2 = _parse_single_leg(train_legs[1], "", default_to)
 
-            if not dep_ms or not arr_ms:
-                continue
+                # Ensure both legs are within KM & SKM
+                if p_leg1['operator'] not in ('KM', 'SKM') or p_leg2['operator'] not in ('KM', 'SKM'):
+                    continue
 
-            dep_dt = datetime.fromtimestamp(dep_ms / 1000, tz=warsaw_tz)
-            arr_dt = datetime.fromtimestamp(arr_ms / 1000, tz=warsaw_tz)
-            dep_time = dep_dt.strftime("%H:%M")
-            arr_time = arr_dt.strftime("%H:%M")
+                transfer_station = p_leg1['to_station']
+                wait_min = max(0, int(round((p_leg2['dep_ms'] - p_leg1['arr_ms']) / 60000))) if (p_leg2['dep_ms'] and p_leg1['arr_ms']) else 0
+                tot_dur_min = max(1, int(round((p_leg2['arr_ms'] - p_leg1['dep_ms']) / 60000))) if (p_leg2['arr_ms'] and p_leg1['dep_ms']) else 0
+                dur_str = f"{tot_dur_min} min" if tot_dur_min < 60 else f"{tot_dur_min // 60}h {tot_dur_min % 60}m"
 
-            # Live delay
-            delay_minutes = 0
-            if real_dep_ms and real_dep_ms > dep_ms:
-                delay_minutes = int(round((real_dep_ms - dep_ms) / 60000))
-            is_late = delay_minutes > 0
+                is_late = p_leg1['delay_minutes'] > 0
+                est_dep_dt = datetime.fromtimestamp((p_leg1['dep_ms'] or 0) / 1000 + p_leg1['delay_minutes'] * 60, tz=warsaw_tz)
+                est_dep_time = est_dep_dt.strftime("%H:%M") if p_leg1['dep_ms'] else p_leg1['departure_time']
 
-            est_dep_dt = datetime.fromtimestamp((real_dep_ms or dep_ms) / 1000, tz=warsaw_tz)
-            est_dep_time = est_dep_dt.strftime("%H:%M")
+                combined_stops = p_leg1['stops'] + p_leg2['stops'][1:]
+                carrier_line = f"{p_leg1['line']} ➔ {p_leg2['line']}"
+                op_label = f"{p_leg1['operator']} / {p_leg2['operator']}" if p_leg1['operator'] != p_leg2['operator'] else p_leg1['operator']
 
-            # Duration
-            tot_sec = sum(leg.get('totalTime') or leg.get('duration') or 0 for leg in legs)
-            if tot_sec == 0:
-                tot_sec = int((arr_ms - dep_ms) / 1000)
-            dur_min = max(1, int(round(tot_sec / 60)))
-            dur_str = f"{dur_min} min" if dur_min < 60 else f"{dur_min // 60}h {dur_min % 60}m"
+                results.append({
+                    'from_station': p_leg1['from_station'],
+                    'to_station': p_leg2['to_station'],
+                    'departure_time': p_leg1['departure_time'],
+                    'estimated_departure_time': est_dep_time,
+                    'arrival_time': p_leg2['arrival_time'],
+                    'duration': dur_str,
+                    'carrier': carrier_line,
+                    'operator': op_label,
+                    'train_number': f"{p_leg1['train_number']}/{p_leg2['train_number']}",
+                    'line': carrier_line,
+                    'delay_minutes': p_leg1['delay_minutes'],
+                    'delay_text': f"+{p_leg1['delay_minutes']} min" if p_leg1['delay_minutes'] > 0 else "o czasie",
+                    'is_late': is_late,
+                    'departure_platform': p_leg1['departure_platform'],
+                    'arrival_platform': p_leg2['arrival_platform'],
+                    'transfers': 1,
+                    'is_transfer': True,
+                    'transfer_station': transfer_station,
+                    'transfer_wait_min': wait_min,
+                    'transfer_platform_arr': p_leg1['arrival_platform'],
+                    'transfer_platform_dep': p_leg2['departure_platform'],
+                    'details_link': p_leg1['details_link'],
+                    'legs': [p_leg1, p_leg2],
+                    'stops': combined_stops
+                })
 
-            # Operator & train info
-            means = first_leg.get('meansOfTransport', {})
-            op_id = (means.get('id') or '').upper()
-            train_num = str(first_leg.get('num') or means.get('name') or '')
-            commercial = (first_leg.get('trainCommercialName') or '').strip()
-
-            operator = "OTHER"
-            if op_id in ['SKW', 'SKM'] or 'SKM' in commercial.upper() or commercial.startswith('S'):
-                operator = "SKM"
-            elif op_id in ['KM', 'KOLMAZ'] or 'KM' in commercial.upper() or commercial.startswith('R'):
-                operator = "KM"
-            elif any(k in op_id for k in ['IC', 'TLK', 'EIP']):
-                operator = "IC"
-            elif op_id == 'PR':
-                operator = "Polregio"
-            elif op_id == 'WKD':
-                operator = "WKD"
-
-            # Strictly monitor only SKM and KM connections
-            if operator not in ('SKM', 'KM'):
-                continue
-
-            # Clean and deduce line code
-            line_code = commercial
-            if not line_code or line_code.upper() in ['TRAIN', 'NULL']:
-                if operator == 'SKM':
-                    if train_num.startswith('982') or '982' in train_num:
-                        line_code = 'S40'
-                    elif train_num.startswith('994') or train_num.startswith('112'):
-                        line_code = 'S4'
-                    elif train_num.startswith('991') or train_num.startswith('992') or train_num.startswith('993'):
-                        line_code = 'S1'
-                    elif train_num.startswith('108') or train_num.startswith('972') or train_num.startswith('973'):
-                        line_code = 'S2'
-                    elif train_num.startswith('995') or train_num.startswith('996'):
-                        line_code = 'S3'
-                    else:
-                        line_code = fallback_deduce_line(operator, default_to, train_num)
-                elif operator == 'KM':
-                    line_code = fallback_deduce_line(operator, default_to, train_num)
-                else:
-                    line_code = operator
-
-            line_code = line_code.strip()
-
-            # Platforms
-            dep_plat = first_stop.get('platformAndTrack') or (f"peron {first_stop.get('platform')}" if first_stop.get('platform') else "")
-            arr_plat = last_stop.get('platformAndTrack') or (f"peron {last_stop.get('platform')}" if last_stop.get('platform') else "")
-
-            # Carrier label (e.g. "SKM nr 99430" or "KM nr 15405")
-            carrier_label = f"{operator} nr {train_num}".strip() if train_num else operator
-
-            # Official Bilkom details_link for full train stops
-            leg_id = first_leg.get('id')
-            tc = first_leg.get('carrierCode') or (first_leg.get('meansOfTransport', {}) or {}).get('id') or ''
-            tn = first_leg.get('num') or train_num
-            details_link = f"https://bilkom.pl/podroz/szczegoly?id={urllib.parse.quote(str(leg_id))}&tc={tc}&tn={tn}" if leg_id else None
-
-            from_st_name = first_stop.get('name') or default_from
-            to_st_name = last_stop.get('name') or default_to
-
-            results.append({
-                'from_station': from_st_name,
-                'to_station': to_st_name,
-                'departure_time': dep_time,
-                'estimated_departure_time': est_dep_time,
-                'arrival_time': arr_time,
-                'duration': dur_str,
-                'carrier': carrier_label,
-                'operator': operator,
-                'train_number': train_num,
-                'line': line_code,
-                'delay_minutes': delay_minutes,
-                'delay_text': f"+{delay_minutes} min" if delay_minutes > 0 else "o czasie",
-                'is_late': is_late,
-                'departure_platform': dep_plat,
-                'arrival_platform': arr_plat,
-                'transfers': len(train_legs) - 1,
-                'details_link': details_link,
-                'stops': stop_list
-            })
         except Exception:
             continue
 
@@ -603,13 +698,13 @@ async def fetch_connections(
     to_name: str = "",
     to_id: Optional[str] = None,
     query_time: Optional[str] = None,
-    query_date: Optional[str] = None
+    query_date: Optional[str] = None,
+    direct_only: bool = False
 ) -> List[Dict[str, Any]]:
     """Fetch direct and connecting trains between Station A and Station B."""
     if not from_name or not to_name:
         return []
 
-    # Auto-resolve IDs if missing or convert internal id to 7-digit Bilkom extId
     clean_from_id = extract_ext_id(from_id)
     if not clean_from_id:
         st_from = await search_stations(from_name)
@@ -637,7 +732,14 @@ async def fetch_connections(
     else:
         time_str = warsaw_now.strftime("%H:%M")
 
-    params = urllib.parse.urlencode({
+    headers = {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'
+    }
+    client = get_http_client()
+
+    # Step 1: Search for direct connections first
+    params_direct = urllib.parse.urlencode({
         'fromStation': from_name,
         'poczatkowa': clean_from_id or from_name,
         'toStation': to_name,
@@ -648,134 +750,45 @@ async def fetch_connections(
         'przyjazd': 'false',
         'directOnly': 'true'
     })
+    url_direct = f"https://bilkom.pl/podroz?{params_direct}"
 
-    url = f"https://bilkom.pl/podroz?{params}"
-    headers = {
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'
-    }
-
-    client = get_http_client()
     try:
-        resp = await client.get(url, headers=headers, timeout=10.0)
-        if resp.status_code != 200:
-            return []
-        raw_html = resp.text
+        resp_direct = await client.get(url_direct, headers=headers, timeout=10.0)
+        if resp_direct.status_code == 200:
+            direct_conns = parse_connections_from_json(resp_direct.text, from_name, to_name, allow_transfers=False)
+            if direct_conns:
+                return direct_conns
     except Exception:
+        pass
+
+    if direct_only:
         return []
 
-    # 1. First try parsing Bilkom's structured jsonPath (provides exact line badges S1-S40, RE, R1-R90)
-    json_conns = parse_connections_from_json(raw_html, from_name, to_name)
-    if json_conns:
-        return json_conns
+    # Step 2: Hub-based 1-Transfer routing fallback when 0 direct connections exist
+    params_transfer = urllib.parse.urlencode({
+        'fromStation': from_name,
+        'poczatkowa': clean_from_id or from_name,
+        'toStation': to_name,
+        'docelowa': clean_to_id or to_name,
+        'data': data_str,
+        'date': date_str,
+        'time': time_str,
+        'przyjazd': 'false',
+        'directOnly': 'false'
+    })
+    url_transfer = f"https://bilkom.pl/podroz?{params_transfer}"
 
-    # 2. Fallback to HTML regex parser
-    trip_wrappers = re.findall(r'<div class="trip-wrapper".*?(?=<div class="trip-wrapper"|id="footer"|<footer|$)', raw_html, re.DOTALL)
-    results = []
+    try:
+        resp_transfer = await client.get(url_transfer, headers=headers, timeout=10.0)
+        if resp_transfer.status_code == 200:
+            transfer_conns = parse_connections_from_json(resp_transfer.text, from_name, to_name, allow_transfers=True)
+            if transfer_conns:
+                return transfer_conns
+    except Exception:
+        pass
 
-    for tw in trip_wrappers:
-        # Check if trip contains actual train (filter out walking-only transfers)
-        train_codes = re.findall(r'\$(SKW[0-9]+|KM\s*[0-9]+|IC\s*[0-9]+|TLK\s*[0-9]+|EIP\s*[0-9]+|PR\s*[0-9]+|WKD\s*[0-9]+)', tw)
-        if not train_codes:
-            carrier_matches = re.findall(r'<div class="hidden[^"]*">\s*(KM\s*[0-9]+|SKW\s*[0-9]+|SKM\s*[0-9]+|IC\s*[0-9]+|TLK\s*[0-9]+)\s*</div>', tw)
-            if carrier_matches:
-                train_codes = carrier_matches
+    return []
 
-        if not train_codes:
-            m_c = re.search(r'<div class="hidden main-carrier">\s*([^<]+)\s*</div>', tw)
-            if m_c and not any(bad in m_c.group(1).lower() for bad in ['null', 'walk', 'pieszo', 'brak']):
-                train_codes = [m_c.group(1).strip()]
-
-        if not train_codes:
-            continue
-
-        # Departure & Arrival times
-        dep_m = re.search(r'title="Odjazd"[^>]*>\s*<i[^>]*></i>\s*([0-9]{1,2}:[0-9]{2})', tw)
-        if not dep_m:
-            dep_m = re.search(r'>\s*([0-9]{1,2}:[0-9]{2})\s*</div>\s*<div class="duration-hidden', tw)
-
-        arr_m = re.search(r'title="Przyjazd"[^>]*>\s*<i[^>]*></i>\s*([0-9]{1,2}:[0-9]{2})', tw)
-        if not arr_m:
-            arr_m = re.search(r'<div class="date-time-arrival-hidden[^"]*">[^<]*([0-9]{1,2}:[0-9]{2})</div>', tw)
-
-        dep_time = dep_m.group(1).strip() if dep_m else ""
-        arr_time = arr_m.group(1).strip() if arr_m else ""
-        if not dep_time or not arr_time:
-            continue
-
-        # Travel duration
-        dur_m = re.search(r'<span class="duration">\s*([^<]+)\s*</span>', tw)
-        dur = html.unescape(dur_m.group(1).strip()).replace("'", " min").replace("&#39;", " min") if dur_m else ""
-
-        # Delay
-        delay_m = re.search(r'title="Aktualne op[óo]nienie w minutach">\s*([^<]+)\s*</span>', tw)
-        delay_raw = html.unescape(delay_m.group(1).strip()).replace("'", " min").replace("&#39;", " min") if delay_m else ""
-        delay_minutes = 0
-        if delay_raw:
-            d_match = re.search(r'\+?(-?[0-9]+)', delay_raw)
-            delay_minutes = int(d_match.group(1)) if d_match else 0
-        is_late = delay_minutes > 0
-
-        # Platforms and Tracks
-        platforms = re.findall(r'data-peron=[\'"]([^\'"]+)[\'"]\s*>([^<]+)<', tw)
-        dep_plat = platforms[0][0] if platforms else ""
-        arr_plat = platforms[-1][0] if len(platforms) > 1 else ""
-
-        # Unique train identifiers
-        raw_carrier = " / ".join(list(dict.fromkeys(train_codes)))
-        
-        # Deduce operator and line
-        op_code = "OTHER"
-        if "SKW" in raw_carrier.upper() or "SKM" in raw_carrier.upper():
-            op_code = "SKM"
-        elif "KM" in raw_carrier.upper():
-            op_code = "KM"
-        elif any(k in raw_carrier.upper() for k in ["IC", "TLK", "EIP"]):
-            op_code = "IC"
-
-        if op_code not in ('SKM', 'KM'):
-            continue
-
-        num_m = re.search(r'([0-9]{3,6})', raw_carrier)
-        train_num = num_m.group(1) if num_m else ""
-
-        # Line determination
-        line_code = fallback_deduce_line(op_code, to_name, train_num)
-
-        # Estimated departure time
-        est_dep_time = dep_time
-        if dep_time and delay_minutes > 0:
-            try:
-                parts = dep_time.split(":")
-                sh, sm = int(parts[0]), int(parts[1])
-                tot = (sh * 60 + sm + delay_minutes) % 1440
-                est_dep_time = f"{tot // 60:02d}:{tot % 60:02d}"
-            except Exception:
-                est_dep_time = dep_time
-
-        results.append({
-            'from_station': from_name,
-            'to_station': to_name,
-            'departure_time': dep_time,
-            'estimated_departure_time': est_dep_time,
-            'arrival_time': arr_time,
-            'duration': dur,
-            'carrier': raw_carrier,
-            'operator': op_code,
-            'train_number': train_num,
-            'line': line_code,
-            'delay_minutes': delay_minutes,
-            'delay_text': f"+{delay_minutes} min" if delay_minutes > 0 else "o czasie",
-            'is_late': is_late,
-            'departure_platform': dep_plat,
-            'arrival_platform': arr_plat,
-            'transfers': max(0, len(list(dict.fromkeys(train_codes))) - 1),
-            'stops': []
-        })
-
-    # Filter out transfer results from fallback if direct is requested
-    direct_only_results = [r for r in results if r.get('transfers', 0) == 0]
-    return direct_only_results if direct_only_results else results
 
 async def fetch_train_stops(details_url: str) -> List[Dict[str, Any]]:
     """Fetches intermediate stops and scheduled times for a train from its Bilkom details page."""

@@ -35,9 +35,44 @@
   <link rel="icon" type="image/svg+xml" href="/static/icons/icon.svg">
 
   <link rel="stylesheet" href="/static/leaflet.css">
-  <link rel="stylesheet" href="/static/style.css?v=0.98">
+  <link rel="stylesheet" href="/static/style.css?v=0.99">
 </head>
 <body>
+
+  <!-- Halloween Visual & Interactive Layer (Nietoperze, Pajęczyna, Pająk - aktywne tylko z [data-theme="halloween"]) -->
+  <div class="halloween-decorations" aria-hidden="true">
+    <svg viewBox="0 0 100 100" class="halloween-web-svg">
+      <line x1="100" y1="0" x2="0" y2="0" stroke="rgba(192, 132, 252, 0.35)" stroke-width="1.2"/>
+      <line x1="100" y1="0" x2="10" y2="35" stroke="rgba(192, 132, 252, 0.35)" stroke-width="1.2"/>
+      <line x1="100" y1="0" x2="35" y2="70" stroke="rgba(192, 132, 252, 0.35)" stroke-width="1.2"/>
+      <line x1="100" y1="0" x2="70" y2="95" stroke="rgba(192, 132, 252, 0.35)" stroke-width="1.2"/>
+      <line x1="100" y1="0" x2="100" y2="100" stroke="rgba(192, 132, 252, 0.35)" stroke-width="1.2"/>
+      <path d="M30,0 Q45,20 55,42 Q72,70 88,88 Q94,94 100,82" fill="none" stroke="rgba(255, 117, 24, 0.28)" stroke-width="1.2"/>
+      <path d="M55,0 Q68,18 75,32 Q84,50 92,62 Q96,66 100,56" fill="none" stroke="rgba(255, 117, 24, 0.28)" stroke-width="1.2"/>
+      <path d="M78,0 Q84,10 88,18 Q93,30 96,38 Q98,40 100,32" fill="none" stroke="rgba(255, 117, 24, 0.28)" stroke-width="1.2"/>
+    </svg>
+    <div class="halloween-spider">
+      <div class="halloween-spider-thread"></div>
+      <div class="halloween-spider-body">🕷️</div>
+    </div>
+
+    <!-- Animowane latające nietoperze -->
+    <div class="halloween-bat bat-1">
+      <svg viewBox="0 0 64 36" class="bat-svg">
+        <path d="M32,18 C28,12 18,4 4,10 C1,11 0,14 2,16 C8,19 14,18 18,25 C22,23 27,24 30,28 C31,23 33,23 34,28 C37,24 42,23 46,25 C50,18 56,19 62,16 C64,14 63,11 60,10 C46,4 36,12 32,18 Z" fill="#ff7518"/>
+      </svg>
+    </div>
+    <div class="halloween-bat bat-2">
+      <svg viewBox="0 0 64 36" class="bat-svg">
+        <path d="M32,18 C28,12 18,4 4,10 C1,11 0,14 2,16 C8,19 14,18 18,25 C22,23 27,24 30,28 C31,23 33,23 34,28 C37,24 42,23 46,25 C50,18 56,19 62,16 C64,14 63,11 60,10 C46,4 36,12 32,18 Z" fill="#c084fc"/>
+      </svg>
+    </div>
+    <div class="halloween-bat bat-3">
+      <svg viewBox="0 0 64 36" class="bat-svg">
+        <path d="M32,18 C28,12 18,4 4,10 C1,11 0,14 2,16 C8,19 14,18 18,25 C22,23 27,24 30,28 C31,23 33,23 34,28 C37,24 42,23 46,25 C50,18 56,19 62,16 C64,14 63,11 60,10 C46,4 36,12 32,18 Z" fill="#fcd34d"/>
+      </svg>
+    </div>
+  </div>
 
   <!-- Sticky Header -->
   <header>
@@ -45,7 +80,7 @@
       <div class="brand" id="brandBtn" role="button" tabindex="0" title="Kolej Live - Strona główna">
         <img src="/static/icons/icon.svg" alt="Logo" class="brand-icon">
         <span class="brand-title">Kolej Live</span>
-        <span class="version-badge" id="versionBadge" role="button" tabindex="0" title="Historia wersji (v0.98)">v0.98</span>
+        <span class="version-badge" id="versionBadge" role="button" tabindex="0" title="Historia wersji (v0.99)">v0.99</span>
       </div>
       <div class="header-actions">
         <!-- Osobna ikonka Ulubionych (Serduszko ❤️) obok Powiadomień (Dzwonek 🔔) -->
@@ -283,12 +318,12 @@
                 <div class="stat-box-desc" id="statDescTransit">Na szlaku</div>
               </div>
 
-              <!-- 4. Przed sobą (oczekujące) -->
+              <!-- 4. Przed odjazdem (oczekujące) -->
               <div class="stat-box stat-upcoming">
                 <div class="stat-box-icon">⏳</div>
                 <div class="stat-box-num" id="statNumUpcoming">--</div>
-                <div class="stat-box-label">Przed sobą</div>
-                <div class="stat-box-desc" id="statDescUpcoming">Do końca doby</div>
+                <div class="stat-box-label">Przed odjazdem</div>
+                <div class="stat-box-desc" id="statDescUpcoming">Oczekują na start</div>
               </div>
             </div>
 
@@ -669,7 +704,7 @@
   <footer class="app-footer">
     <div class="footer-inner">
       <span class="footer-brand">Kolej Live</span>
-      <button id="footerVersionBtn" class="footer-version-btn" type="button" title="Historia wersji (v0.98)">v0.98</button>
+      <button id="footerVersionBtn" class="footer-version-btn" type="button" title="Historia wersji (v0.99)">v0.99</button>
       <span class="footer-sep">•</span>
       <button id="openChangelogBtn" class="footer-text-btn" type="button">Historia zmian</button>
       <span class="footer-sep">•</span>
@@ -863,7 +898,28 @@
         <div class="settings-block">
           <div class="settings-block-title">Motyw kolorystyczny</div>
           <div class="settings-block-desc">Wybierz wariant graficzny aplikacji:</div>
+
+          <!-- Baner Edycji Specjalnej Halloween (aktywny do 02.11 23:59) -->
+          <div id="halloweenSettingsBanner" class="halloween-event-banner" style="display: none;">
+            <span class="halloween-event-icon">🎃</span>
+            <div class="halloween-event-text">
+              <strong>Edycja Limitowana: Motyw Halloween</strong>
+              <span>Aktywny jako domyślny motyw do 2 listopada 23:59. Wybór innych motywów jest tymczasowo zablokowany. 👻</span>
+            </div>
+          </div>
+
           <div class="theme-grid">
+            <!-- Karta motywu Halloween (widoczna tylko w trakcie trwania wydarzenia) -->
+            <button type="button" id="halloweenThemeCard" class="theme-card active" data-theme="halloween" style="display: none;">
+              <div class="theme-swatch halloween-swatch">
+                <span class="swatch-bubble b1"></span>
+                <span class="swatch-bubble b2"></span>
+              </div>
+              <div class="theme-card-text">
+                <div class="theme-card-title">🎃 Halloween</div>
+                <div class="theme-card-sub">Domyślny (do 2.11 23:59)</div>
+              </div>
+            </button>
             <button type="button" class="theme-card active" data-theme="cyber-dark">
               <div class="theme-swatch cyber-dark-swatch">
                 <span class="swatch-bubble b1"></span>
@@ -927,17 +983,6 @@
               <div class="theme-card-text">
                 <div class="theme-card-title">Matrix</div>
                 <div class="theme-card-sub">Cyfrowy zielony terminal</div>
-              </div>
-            </button>
-
-            <button type="button" class="theme-card" data-theme="glass">
-              <div class="theme-swatch glass-swatch ios-glass-swatch">
-                <span class="swatch-bubble b1"></span>
-                <span class="swatch-bubble b2"></span>
-              </div>
-              <div class="theme-card-text">
-                <div class="theme-card-title">Glass</div>
-                <div class="theme-card-sub">Półprzezroczyste szkło</div>
               </div>
             </button>
 
@@ -1018,7 +1063,7 @@
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
             <div>
               <div style="font-weight: 700; color: var(--text-primary);">Kolej Live</div>
-              <div style="font-size: 0.8rem; color: var(--text-muted);" id="settingsAppVer">Wersja v0.98</div>
+              <div style="font-size: 0.8rem; color: var(--text-muted);" id="settingsAppVer">Wersja v0.99</div>
             </div>
             <button type="button" id="openChangelogFromSettingsBtn" class="btn-secondary" style="font-size: 0.82rem; padding: 6px 12px;">
               📜 Historia zmian
@@ -1403,7 +1448,7 @@
     </div>
   </div>
 
-  <!-- Onboarding Wizard Modal (Kreator pierwszego uruchomienia - v0.98) -->
+  <!-- Onboarding Wizard Modal (Kreator pierwszego uruchomienia - v0.99) -->
   <div id="onboardingModal" class="modal-overlay">
     <div class="modal-content onboarding-card">
       <div class="onboarding-header">
@@ -1598,8 +1643,8 @@
           <img src="/static/icons/icon.svg" alt="Kolej Live" class="update-splash-icon">
         </div>
         <div class="update-splash-badge">Aktualizacja systemu</div>
-        <h2 class="update-splash-title">Nowa wersja Kolej Live <span id="updateSplashVer">v0.98</span></h2>
-        <p class="update-splash-desc">Wdrażanie oznaczeń ulubionych (❤️), obsługi Cookies i szybkiego dostępu...</p>
+        <h2 class="update-splash-title">Nowa wersja Kolej Live <span id="updateSplashVer">v0.99</span></h2>
+        <p class="update-splash-desc">Aktualizacja wersji v0.99, optymalizacje wydajności i synchronizacja rozkładu...</p>
       </div>
 
       <div class="update-progress-wrap">
@@ -1628,6 +1673,6 @@
   <div id="appToast" class="app-toast" role="status" aria-live="polite"></div>
 
   <script src="/static/leaflet.js"></script>
-  <script src="/static/app.js?v=0.98"></script>
+  <script src="/static/app.js?v=0.99"></script>
 </body>
 </html>

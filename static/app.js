@@ -109,11 +109,37 @@ function loadInitialFavorites() {
 const savedInterval = localStorage.getItem('kolej_refresh_interval');
 const initialInterval = savedInterval !== null ? parseInt(savedInterval, 10) : 60;
 
+// =========================================
+// HALLOWEEN SPECIAL EVENT THEME (do 2 listopada 23:59:59)
+// =========================================
+const HALLOWEEN_EXPIRY = new Date('2026-11-02T23:59:59.999');
+
+function isHalloweenActive() {
+  try {
+    if (typeof window !== 'undefined' && window.location) {
+      const p = new URLSearchParams(window.location.search);
+      if (p.get('halloween') === '1') return true;
+      if (p.get('halloween') === '0') return false;
+    }
+  } catch (e) {}
+  return new Date() <= HALLOWEEN_EXPIRY;
+}
+
 const state = {
   activeView: localStorage.getItem('kolej_active_view') || 'home',
   theme: (function () {
-    const t = localStorage.getItem('kolej_theme') || getCookie('kolej_theme') || 'cyber-dark';
-    return t === 'ios-glass' ? 'glass' : t;
+    if (isHalloweenActive()) {
+      const prev = localStorage.getItem('kolej_theme');
+      if (prev && prev !== 'halloween' && !localStorage.getItem('kolej_theme_saved_pre_halloween')) {
+        localStorage.setItem('kolej_theme_saved_pre_halloween', prev);
+      }
+      return 'halloween';
+    }
+    const t = localStorage.getItem('kolej_theme_saved_pre_halloween') || localStorage.getItem('kolej_theme') || getCookie('kolej_theme') || 'cyber-dark';
+    if (t === 'glass' || t === 'ios-glass' || t === 'halloween') {
+      return 'cyber-dark';
+    }
+    return t;
   })(),
   mapProvider: localStorage.getItem('kolej_map_provider') || getCookie('kolej_map_provider') || 'osm',
   currentStation: {
@@ -307,7 +333,7 @@ const elements = {
   // Daily Trains Stats
   homeTrainsStatsSection: document.getElementById('homeTrainsStatsSection'),
   homeStatsTime: document.getElementById('homeStatsTime'),
-  // Onboarding Wizard Modal (v0.98)
+  // Onboarding Wizard Modal (v0.99)
   onboardingModal: document.getElementById('onboardingModal'),
   skipOnboardingBtn: document.getElementById('skipOnboardingBtn'),
   wizardPrevBtn: document.getElementById('wizardPrevBtn'),
@@ -344,15 +370,30 @@ const elements = {
 };
 
 // 0. Changelog & System Preferences (Themes & Map Provider)
-const CURRENT_APP_VERSION = 'v0.98';
+const CURRENT_APP_VERSION = 'v0.99';
 
 const CHANGELOG = [
   {
-    version: 'v0.98',
-    date: '26 października 2026',
-    title: 'Wydanie 0.98: Pozioma oś stacji pośrednich, udostępnianie trasy z emoji i optymalizacje',
+    version: 'v0.99',
+    date: '31 października 2026',
+    title: 'Wydanie 0.99: Inteligentne połączenia z 1 przesiadką (Hub Routing) i stacje bliźniacze',
     current: true,
     changes: [
+      'Inteligentna wyszukiwarka połączeń z 1 przesiadką (Hub-based Routing): Gdy na wybranej trasie brak bezpośredniego pociągu (np. Legionowo ➔ Otwock), aplikacja automatycznie wyszukuje i prezentuje optymalne połączenia przesiadkowe przez warszawskie węzły kolejowe (Wschodnia, Zachodnia, Śródmieście, Gdańska). Prezentowane są oba odcinki trasy, czasy oczekiwania na przesiadkę oraz perony przyjazdu i odjazdu.',
+      'Klasteryzacja stacji bliźniaczych (Station Clustering): Inteligentne podpowiedzi dla stacji powiązanych w węźle warszawskim (np. Warszawa Centralna ↔ Warszawa Śródmieście, Warszawa Zachodnia ↔ Warszawa Zachodnia peron 9). Pasażer otrzymuje natychmiastową sugestię 1-klikowego przejścia do stacji o większej liczbie połączeń podmiejskich.',
+      'Optymalizacja motywów graficznych: Trwałe usunięcie eksperymentalnego motywu Glass na rzecz 7 dopracowanych, wysoce czytelnych motywów kolorystycznych z bezpiecznym fallbackiem do motywu Cyber Dark.',
+      'Precyzyjniejszy wording w statystykach dobowych: Wprowadzono jednolite kolejowe oznaczenie „Przed odjazdem” oraz „Oczekują na start” eliminujące niejednoznaczności językowe.'
+    ]
+  },
+  {
+    version: 'v0.98',
+    date: '26–30 października 2026',
+    title: 'Wydanie 0.98: Pozioma oś stacji pośrednich, udostępnianie trasy z emoji, pakiet optymalizacji i Docker Healthcheck',
+    current: false,
+    changes: [
+      'Natywny Healthcheck w Docker Compose i Dockerfile: Dodano dedykowane endpointy /health oraz /api/health w FastAPI do weryfikacji żywotności aplikacji, zintegrowane z dyrektywą healthcheck w docker-compose.yml (wget co 30s) i instrukcją HEALTHCHECK w Dockerfile dla automatycznego nadzorowania i restartu kontenera.',
+      'Kompleksowy pakiet optymalizacji wydajności backendu: Wdrożono kompresję GZip (GZipMiddleware) dla odpowiedzi API, trwałą pulę połączeń HTTP Keep-Alive w cyklu życia aplikacji (lifespan), równoległe asynchroniczne scrapowanie utrudnień WTP/KM/SKM (asyncio.gather), pamięciowy cache z automatyczną eksmisją najstarszych wpisów oraz natychmiastowe mapowanie linii w O(1).',
+      'Optymalizacja frontendu PWA i oszczędzanie baterii: Zredukowano wagę wektorów torów track_segments.json o 50% (318 KB), przeniesiono 3600+ linii danych linii do asynchronicznego pliku lines_data.json pobieranego na żądanie, wdrożono DocumentFragment eliminujący layout thrashing oraz Page Visibility API wstrzymujące odpytywanie w tle dla ochrony baterii smartfona.',
       'Pozioma oś stacji pośrednich w wyszukiwarce połączeń: Na szerokich ekranach (desktop i tablety) stacje pośrednie trasy prezentowane są w linii poziomej bezpośrednio między stacją początkową a docelową bez konieczności rozwijania listy. Na urządzeniach mobilnych zachowano kompaktową szufladę pionową.',
       'Systemowe udostępnianie trasy przejazdu z emoji: Nowy przycisk „Udostępnij” na karcie połączenia wywołujący natywne menu systemowe (Web Share API) lub kopiujący gotowy tekst ze statystyką i emotikonami do schowka.',
       'Odświeżenie i ujednolicenie wersji aplikacji (v0.98): Spójne oznaczenie v0.98 we wszystkich widokach, nagłówku, stopce oraz oknie ustawień wraz z natychmiastowym odświeżeniem zasobów PWA.',
@@ -562,20 +603,84 @@ const CHANGELOG = [
 
 function applyTheme(themeName) {
   let theme = themeName || 'cyber-dark';
-  if (theme === 'ios-glass') theme = 'glass';
+  
+  if (isHalloweenActive()) {
+    // W trakcie trwania wydarzenia Halloween motyw jest domyślny i nie ma możliwości zmiany go
+    theme = 'halloween';
+  } else {
+    // Po wygaśnięciu (po 2.11 23:59) motyw halloween znika i nie można go wybrać
+    if (theme === 'halloween' || theme === 'glass' || theme === 'ios-glass') {
+      theme = localStorage.getItem('kolej_theme_saved_pre_halloween') || 'cyber-dark';
+    }
+  }
+
   state.theme = theme;
   document.documentElement.setAttribute('data-theme', state.theme);
   localStorage.setItem('kolej_theme', state.theme);
   setCookie('kolej_theme', state.theme, 365);
 
+  updateThemeUI();
+}
+
+function updateThemeUI() {
+  const isHal = isHalloweenActive();
+  const halBanner = document.getElementById('halloweenSettingsBanner');
+  const halCard = document.getElementById('halloweenThemeCard');
+
+  if (isHal) {
+    if (halBanner) halBanner.style.display = 'flex';
+    if (halCard) {
+      halCard.style.display = 'flex';
+      halCard.classList.add('active');
+    }
+  } else {
+    if (halBanner) halBanner.style.display = 'none';
+    if (halCard) {
+      halCard.style.display = 'none';
+      halCard.classList.remove('active');
+    }
+  }
+
   const cards = document.querySelectorAll('.theme-card');
   cards.forEach((c) => {
     const cardTheme = c.dataset.theme;
-    const isMatch = cardTheme === state.theme || 
-                    (cardTheme === 'glass' && state.theme === 'ios-glass') ||
-                    (cardTheme === 'ios-glass' && state.theme === 'glass');
-    c.classList.toggle('active', isMatch);
+    if (cardTheme === 'halloween') return;
+
+    if (isHal) {
+      c.classList.add('locked-halloween');
+      c.classList.remove('active');
+    } else {
+      c.classList.remove('locked-halloween');
+      const isMatch = cardTheme === state.theme;
+      c.classList.toggle('active', isMatch);
+    }
   });
+}
+
+function triggerHalloweenSpook() {
+  if (!isHalloweenActive()) return;
+  const existing = document.querySelector('.halloween-spook-float');
+  if (existing) existing.remove();
+
+  const spook = document.createElement('div');
+  spook.className = 'halloween-spook-float';
+  const phrases = [
+    '👻 Buuu! Wesołego Halloween!',
+    '🎃 Cukierek albo psikus!',
+    '🦇 *Ssszszsz*... Nietoperze odlatują!',
+    '🕷️ Pająk pilnuje rozkładu jazdy!',
+    '🧙‍♀️ Pociąg zaczarowany – zero opóźnień!'
+  ];
+  spook.textContent = phrases[Math.floor(Math.random() * phrases.length)];
+
+  const rect = elements.brandBtn ? elements.brandBtn.getBoundingClientRect() : { left: 16, top: 12, bottom: 44 };
+  spook.style.left = `${Math.max(12, Math.min(window.innerWidth - 250, rect.left + 8))}px`;
+  spook.style.top = `${rect.bottom + 8}px`;
+
+  document.body.appendChild(spook);
+  setTimeout(() => {
+    if (spook.parentNode) spook.remove();
+  }, 1900);
 }
 
 
@@ -1487,6 +1592,7 @@ function openSettingsModal() {
     if (elements.settingsAppVer) {
       elements.settingsAppVer.textContent = 'Wersja ' + CURRENT_APP_VERSION;
     }
+    updateThemeUI();
     navHistory.pushModal('settings');
     elements.settingsModal.classList.add('open');
     document.body.style.overflow = 'hidden';
@@ -2112,7 +2218,7 @@ async function fetchRouteConnections() {
 
     const data = await res.json();
     state.connections = data.connections || [];
-    renderRouteConnections(state.connections, fromVal, toVal);
+    renderRouteConnections(state.connections, fromVal, toVal, data);
 
     if (elements.routeMapAllBtn) {
       elements.routeMapAllBtn.style.display = 'inline-flex';
@@ -2143,15 +2249,36 @@ function renderRouteSkeleton() {
   `;
 }
 
-function renderRouteConnections(connections, fromName, toName) {
+function renderRouteConnections(connections, fromName, toName, routeData) {
   if (!elements.routeResultsList) return;
 
+  const dataObj = routeData || {};
+  const isTransferRoute = Boolean(dataObj.is_transfer || (connections && connections[0] && connections[0].is_transfer));
+  const twinSuggestions = dataObj.twin_suggestions || [];
+
   // Strictly KM & SKM
-  const kmSkmOnly = (connections || []).filter(conn => conn.operator === 'SKM' || conn.operator === 'KM');
+  const kmSkmOnly = (connections || []).filter(conn => conn.operator === 'SKM' || conn.operator === 'KM' || conn.is_transfer);
+
+  // Twin suggestions banner HTML helper
+  const getTwinBannerHtml = () => {
+    if (!twinSuggestions || twinSuggestions.length === 0) return '';
+    return twinSuggestions.map(sug => `
+      <div class="twin-suggestion-banner">
+        <div class="twin-suggestion-content">
+          <span class="twin-suggestion-icon">💡</span>
+          <span class="twin-suggestion-text">${sug.label}</span>
+        </div>
+        <button type="button" class="btn-twin-swap" data-target-station="${sug.station}" data-swap-type="${sug.type}">
+          Szukaj z ${sug.station} ➔
+        </button>
+      </div>
+    `).join('');
+  };
 
   if (!kmSkmOnly || kmSkmOnly.length === 0) {
     if (elements.routeResultsCount) elements.routeResultsCount.textContent = '0 połączeń';
     elements.routeResultsList.innerHTML = `
+      ${getTwinBannerHtml()}
       <div class="state-container">
         <svg class="state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <circle cx="12" cy="12" r="10"></circle>
@@ -2159,14 +2286,17 @@ function renderRouteConnections(connections, fromName, toName) {
           <line x1="12" y1="16" x2="12.01" y2="16"></line>
         </svg>
         <div class="state-title">Brak bezpośrednich pociągów</div>
-        <div class="state-desc">Nie znaleziono najbliższych połączeń kolejowych na trasie ${fromName} ➔ ${toName}.</div>
+        <div class="state-desc">Nie znaleziono połączeń kolejowych na trasie ${fromName} ➔ ${toName}.</div>
       </div>
     `;
+    attachTwinButtons();
     return;
   }
 
-  if (elements.routeResultsCount) elements.routeResultsCount.textContent = `${kmSkmOnly.length} połączeń`;
-  elements.routeResultsList.innerHTML = '';
+  const countLabel = isTransferRoute ? `${kmSkmOnly.length} połączeń (1 przesiadka)` : `${kmSkmOnly.length} połączeń`;
+  if (elements.routeResultsCount) elements.routeResultsCount.textContent = countLabel;
+  elements.routeResultsList.innerHTML = getTwinBannerHtml();
+  attachTwinButtons();
 
   kmSkmOnly.forEach((conn) => {
     const card = document.createElement('div');
@@ -2196,7 +2326,7 @@ function renderRouteConnections(connections, fromName, toName) {
     }
 
     const countdownBadge = getCountdownBadge(conn.estimated_departure_time || conn.departure_time, isLate, conn.delay_minutes);
-    const taborLabel = conn.train_number ? `nr ${conn.train_number}` : '';
+    const taborLabel = (!conn.is_transfer && conn.train_number) ? `nr ${conn.train_number}` : '';
     const intermediateStops = (conn.stops && conn.stops.length > 2) ? conn.stops.slice(1, -1) : [];
 
     card.innerHTML = `
@@ -2205,9 +2335,16 @@ function renderRouteConnections(connections, fromName, toName) {
           <span class="line-badge ${badgeClass}">${displayLine}</span>
           <span class="train-carrier-badge">${conn.operator}</span>
           ${taborLabel ? `<span class="train-number-text">${taborLabel}</span>` : ''}
+          ${conn.is_transfer ? `<span class="transfer-pill-tag">🔄 1 przesiadka</span>` : ''}
         </div>
         ${delayHtml}
       </div>
+
+      ${conn.is_transfer ? `
+        <div class="conn-transfer-alert-box">
+          <span>🔄 Przesiadka: <strong>${conn.transfer_station}</strong> • Czas na przesiadkę: <strong>${conn.transfer_wait_min} min</strong></span>
+        </div>
+      ` : ''}
 
       <div class="conn-timeline">
         <div class="conn-point from">
@@ -2256,7 +2393,20 @@ function renderRouteConnections(connections, fromName, toName) {
       </div>
 
       <div class="conn-actions-bar">
-        ${conn.stops && conn.stops.length > 0 ? `
+        ${conn.is_transfer && conn.legs && conn.legs.length === 2 ? `
+          <button type="button" class="conn-action-pill toggle-stops-btn" title="Pokaż szczegóły przesiadki i stacji obu pociągów">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="8" y1="6" x2="21" y2="6"/>
+              <line x1="8" y1="12" x2="21" y2="12"/>
+              <line x1="8" y1="18" x2="21" y2="18"/>
+              <circle cx="4" cy="6" r="1.5"/>
+              <circle cx="4" cy="12" r="1.5"/>
+              <circle cx="4" cy="18" r="1.5"/>
+            </svg>
+            <span>Szczegóły trasy i przesiadki</span>
+            <span class="arrow-indicator">▾</span>
+          </button>
+        ` : (conn.stops && conn.stops.length > 0 ? `
           <button type="button" class="conn-action-pill toggle-stops-btn" title="Pokaż stacje pośrednie w pionowym widoku listy">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <line x1="8" y1="6" x2="21" y2="6"/>
@@ -2269,7 +2419,7 @@ function renderRouteConnections(connections, fromName, toName) {
             <span>Stacje pośrednie (${intermediateStops.length > 0 ? intermediateStops.length : conn.stops.length})</span>
             <span class="arrow-indicator">▾</span>
           </button>
-        ` : ''}
+        ` : '')}
         <a href="${getMapRouteUrl(conn.from_station, conn.to_station)}" target="_blank" rel="noopener noreferrer" class="conn-action-pill map-pill" title="Pokaż trasę na mapie (${state.mapProvider === 'osm' ? 'OpenStreetMap' : 'Google Maps'})">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon>
@@ -2291,7 +2441,33 @@ function renderRouteConnections(connections, fromName, toName) {
       </div>
 
       <div class="conn-stops-drawer" style="display: none;">
-        <div class="stops-timeline">
+        ${conn.is_transfer && conn.legs && conn.legs.length === 2 ? `
+          <div class="conn-legs-box">
+            <div class="conn-leg-card">
+              <div class="conn-leg-header">
+                <span>1. ${conn.legs[0].line} (${conn.legs[0].carrier})</span>
+                <span>${conn.legs[0].departure_time} ➔ ${conn.legs[0].arrival_time}</span>
+              </div>
+              <div class="conn-leg-details">
+                <span>${conn.legs[0].from_station} (${conn.legs[0].departure_platform || 'brak peronu'}) ➔ ${conn.legs[0].to_station} (${conn.legs[0].arrival_platform || 'brak peronu'})</span>
+              </div>
+            </div>
+            <div class="conn-transfer-divider">
+              <span>🔄 Przesiadka: stacja ${conn.transfer_station} (${conn.transfer_wait_min} min na przesiadkę)</span>
+            </div>
+            <div class="conn-leg-card">
+              <div class="conn-leg-header">
+                <span>2. ${conn.legs[1].line} (${conn.legs[1].carrier})</span>
+                <span>${conn.legs[1].departure_time} ➔ ${conn.legs[1].arrival_time}</span>
+              </div>
+              <div class="conn-leg-details">
+                <span>${conn.legs[1].from_station} (${conn.legs[1].departure_platform || 'brak peronu'}) ➔ ${conn.legs[1].to_station} (${conn.legs[1].arrival_platform || 'brak peronu'})</span>
+              </div>
+            </div>
+          </div>
+        ` : ''}
+
+        <div class="stops-timeline" style="margin-top: 10px;">
           ${(conn.stops || []).map((s, idx) => `
             <div class="stop-item ${idx === 0 ? 'first' : ''} ${idx === (conn.stops.length - 1) ? 'last' : ''}">
               <div class="stop-dot"></div>
@@ -2355,27 +2531,25 @@ function renderRouteConnections(connections, fromName, toName) {
 
     elements.routeResultsList.appendChild(card);
   });
-}
 
-// Helper: Toast notification
-function showToast(message, duration = 3000) {
-  let toast = document.getElementById('appToast');
-  if (!toast) {
-    toast = document.createElement('div');
-    toast.id = 'appToast';
-    toast.className = 'app-toast';
-    document.body.appendChild(toast);
+  function attachTwinButtons() {
+    if (!elements.routeResultsList) return;
+    elements.routeResultsList.querySelectorAll('.btn-twin-swap').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const swapSt = btn.dataset.targetStation;
+        const swapType = btn.dataset.swapType;
+        if (swapType === 'origin' && elements.routeFromInput) {
+          elements.routeFromInput.value = swapSt;
+          state.routeFrom.name = swapSt;
+          fetchRouteConnections();
+        } else if (swapType === 'destination' && elements.routeToInput) {
+          elements.routeToInput.value = swapSt;
+          state.routeTo.name = swapSt;
+          fetchRouteConnections();
+        }
+      });
+    });
   }
-  toast.innerHTML = `
-    <span class="app-toast-icon">✓</span>
-    <span class="app-toast-text">${message}</span>
-  `;
-  toast.classList.add('visible');
-
-  if (window._toastTimeout) clearTimeout(window._toastTimeout);
-  window._toastTimeout = setTimeout(() => {
-    toast.classList.remove('visible');
-  }, duration);
 }
 
 // Helper: Polish grammar for intermediate stations count
@@ -2394,7 +2568,8 @@ function formatIntermediateStationsPhrase(count) {
 async function shareConnectionRoute(conn, buttonEl) {
   const intermediateCount = (conn.stops && conn.stops.length > 2) ? (conn.stops.length - 2) : 0;
   const stopsPhrase = formatIntermediateStationsPhrase(intermediateCount);
-  const shareText = `🚆 Startuję ze stacji ${conn.from_station}\n🛤️ ${stopsPhrase}\n🏁 O ${conn.arrival_time} wysiadam na stacji ${conn.to_station}`;
+  const transferLine = conn.is_transfer && conn.transfer_station ? `\n🔄 Przesiadka: ${conn.transfer_station} (${conn.transfer_wait_min || 0} min)` : '';
+  const shareText = `🚆 Startuję ze stacji ${conn.from_station}${transferLine}\n🛤️ ${stopsPhrase}\n🏁 O ${conn.arrival_time} wysiadam na stacji ${conn.to_station}`;
 
   // 1. Zawsze kopiuj do schowka
   let copied = false;
@@ -3347,7 +3522,7 @@ function renderDailyTrainsStats() {
 
   if (elements.statDescCompleted) elements.statDescCompleted.textContent = `${group.completed_pct}% ukończonych`;
   if (elements.statDescTransit) elements.statDescTransit.textContent = `${group.in_transit_pct}% w trasie`;
-  if (elements.statDescUpcoming) elements.statDescUpcoming.textContent = `${group.upcoming_pct}% przed sobą`;
+  if (elements.statDescUpcoming) elements.statDescUpcoming.textContent = `${group.upcoming_pct}% przed odjazdem`;
 
   // Bars
   if (elements.statBarCompleted) elements.statBarCompleted.style.width = `${group.completed_pct}%`;
@@ -4099,6 +4274,7 @@ function setupEventListeners() {
     elements.brandBtn.addEventListener('click', (e) => {
       e.preventDefault();
       switchView('home');
+      triggerHalloweenSpook();
     });
   }
 
@@ -4178,6 +4354,9 @@ function setupEventListeners() {
   }
 
   function resumeBackgroundTimers() {
+    if (state.theme === 'halloween' && !isHalloweenActive()) {
+      applyTheme(localStorage.getItem('kolej_theme_saved_pre_halloween') || 'cyber-dark');
+    }
     if (state.activeView === 'station' && state.selectedStation) {
       fetchDepartures(state.selectedStation.id, state.selectedStation.name, false);
       resetRefreshTimer();
@@ -4665,6 +4844,11 @@ function setupEventListeners() {
   const themeCardElements = document.querySelectorAll('.theme-card');
   themeCardElements.forEach((c) => {
     c.addEventListener('click', () => {
+      if (isHalloweenActive()) {
+        showToast('🎃 Motyw Halloween jest aktywny i zablokowany do 2 listopada 23:59! 👻');
+        return;
+      }
+      if (c.dataset.theme === 'halloween') return;
       applyTheme(c.dataset.theme);
     });
   });
@@ -5068,7 +5252,7 @@ function renderFavSearchResults(stations, query) {
 
 
 // =========================================
-// ONBOARDING WIZARD LOGIC (v0.98)
+// ONBOARDING WIZARD LOGIC (v0.99)
 // =========================================
 let wizardCurrentStep = 1;
 
@@ -5079,7 +5263,6 @@ const WIZARD_THEMES = [
   { id: "warsaw-red", title: "Warszawski SKM", sub: "Czerwień i Żółty", swatchClass: "warsaw-red-swatch" },
   { id: "oled-contrast", title: "Wysoki Kontrast", sub: "Czerń OLED", swatchClass: "oled-contrast-swatch" },
   { id: "matrix", title: "Matrix", sub: "Zielony terminal", swatchClass: "matrix-swatch" },
-  { id: "glass", title: "Glass", sub: "Półprzezroczyste szkło", swatchClass: "glass-swatch ios-glass-swatch" },
   { id: "light-clean", title: "Jasny Czysty", sub: "Minimalizm dzienny", swatchClass: "light-clean-swatch" }
 ];
 
@@ -5278,6 +5461,27 @@ function renderWizardStep(step) {
 function renderWizardThemes() {
   if (!elements.wizardThemeGrid) return;
   elements.wizardThemeGrid.innerHTML = "";
+
+  if (isHalloweenActive()) {
+    const card = document.createElement("div");
+    card.className = "wizard-theme-card active";
+    card.innerHTML = `
+      <div class="theme-swatch halloween-swatch">
+        <span class="swatch-bubble b1"></span>
+        <span class="swatch-bubble b2"></span>
+      </div>
+      <div>
+        <div style="font-weight: 700; font-size: 0.88rem; color: #ff7518;">🎃 Motyw Halloween</div>
+        <div style="font-size: 0.74rem; color: var(--text-muted);">Domyślny do 2.11 23:59 (zablokowany)</div>
+      </div>
+    `;
+    card.addEventListener("click", () => {
+      showToast("🎃 Motyw Halloween jest zablokowany jako domyślny do 2 listopada 23:59!");
+    });
+    elements.wizardThemeGrid.appendChild(card);
+    return;
+  }
+
   WIZARD_THEMES.forEach((t) => {
     const isAct = state.theme === t.id;
     const card = document.createElement("div");
