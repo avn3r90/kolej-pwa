@@ -2,21 +2,28 @@
 # Copyright (C) 2026 Kolej Live Contributors
 # SPDX-License-Identifier: GPL-2.0-or-later
 
-FROM python:3.12-alpine
+FROM alpine:3.20
+
+RUN apk add --no-cache ca-certificates tzdata curl
 
 WORKDIR /app
 
-# Install dependencies
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+# Użycie gotowej, wstępnie skompilowanej binarki ARM (ZERO kompilacji na Raspberry Pi!)
+COPY kolej-server-linux-* ./
+RUN if [ "$(uname -m)" = "aarch64" ] || [ "$(uname -m)" = "arm64" ]; then \
+        cp kolej-server-linux-arm64 kolej-server; \
+    else \
+        cp kolej-server-linux-armv7 kolej-server; \
+    fi && \
+    chmod +x kolej-server && \
+    rm -f kolej-server-linux-*
 
-# Copy application files
-COPY backend/ ./backend/
 COPY static/ ./static/
+COPY data/ ./data/
 
 EXPOSE 8000
 
-HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-  CMD wget -qO- http://127.0.0.1:8000/api/health > /dev/null 2>&1 || exit 1
+HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
+  CMD curl -f http://127.0.0.1:8000/api/health > /dev/null 2>&1 || exit 1
 
-CMD ["uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000"]
+ENTRYPOINT ["./kolej-server"]

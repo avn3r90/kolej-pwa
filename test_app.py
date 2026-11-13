@@ -309,12 +309,12 @@ async def run_tests():
         assert 'id="lineDirectionsStep"' in html
         assert 'id="lineStationsStep"' in html
         assert 'id="stationLineContextBanner"' in html
-        assert 'v0.99' in html
-        print("   Static index.html validated: btnChooseLine present, linesView 3 steps, v0.99 badge.")
+        assert 'v0.99.1' in html
+        print("   Static index.html validated: btnChooseLine present, linesView 3 steps, v0.99.1 badge.")
 
         # 13.4 Validate app.js for v0.98 & Line Search logic
-        assert "CURRENT_APP_VERSION = 'v0.99'" in app_js
-        assert "version: 'v0.99'" in app_js and "version: 'v0.98'" in app_js
+        assert "CURRENT_APP_VERSION = 'v0.99.1'" in app_js
+        assert "version: 'v0.99.1'" in app_js and "version: 'v0.99'" in app_js
         assert "renderLinesListStep" in app_js
         assert "selectLine" in app_js
         assert "selectDirection" in app_js
@@ -390,8 +390,8 @@ async def run_tests():
         # 15.4 Verify settings modal has NO "Wersja 0.6", but contains "v0.98"
         assert "Wersja 0.6" not in html, "Obsolete 'Wersja 0.6' must not exist in index.html"
         assert "settingsAppVer" in html
-        assert "v0.99" in html
-        print("   Settings modal version validated: no 'Wersja 0.6', updated to v0.99.")
+        assert "v0.99.1" in html
+        print("   Settings modal version validated: no 'Wersja 0.6', updated to v0.99.1.")
 
         # 15.5 Verify desktop CSS expands max-width (50-70% wider) and sets 3-column cards grid
         css_path = Path(r"C:\Users\avn3r\.gemini\antigravity\scratch\kolej-pwa\static\style.css")
@@ -574,7 +574,7 @@ async def run_tests():
         assert 'id="openWizardFromSettingsBtn"' in html
 
         # 20.3 Verify app.js wizard logic & changelog
-        assert "version: 'v0.99'" in app_js and "version: 'v0.98'" in app_js
+        assert "version: 'v0.99.1'" in app_js and "version: 'v0.99'" in app_js
         assert "initOnboardingWizard" in app_js
         assert "openOnboardingWizard" in app_js
         assert "closeOnboardingWizard" in app_js
@@ -870,16 +870,16 @@ async def run_tests():
         assert ".simple-gui-nav" not in css_content, ".simple-gui-nav must not exist in style.css"
 
         # Verify Strict v0.98 Versioning Everywhere (Header badge, footer button, settings, splash, sw, assets)
-        assert 'id="versionBadge"' in html_content and 'v0.99' in html_content, "Header badge must show v0.99"
-        assert 'id="footerVersionBtn"' in html_content and 'v0.99' in html_content, "Footer button must show v0.99"
-        assert 'id="settingsAppVer">Wersja v0.99<' in html_content, "Settings modal must show Wersja v0.99"
-        assert 'id="updateSplashVer">v0.99<' in html_content, "Update splash must show v0.99"
-        assert 'style.css?v=0.99' in html_content, "style.css asset must be versioned ?v=0.98"
-        assert 'app.js?v=0.99' in html_content, "app.js asset must be versioned ?v=0.98"
-        assert "CURRENT_APP_VERSION = 'v0.99'" in app_js, "CURRENT_APP_VERSION must be 'v0.98'"
-        assert "version: 'v0.99'" in app_js, "CHANGELOG must include v0.99"
+        assert 'id="versionBadge"' in html_content and 'v0.99.1' in html_content, "Header badge must show v0.99.1"
+        assert 'id="footerVersionBtn"' in html_content and 'v0.99.1' in html_content, "Footer button must show v0.99.1"
+        assert 'id="settingsAppVer">Wersja v0.99.1<' in html_content, "Settings modal must show Wersja v0.99.1"
+        assert 'id="updateSplashVer">v0.99.1<' in html_content, "Update splash must show v0.99.1"
+        assert 'style.css?v=0.99.1' in html_content, "style.css asset must be versioned ?v=0.98"
+        assert 'app.js?v=0.99.1' in html_content, "app.js asset must be versioned ?v=0.98"
+        assert "CURRENT_APP_VERSION = 'v0.99.1'" in app_js, "CURRENT_APP_VERSION must be 'v0.98'"
+        assert "version: 'v0.99.1'" in app_js, "CHANGELOG must include v0.99.1"
         assert 'kolej-live-v099' in sw_js, "Service worker CACHE_NAME must be kolej-live-v099"
-        print("   Complete rollback of Beta Rozkladzik GUI and strict v0.99 versioning validated successfully!")
+        print("   Complete rollback of Beta Rozkladzik GUI and strict v0.99.1 versioning validated successfully!")
 
         print("   24h Time Selector, NTP Poland Time Sync, Train Favorite Hearts & Cookies validated successfully!")
 
@@ -889,7 +889,7 @@ async def run_tests():
         assert resp_h.status_code == 200
         h_json = resp_h.json()
         assert h_json.get("status") == "healthy"
-        assert h_json.get("version") == "v0.99"
+        assert h_json.get("version") == "v0.99.1"
 
         # 22.2 Test GET /api/health
         resp_ah = await client.get("/api/health")
@@ -914,7 +914,114 @@ async def run_tests():
         assert "http://127.0.0.1:8000/api/health" in dockerfile_content
         print("   Docker Compose & Dockerfile healthcheck and /health endpoints validated successfully!")
 
-    print("\nALL VERIFICATION TESTS PASSED SUCCESSFULLY! All 22 test suites passed!")
+        print("\n23. Testing Separated Delays Section, Line Delay Extraction & Endpoints (v0.99.1) ...")
+        # 23.1 Test backend delay extraction logic
+        from backend.disruptions import extract_delay_info, extract_delayed_lines
+
+        del1 = extract_delay_info("Utrudnienia SKM S1", "Awaria SRK. Pociągi mogą doznawać opóźnień do około 15-20 minut.")
+        assert del1["has_delay"] is True
+        assert del1["delay_text"] == "do 15-20 min"
+        assert del1["delay_minutes"] == 20
+        assert del1["category"] == "delay"
+
+        del2 = extract_delay_info("Awaria Warszawa Zachodnia", "Występują opóźnienia pociągów do 30 minut.")
+        assert del2["has_delay"] is True
+        assert del2["delay_text"] == "do 30 min"
+        assert del2["delay_minutes"] == 30
+
+        del3 = extract_delay_info("Komunikat KM", "Pociąg odjechał z opóźnieniem ok. 25 minut.")
+        assert del3["has_delay"] is True
+        assert del3["delay_text"] == "ok. 25 min"
+        assert del3["delay_minutes"] == 25
+
+        del4 = extract_delay_info("Honorowanie biletów", "Wzajemne honorowanie biletów KM i ZTM w 1 i 2 strefie.")
+        assert del4["has_delay"] is False
+        assert del4["delay_text"] is None
+        assert del4["category"] == "notice"
+
+        # 23.2 Test extract_delayed_lines
+        mock_alerts = [
+            {"title": "Awaria SRK Zachodnia", "description": "Pociągi doznają opóźnień do 20 minut.", "lines": ["S1", "S2"], "has_delay": True, "delay_text": "do 20 min", "delay_minutes": 20, "source": "WTP (SKM)"},
+            {"title": "Pociąg R1 opóźniony", "description": "Opóźnienia do ok. 35 min na linii R1.", "lines": ["R1"], "has_delay": True, "delay_text": "ok. 35 min", "delay_minutes": 35, "source": "KM"},
+            {"title": "Honorowanie biletów", "description": "Wzajemne honorowanie biletów.", "lines": ["S1", "KM"], "has_delay": False, "category": "notice", "source": "WTP"}
+        ]
+        extracted = extract_delayed_lines(mock_alerts)
+        assert len(extracted) >= 3
+        extracted_line_ids = [item["line"] for item in extracted]
+        assert "S1" in extracted_line_ids
+        assert "S2" in extracted_line_ids
+        assert "R1" in extracted_line_ids
+
+        # 23.3 Test GET /api/delays endpoint
+        resp_delays = await client.get("/api/delays")
+        assert resp_delays.status_code == 200
+        delays_data = resp_delays.json()
+        assert "has_delays" in delays_data
+        assert "delayed_lines" in delays_data
+        assert "general_disruptions" in delays_data
+        assert "total_delayed_lines" in delays_data
+        assert "stations" in delays_data, "delays_data must contain stations list"
+        assert "by_station" in delays_data, "delays_data must contain by_station dictionary"
+        assert isinstance(delays_data["delayed_lines"], list)
+
+        # 23.3b Test GET /api/delays with specific station query parameter
+        resp_st_delays = await client.get("/api/delays?station=Warszawa Zachodnia")
+        assert resp_st_delays.status_code == 200
+        st_delays_data = resp_st_delays.json()
+        assert "station_name" in st_delays_data
+        assert "has_delays" in st_delays_data
+        assert "trains" in st_delays_data
+        assert "delayed_lines" in st_delays_data
+        print(f"   Station delay API for {st_delays_data['station_name']}: {st_delays_data['trains_count']} trains, max: {st_delays_data['max_delay_text']}")
+
+        # 23.4 Test GET /api/lines-status has delay fields
+        resp_ls = await client.get("/api/lines-status")
+        assert resp_ls.status_code == 200
+        ls_data = resp_ls.json()
+        assert len(ls_data) == 36
+        for line_item in ls_data:
+            assert "has_delay" in line_item
+            assert "delay_text" in line_item
+            assert "delay_minutes" in line_item
+
+        # 23.5 Test frontend static files for separated delays section
+        with open("static/index.html", "r", encoding="utf-8") as f:
+            html_raw = f.read()
+        assert 'id="homeDelaysRow"' in html_raw, "homeDelaysRow must be in index.html"
+        assert 'id="disruptionsModalList"' in html_raw, "disruptionsModalList must be in index.html"
+        assert 'id="disruptionsModalTabs"' in html_raw, "disruptionsModalTabs must be in index.html"
+        assert 'id="tabBtnNotices"' in html_raw, "tabBtnNotices must be in index.html"
+        assert 'id="tabBtnDelays"' in html_raw, "tabBtnDelays must be in index.html"
+        assert 'id="stationFilterDelayedBtn"' in html_raw, "stationFilterDelayedBtn must be in index.html"
+        assert 'id="stationDelaysBanner"' in html_raw, "stationDelaysBanner must be in index.html"
+
+        with open("static/app.js", "r", encoding="utf-8") as f:
+            js_raw = f.read()
+        assert "extractDelayedLinesFromDisruptions" in js_raw, "extractDelayedLinesFromDisruptions helper must be in app.js"
+        assert "homeDelaysRow" in js_raw, "homeDelaysRow element reference must be in app.js"
+        assert "Opóźnienia na liniach" in js_raw, "Opóźnienia na liniach section header must be in app.js"
+        assert "Pozostałe utrudnienia i komunikaty" in js_raw, "Pozostałe utrudnienia section header must be in app.js"
+        assert "state.delayedLines" in js_raw, "state.delayedLines must be tracked in app.js"
+        assert "fetchDelays" in js_raw, "fetchDelays function must be in app.js"
+        assert "delaysSubView" in js_raw, "delaysSubView must be supported in app.js"
+        assert "stationFilterDelayedBtn" in js_raw, "stationFilterDelayedBtn must be in app.js"
+
+        with open("static/style.css", "r", encoding="utf-8") as f:
+            css_raw = f.read()
+        assert ".home-delays-row" in css_raw, "home-delays-row styling must be in style.css"
+        assert ".home-delay-pill" in css_raw, "home-delay-pill styling must be in style.css"
+        assert ".disruptions-category-section" in css_raw, "disruptions-category-section must be in style.css"
+        assert ".delayed-line-card" in css_raw, "delayed-line-card must be in style.css"
+        assert ".delayed-trains-sublist" in css_raw, "delayed-trains-sublist must be in style.css"
+        assert ".delayed-train-pill" in css_raw, "delayed-train-pill must be in style.css"
+        assert ".disruptions-modal-tabs" in css_raw, "disruptions-modal-tabs must be in style.css"
+        assert ".delays-subview-toggle" in css_raw, "delays-subview-toggle must be in style.css"
+        assert ".station-delays-banner" in css_raw, "station-delays-banner must be in style.css"
+        assert ".line-disruption-chip.has-delay" in css_raw, "line-disruption-chip.has-delay must be in style.css"
+
+        print("   Separated Delays section, line delay extraction & API endpoints validated successfully!")
+
+    print("\nALL VERIFICATION TESTS PASSED SUCCESSFULLY! All 23 test suites passed!")
 
 
 if __name__ == "__main__":

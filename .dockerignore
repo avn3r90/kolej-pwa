@@ -1,0 +1,13 @@
+*.tar.gz
+*.tar
+__pycache__/
+*.pyc
+*.pyo
+.git/
+venv/
+.venv/
+.pytest_cache/
+.vscode/
+data/*.db
+.backup_*
+test_app.py

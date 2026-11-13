@@ -20,6 +20,7 @@
 
 import re
 import asyncio
+import unicodedata
 import xml.etree.ElementTree as ET
 from typing import List, Dict, Any, Optional
 import httpx
@@ -382,6 +383,202 @@ def deduplicate_disruptions(items: List[Dict[str, Any]]) -> List[Dict[str, Any]]
 
     return unique
 
+
+# Delay patterns for extracting delay text and numbers from disruption announcements
+DELAY_PATTERNS = [
+    r'(?:doznawac|ulec|ulegaja)\s+opoznie\w*\s*(?:do\s+|okolo\s+|ok\.?\s*)*(\d+(?:\s*[-–]\s*\d+)?)\s*(?:minut|min\b)',
+    r'(?:opozni(?:en|enia|em|u|ach|onym?))\s*(?:pociagow\s+|skladow\s+)?(?:moga\s+(?:wyniesc|wynosic|sieh?gac|przekroczyc)\s+)?(?:rzedu\s+|do\s+|okolo\s+|ok\.?\s*)*(\d+(?:\s*[-–]\s*\d+)?)\s*(?:minut|min\b|m\b)',
+    r'z\s+opoznieniem\s*(?:okolo\s+|ok\.?\s*)*(\d+(?:\s*[-–]\s*\d+)?)\s*(?:minut|min\b)',
+    r'opoznienia\s+wtorne\s*(?:do\s+|okolo\s+|ok\.?\s*)*(\d+(?:\s*[-–]\s*\d+)?)\s*(?:minut|min\b)',
+    r'\+\s*(\d+)\s*(?:minut|min\b)',
+    r'opoznion\w*\s*(?:o\s+)?(?:okolo\s+|ok\.?\s*)?(\d+(?:\s*[-–]\s*\d+)?)\s*(?:minut|min\b)'
+]
+
+def normalize_to_ascii(text: str) -> str:
+    """Strips Polish diacritics for robust keyword matching."""
+    if not text:
+        return ''
+    text = text.replace('ł', 'l').replace('Ł', 'L')
+    return unicodedata.normalize('NFKD', text).encode('ASCII', 'ignore').decode('utf-8').lower()
+
+def extract_delay_info(title: str, desc: str) -> Dict[str, Any]:
+    """
+    Extracts delay estimation or reported delay amount from announcement title and text.
+    Returns:
+        dict with has_delay (bool), delay_text (str or None), delay_minutes (int or None), category (str)
+    """
+    full_text = f'{title} {desc}'.lower()
+    norm_text = normalize_to_ascii(full_text)
+
+    for pat in DELAY_PATTERNS:
+        m = re.search(pat, norm_text, re.IGNORECASE)
+        if m:
+            val = m.group(1).strip()
+            val = re.sub(r'\s*[-–]\s*', '-', val)
+            full_match = m.group(0).lower()
+            if 'do' in full_match:
+                formatted_text = f'do {val} min'
+            elif 'okolo' in full_match or 'ok.' in full_match or 'ok ' in full_match:
+                formatted_text = f'ok. {val} min'
+            elif 'wtorne' in full_match:
+                formatted_text = f'wtórne do {val} min'
+            else:
+                formatted_text = f'+{val} min' if not val.startswith('+') else f'{val} min'
+
+            delay_num = None
+            try:
+                nums = [int(n) for n in re.findall(r'\d+', val)]
+                if nums:
+                    delay_num = max(nums)
+            except Exception:
+                pass
+
+            return {
+                'has_delay': True,
+                'delay_text': formatted_text,
+                'delay_minutes': delay_num,
+                'category': 'delay'
+            }
+
+    if any(k in norm_text for k in ['opoznien', 'opoznion']):
+        if 'bez opoznien' in norm_text or 'bez opoznienia' in norm_text:
+            return {'has_delay': False, 'delay_text': None, 'delay_minutes': None, 'category': 'notice'}
+        
+        delay_txt = 'znaczne opóźnienia' if 'znaczn' in norm_text else 'możliwe opóźnienia'
+        return {
+            'has_delay': True,
+            'delay_text': delay_txt,
+            'delay_minutes': 15,
+            'category': 'delay'
+        }
+
+    return {
+        'has_delay': False,
+        'delay_text': None,
+        'delay_minutes': None,
+        'category': 'notice'
+    }
+
+def extract_delayed_lines(disruptions: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """
+    Extracts individual railway lines affected by delays with their specific delay amount,
+    reason, and source notice.
+    """
+    line_map: Dict[str, Dict[str, Any]] = {}
+
+    for d in disruptions:
+        if not d.get('has_delay'):
+            continue
+
+        lines = d.get('lines', [])
+        delay_text = d.get('delay_text') or 'opóźnienie'
+        delay_min = d.get('delay_minutes') or 0
+        title = d.get('title', '')
+        desc = d.get('description', '')
+        source = d.get('source', '')
+        time_ago = d.get('time_ago', '')
+        url = d.get('url', '')
+        pub_formatted = d.get('published_formatted', '')
+
+        for l in lines:
+            if l in ['KM', 'SKM', 'ALL']:
+                continue
+            if l not in line_map:
+                op = 'SKM' if l.startswith('S') else ('KM' if l.startswith('R') or l == 'RL' else 'OTHER')
+                line_map[l] = {
+                    'line': l,
+                    'operator': op,
+                    'delay_text': delay_text,
+                    'delay_minutes': delay_min,
+                    'trains_count': 0,
+                    'trains': [],
+                    'title': title,
+                    'description': desc,
+                    'source': source,
+                    'time_ago': time_ago,
+                    'url': url,
+                    'published_formatted': pub_formatted
+                }
+            else:
+                if delay_min > (line_map[l].get('delay_minutes') or 0):
+                    line_map[l]['delay_minutes'] = delay_min
+                    line_map[l]['delay_text'] = delay_text
+
+            if d.get('train_number') or d.get('direction'):
+                t_num = d.get('train_number', '')
+                t_sch = d.get('scheduled_time', '')
+                t_dest = d.get('direction', '')
+                t_key = f"{t_num}_{t_sch}_{t_dest}"
+                existing_keys = {f"{t.get('train_number','')}_{t.get('scheduled_time','')}_{t.get('direction','')}" for t in line_map[l]['trains']}
+                if t_key not in existing_keys:
+                    line_map[l]['trains'].append({
+                        'train_number': t_num,
+                        'carrier': d.get('carrier') or line_map[l]['operator'],
+                        'direction': t_dest,
+                        'scheduled_time': t_sch,
+                        'estimated_time': d.get('estimated_time') or t_sch,
+                        'delay_minutes': delay_min,
+                        'delay_text': delay_text,
+                        'station_name': d.get('station_name', ''),
+                        'platform': d.get('platform', '')
+                    })
+                    line_map[l]['trains_count'] = len(line_map[l]['trains'])
+
+    has_specific_skm = any(l.startswith('S') for l in line_map)
+    has_specific_km = any(l.startswith('R') for l in line_map)
+
+    for d in disruptions:
+        if not d.get('has_delay'):
+            continue
+        lines = d.get('lines', [])
+        delay_text = d.get('delay_text') or 'opóźnienie'
+        delay_min = d.get('delay_minutes') or 0
+        title = d.get('title', '')
+        desc = d.get('description', '')
+        source = d.get('source', '')
+        time_ago = d.get('time_ago', '')
+        url = d.get('url', '')
+        pub_formatted = d.get('published_formatted', '')
+
+        if 'SKM' in lines and not has_specific_skm and 'SKM' not in line_map:
+            line_map['SKM'] = {
+                'line': 'SKM (wszystkie linie)',
+                'operator': 'SKM',
+                'delay_text': delay_text,
+                'delay_minutes': delay_min,
+                'title': title,
+                'description': desc,
+                'source': source,
+                'time_ago': time_ago,
+                'url': url,
+                'published_formatted': pub_formatted
+            }
+        if 'KM' in lines and not has_specific_km and 'KM' not in line_map:
+            line_map['KM'] = {
+                'line': 'KM (wszystkie linie)',
+                'operator': 'KM',
+                'delay_text': delay_text,
+                'delay_minutes': delay_min,
+                'title': title,
+                'description': desc,
+                'source': source,
+                'time_ago': time_ago,
+                'url': url,
+                'published_formatted': pub_formatted
+            }
+
+    def sort_key(item):
+        lid = item['line']
+        if lid.startswith('S'):
+            num = re.findall(r'\d+', lid)
+            return (0, int(num[0]) if num else 99, lid)
+        elif lid.startswith('R'):
+            num = re.findall(r'\d+', lid)
+            return (1, int(num[0]) if num else 99, lid)
+        return (2, 0, lid)
+
+    return sorted(list(line_map.values()), key=sort_key)
+
 async def get_all_disruptions() -> List[Dict[str, Any]]:
     """Aggregate disruptions from WTP (SKM), KM, and official SKM portal.
     Filters out any alerts older than 48 hours and sorts descending (newest first).
@@ -454,4 +651,9 @@ async def get_all_disruptions() -> List[Dict[str, Any]]:
     deduped = deduplicate_disruptions(filtered_items)
     for d in deduped:
         d['lines'] = detect_affected_lines(d.get('title', ''), d.get('description', ''), d.get('lines', []))
+        delay_info = extract_delay_info(d.get('title', ''), d.get('description', ''))
+        d['has_delay'] = delay_info['has_delay']
+        d['delay_text'] = delay_info['delay_text']
+        d['delay_minutes'] = delay_info['delay_minutes']
+        d['category'] = delay_info['category']
     return deduped

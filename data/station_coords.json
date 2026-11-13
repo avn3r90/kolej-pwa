@@ -1,0 +1,7382 @@
+{
+  "warszawa centralna": {
+    "name": "Warszawa Centralna",
+    "lat": 52.228864,
+    "lon": 21.003233
+  },
+  "warszawa ulrychow": {
+    "name": "Warszawa Ulrychów",
+    "lat": 52.240793,
+    "lon": 20.925189
+  },
+  "warszawa gdanska": {
+    "name": "Warszawa Gdańska",
+    "lat": 52.259185,
+    "lon": 20.993714
+  },
+  "warszawa-": {
+    "name": "WARSZAWA-",
+    "lat": 52.224729,
+    "lon": 21.001417
+  },
+  "warszawa wschodnia": {
+    "name": "Warszawa Wschodnia",
+    "lat": 52.251544,
+    "lon": 21.052332
+  },
+  "warszawa zachodnia": {
+    "name": "Warszawa Zachodnia",
+    "lat": 52.219974,
+    "lon": 20.965245
+  },
+  "warszawa choszczowka": {
+    "name": "Warszawa Choszczówka",
+    "lat": 52.357797,
+    "lon": 20.972517
+  },
+  "warszawa sluzewiec": {
+    "name": "Warszawa Służewiec",
+    "lat": 52.182237,
+    "lon": 20.987008
+  },
+  "warszawa rembertow": {
+    "name": "Warszawa Rembertów",
+    "lat": 52.257028,
+    "lon": 21.158764
+  },
+  "warszawa falenica": {
+    "name": "Warszawa Falenica",
+    "lat": 52.162048,
+    "lon": 21.210848
+  },
+  "warszawa srodmiescie pkp": {
+    "name": "Warszawa Śródmieście PKP",
+    "lat": 52.229386,
+    "lon": 21.007611
+  },
+  "warszawa srodmiescie wkd": {
+    "name": "Warszawa Śródmieście WKD",
+    "lat": 52.227831,
+    "lon": 21.000797
+  },
+  "chrzanow srodmiescie": {
+    "name": "Chrzanów Śródmieście",
+    "lat": 50.144059,
+    "lon": 19.413805
+  },
+  "gdansk srodmiescie": {
+    "name": "Gdańsk Śródmieście",
+    "lat": 54.347712,
+    "lon": 18.64441
+  },
+  "grudziadz srodmiescie": {
+    "name": "Grudziądz Śródmieście",
+    "lat": 53.482356,
+    "lon": 18.747606
+  },
+  "olsztyn srodmiescie": {
+    "name": "Olsztyn Śródmieście",
+    "lat": 53.782488,
+    "lon": 20.48149
+  },
+  "warszawa miedzeszyn": {
+    "name": "Warszawa Miedzeszyn",
+    "lat": 52.172951,
+    "lon": 21.200025
+  },
+  "warszawa okecie": {
+    "name": "Warszawa Okęcie",
+    "lat": 52.167064,
+    "lon": 20.987673
+  },
+  "warszawa zachodnia wkd": {
+    "name": "Warszawa Zachodnia WKD",
+    "lat": 52.219659,
+    "lon": 20.965398
+  },
+  "warszawa zachodnia peron 9": {
+    "name": "Warszawa Zachodnia peron 9",
+    "lat": 52.221322,
+    "lon": 20.961316
+  },
+  "warszawa zacisze wilno": {
+    "name": "Warszawa Zacisze Wilno",
+    "lat": 52.277856,
+    "lon": 21.080037
+  },
+  "warszawa ochota wkd": {
+    "name": "Warszawa Ochota WKD",
+    "lat": 52.22552,
+    "lon": 20.990127
+  },
+  "warszawa grochow": {
+    "name": "Warszawa Grochów",
+    "lat": 52.254807,
+    "lon": 21.08712
+  },
+  "warszawa ochota": {
+    "name": "Warszawa Ochota",
+    "lat": 52.225727,
+    "lon": 20.990576
+  },
+  "warszawa lotnisko chopina": {
+    "name": "Warszawa Lotnisko Chopina",
+    "lat": 52.169482,
+    "lon": 20.976643
+  },
+  "warszawa torunska": {
+    "name": "Warszawa Toruńska",
+    "lat": 52.294584,
+    "lon": 21.012708
+  },
+  "warszawa wilenska": {
+    "name": "Warszawa Wileńska",
+    "lat": 52.255365,
+    "lon": 21.037338
+  },
+  "warszawa wola grzybowska": {
+    "name": "Warszawa Wola Grzybowska",
+    "lat": 52.252803,
+    "lon": 21.250796
+  },
+  "warszawa olszynka grochowska": {
+    "name": "Warszawa Olszynka Grochowska",
+    "lat": 52.24989,
+    "lon": 21.106924
+  },
+  "warszawa golabki": {
+    "name": "Warszawa Gołąbki",
+    "lat": 52.208486,
+    "lon": 20.864628
+  },
+  "warszawa wlochy": {
+    "name": "Warszawa Włochy",
+    "lat": 52.206086,
+    "lon": 20.914483
+  },
+  "warszawa powisle": {
+    "name": "Warszawa Powiśle",
+    "lat": 52.233611,
+    "lon": 21.027504
+  },
+  "warszawa powazki": {
+    "name": "Warszawa Powązki",
+    "lat": 52.255967,
+    "lon": 20.971456
+  },
+  "warszawa rakowiec": {
+    "name": "Warszawa Rakowiec",
+    "lat": 52.196818,
+    "lon": 20.965919
+  },
+  "warszawa pludy": {
+    "name": "Warszawa Płudy",
+    "lat": 52.333894,
+    "lon": 20.986028
+  },
+  "warszawa stadion": {
+    "name": "Warszawa Stadion",
+    "lat": 52.244712,
+    "lon": 21.043846
+  },
+  "warszawa salomea": {
+    "name": "Warszawa Salomea",
+    "lat": 52.186498,
+    "lon": 20.924542
+  },
+  "warszawa targowek": {
+    "name": "Warszawa Targówek",
+    "lat": 52.264228,
+    "lon": 21.051874
+  },
+  "warszawa praga": {
+    "name": "Warszawa Praga",
+    "lat": 52.277469,
+    "lon": 21.022515
+  },
+  "warszawa zeran": {
+    "name": "Warszawa Żerań",
+    "lat": 52.313408,
+    "lon": 20.999557
+  },
+  "warszawa rakow": {
+    "name": "Warszawa Raków",
+    "lat": 52.194481,
+    "lon": 20.935868
+  },
+  "warszawa zoo": {
+    "name": "Warszawa ZOO",
+    "lat": 52.263572,
+    "lon": 21.017796
+  },
+  "warszawa anin": {
+    "name": "Warszawa Anin",
+    "lat": 52.213061,
+    "lon": 21.159987
+  },
+  "warszawa kolo": {
+    "name": "Warszawa Koło",
+    "lat": 52.246807,
+    "lon": 20.959105
+  },
+  "warszawa wola": {
+    "name": "Warszawa Wola",
+    "lat": 52.229763,
+    "lon": 20.957847
+  },
+  "warszawa goclawek": {
+    "name": "Warszawa Gocławek",
+    "lat": 52.237116,
+    "lon": 21.135554
+  },
+  "warszawa reduta ordona": {
+    "name": "Warszawa Reduta Ordona",
+    "lat": 52.214428,
+    "lon": 20.947922
+  },
+  "warszawa radosc": {
+    "name": "Warszawa Radość",
+    "lat": 52.185941,
+    "lon": 21.187009
+  },
+  "warszawa wesola": {
+    "name": "Warszawa Wesoła",
+    "lat": 52.254169,
+    "lon": 21.22639
+  },
+  "warszawa wawer": {
+    "name": "Warszawa Wawer",
+    "lat": 52.223462,
+    "lon": 21.149766
+  },
+  "warszawa miedzylesie": {
+    "name": "Warszawa Międzylesie",
+    "lat": 52.20418,
+    "lon": 21.168716
+  },
+  "miedzylesie": {
+    "name": "Międzylesie",
+    "lat": 50.143673,
+    "lon": 16.654899
+  },
+  "warszawa mlynow": {
+    "name": "Warszawa Młynów",
+    "lat": 52.238842,
+    "lon": 20.958413
+  },
+  "warszawa ursus niedzwiadek": {
+    "name": "Warszawa Ursus Niedźwiadek",
+    "lat": 52.190867,
+    "lon": 20.867865
+  },
+  "warszawa aleje jerozolimskie pkp": {
+    "name": "Warszawa Aleje Jerozolimskie PKP",
+    "lat": 52.205663,
+    "lon": 20.941774
+  },
+  "warszawa aleje jerozolimskie wkd": {
+    "name": "Warszawa Aleje Jerozolimskie WKD",
+    "lat": 52.205708,
+    "lon": 20.941891
+  },
+  "warszawa mokry lug": {
+    "name": "Warszawa Mokry Ług",
+    "lat": 52.277451,
+    "lon": 21.170316
+  },
+  "jozefow": {
+    "name": "Józefów",
+    "lat": 52.136096,
+    "lon": 21.236575
+  },
+  "jozefow roztoczanski": {
+    "name": "Józefów Roztoczański",
+    "lat": 50.517714,
+    "lon": 23.040719
+  },
+  "warszawa jeziorki": {
+    "name": "Warszawa Jeziorki",
+    "lat": 52.10938,
+    "lon": 20.993534
+  },
+  "warszawa dawidy": {
+    "name": "Warszawa Dawidy",
+    "lat": 52.128913,
+    "lon": 20.991125
+  },
+  "warszawa zwirki i wigury": {
+    "name": "Warszawa Żwirki i Wigury",
+    "lat": 52.193204,
+    "lon": 20.981263
+  },
+  "warszawa lotnisko okecie": {
+    "name": "Warszawa lotnisko Okęcie",
+    "lat": 52.169482,
+    "lon": 20.976643
+  },
+  "warszawa glowna": {
+    "name": "Warszawa Główna",
+    "lat": 52.22499,
+    "lon": 20.984266
+  },
+  "warszawa ursus": {
+    "name": "Warszawa Ursus",
+    "lat": 52.196413,
+    "lon": 20.885079
+  },
+  "warszawa ursus polnocny": {
+    "name": "Warszawa Ursus Północny",
+    "lat": 52.205627,
+    "lon": 20.889861
+  },
+  "tomaszow mazowiecki chopina-warszawska": {
+    "name": "Tomaszów Mazowiecki Chopina-Warszawska",
+    "lat": 51.545756,
+    "lon": 20.018438
+  },
+  "piastow": {
+    "name": "Piastów",
+    "lat": 52.18266,
+    "lon": 20.842668
+  },
+  "krakow piastow": {
+    "name": "Kraków Piastów",
+    "lat": 50.106943,
+    "lon": 20.013871
+  },
+  "piastoszyn": {
+    "name": "Piastoszyn",
+    "lat": 53.621069,
+    "lon": 17.729883
+  },
+  "zastow": {
+    "name": "Zastów",
+    "lat": 50.121182,
+    "lon": 20.066809
+  },
+  "piaseczno": {
+    "name": "Piaseczno",
+    "lat": 52.066447,
+    "lon": 21.01749
+  },
+  "piasecznica": {
+    "name": "Piasecznica",
+    "lat": 52.209897,
+    "lon": 20.346167
+  },
+  "piasek": {
+    "name": "Piasek",
+    "lat": 50.012484,
+    "lon": 18.940119
+  },
+  "mostowka": {
+    "name": "Mostówka",
+    "lat": 52.518695,
+    "lon": 21.441934
+  },
+  "augustowka": {
+    "name": "Augustówka",
+    "lat": 51.987261,
+    "lon": 21.513865
+  },
+  "brzustow": {
+    "name": "Brzustów",
+    "lat": 51.493718,
+    "lon": 20.146678
+  },
+  "pruszkow": {
+    "name": "Pruszków",
+    "lat": 52.168466,
+    "lon": 20.799439
+  },
+  "pruszkow wkd": {
+    "name": "Pruszków WKD",
+    "lat": 52.161391,
+    "lon": 20.816338
+  },
+  "pruszkow kosciuszki": {
+    "name": "Pruszków Kościuszki",
+    "lat": 52.16567,
+    "lon": 20.805794
+  },
+  "pruszcz gdanski": {
+    "name": "Pruszcz Gdański",
+    "lat": 54.257721,
+    "lon": 18.646918
+  },
+  "pruszcz pomorski": {
+    "name": "Pruszcz Pomorski",
+    "lat": 53.334232,
+    "lon": 18.198823
+  },
+  "orzeszkow": {
+    "name": "Orzeszków",
+    "lat": 51.394827,
+    "lon": 16.506227
+  },
+  "wyszkow": {
+    "name": "Wyszków",
+    "lat": 52.601,
+    "lon": 21.446302
+  },
+  "myszkow": {
+    "name": "Myszków",
+    "lat": 50.574418,
+    "lon": 19.328561
+  },
+  "cieszkow": {
+    "name": "Cieszków",
+    "lat": 51.63368,
+    "lon": 17.354907
+  },
+  "domaszkow": {
+    "name": "Domaszków",
+    "lat": 50.21306,
+    "lon": 16.655187
+  },
+  "parzniew": {
+    "name": "Parzniew",
+    "lat": 52.152339,
+    "lon": 20.74838
+  },
+  "parzeczew szkola": {
+    "name": "Parzęczew Szkoła",
+    "lat": 51.943268,
+    "lon": 19.205094
+  },
+  "parzeczew / kosciol": {
+    "name": "Parzęczew / Kościół",
+    "lat": 51.948886,
+    "lon": 19.205966
+  },
+  "parciaki": {
+    "name": "Parciaki",
+    "lat": 53.175635,
+    "lon": 21.140148
+  },
+  "parlowko": {
+    "name": "Parłówko",
+    "lat": 53.845961,
+    "lon": 14.748206
+  },
+  "parlin": {
+    "name": "Parlin",
+    "lat": 53.380643,
+    "lon": 18.300042
+  },
+  "parczew": {
+    "name": "Parczew",
+    "lat": 51.626344,
+    "lon": 22.871884
+  },
+  "parkowo": {
+    "name": "Parkowo",
+    "lat": 52.705886,
+    "lon": 16.912036
+  },
+  "parczew kolejowa": {
+    "name": "Parczew Kolejowa",
+    "lat": 51.634632,
+    "lon": 22.880927
+  },
+  "skierniewice": {
+    "name": "Skierniewice",
+    "lat": 51.967188,
+    "lon": 20.149752
+  },
+  "brwinow": {
+    "name": "Brwinów",
+    "lat": 52.141858,
+    "lon": 20.718509
+  },
+  "korwinow": {
+    "name": "Korwinów",
+    "lat": 50.739037,
+    "lon": 19.17649
+  },
+  "halinow": {
+    "name": "Halinów",
+    "lat": 52.223615,
+    "lon": 21.349372
+  },
+  "zosinow": {
+    "name": "Zosinów",
+    "lat": 52.185815,
+    "lon": 19.716203
+  },
+  "dominow": {
+    "name": "Dominów",
+    "lat": 51.212481,
+    "lon": 22.84301
+  },
+  "janinow": {
+    "name": "Janinów",
+    "lat": 51.054882,
+    "lon": 18.609478
+  },
+  "kuklinow": {
+    "name": "Kuklinów",
+    "lat": 51.719122,
+    "lon": 17.316209
+  },
+  "michalow-reginow": {
+    "name": "Michałów-Reginów",
+    "lat": 52.422429,
+    "lon": 20.963168
+  },
+  "widzow teklinow": {
+    "name": "Widzów Teklinów",
+    "lat": 50.98215,
+    "lon": 19.367781
+  },
+  "goswinowice": {
+    "name": "Goświnowice",
+    "lat": 50.478566,
+    "lon": 17.257167
+  },
+  "milanowek": {
+    "name": "Milanówek",
+    "lat": 52.125111,
+    "lon": 20.667783
+  },
+  "milanowek grudow": {
+    "name": "Milanówek Grudów",
+    "lat": 52.122315,
+    "lon": 20.681914
+  },
+  "milanow": {
+    "name": "Milanów",
+    "lat": 51.702043,
+    "lon": 22.875138
+  },
+  "dalanowek": {
+    "name": "Dalanówek",
+    "lat": 52.594429,
+    "lon": 20.463683
+  },
+  "ustanowek": {
+    "name": "Ustanówek",
+    "lat": 51.995927,
+    "lon": 21.060548
+  },
+  "janowek": {
+    "name": "Janówek",
+    "lat": 52.425449,
+    "lon": 20.77844
+  },
+  "maksymilianow": {
+    "name": "Maksymilianów",
+    "lat": 51.656099,
+    "lon": 19.841207
+  },
+  "wolanow": {
+    "name": "Wolanów",
+    "lat": 51.353135,
+    "lon": 20.998379
+  },
+  "odolanow": {
+    "name": "Odolanów",
+    "lat": 51.574827,
+    "lon": 17.668001
+  },
+  "teresin niepokalanow": {
+    "name": "Teresin Niepokalanów",
+    "lat": 52.201888,
+    "lon": 20.416849
+  },
+  "grodzisk mazowiecki pkp": {
+    "name": "Grodzisk Mazowiecki PKP",
+    "lat": 52.110405,
+    "lon": 20.622909
+  },
+  "grodzisk mazowiecki okrezna": {
+    "name": "Grodzisk Mazowiecki Okrężna",
+    "lat": 52.100687,
+    "lon": 20.659728
+  },
+  "grodzisk mazowiecki piaskowa": {
+    "name": "Grodzisk Mazowiecki Piaskowa",
+    "lat": 52.10271,
+    "lon": 20.651054
+  },
+  "grodzisk mazowiecki radonska": {
+    "name": "Grodzisk Mazowiecki Radońska",
+    "lat": 52.100516,
+    "lon": 20.627799
+  },
+  "grodzisk mazowiecki jordanowice": {
+    "name": "Grodzisk Mazowiecki Jordanowice",
+    "lat": 52.103393,
+    "lon": 20.636761
+  },
+  "grodziszcze mazowieckie": {
+    "name": "Grodziszcze Mazowieckie",
+    "lat": 52.160834,
+    "lon": 21.872301
+  },
+  "tomaszow mazowiecki warszawska-grota roweckiego": {
+    "name": "Tomaszów Mazowiecki Warszawska-Grota Roweckiego",
+    "lat": 51.53914,
+    "lon": 20.010977
+  },
+  "radziwillow mazowiecki": {
+    "name": "Radziwiłłów Mazowiecki",
+    "lat": 52.001437,
+    "lon": 20.29384
+  },
+  "grodzisk wielkopolski": {
+    "name": "Grodzisk Wielkopolski",
+    "lat": 52.230267,
+    "lon": 16.364143
+  },
+  "tomaszow mazowiecki warszawska-dzieci polskich": {
+    "name": "Tomaszów Mazowiecki Warszawska-Dzieci Polskich",
+    "lat": 51.544345,
+    "lon": 20.013161
+  },
+  "jaktorow": {
+    "name": "Jaktorów",
+    "lat": 52.08661,
+    "lon": 20.551067
+  },
+  "komorow": {
+    "name": "Komorów",
+    "lat": 52.148033,
+    "lon": 20.811349
+  },
+  "miedzyborow": {
+    "name": "Międzyborów",
+    "lat": 52.063912,
+    "lon": 20.483162
+  },
+  "baborowko": {
+    "name": "Baborówko",
+    "lat": 52.582788,
+    "lon": 16.626961
+  },
+  "toporow": {
+    "name": "Toporów",
+    "lat": 52.260363,
+    "lon": 15.261535
+  },
+  "wiktorowo": {
+    "name": "Wiktorowo",
+    "lat": 52.464229,
+    "lon": 19.106284
+  },
+  "zaborow": {
+    "name": "Zaborów",
+    "lat": 49.906582,
+    "lon": 21.830268
+  },
+  "otwock srodborow": {
+    "name": "Otwock Śródborów",
+    "lat": 52.101128,
+    "lon": 21.296138
+  },
+  "zaborow blonia": {
+    "name": "Zaborów Błonia",
+    "lat": 49.928093,
+    "lon": 21.817611
+  },
+  "raciborow kutnowski": {
+    "name": "Raciborów Kutnowski",
+    "lat": 52.278772,
+    "lon": 19.341838
+  },
+  "miedzyborz": {
+    "name": "Międzybórz",
+    "lat": 51.400976,
+    "lon": 17.65343
+  },
+  "miedzyzdroje": {
+    "name": "Międzyzdroje",
+    "lat": 53.924212,
+    "lon": 14.45478
+  },
+  "miedzyrzecz": {
+    "name": "Międzyrzecz",
+    "lat": 52.445046,
+    "lon": 15.593543
+  },
+  "miedzyrzec podlaski": {
+    "name": "Międzyrzec Podlaski",
+    "lat": 51.976348,
+    "lon": 22.785372
+  },
+  "bukowiec miedzyrzecki": {
+    "name": "Bukowiec Międzyrzecki",
+    "lat": 52.38542,
+    "lon": 15.705836
+  },
+  "glebokie miedzyrzeckie": {
+    "name": "Głębokie Międzyrzeckie",
+    "lat": 52.484518,
+    "lon": 15.5346
+  },
+  "zyrardow": {
+    "name": "Żyrardów",
+    "lat": 52.052118,
+    "lon": 20.448338
+  },
+  "sucha zyrardowska": {
+    "name": "Sucha Żyrardowska",
+    "lat": 52.030706,
+    "lon": 20.383616
+  },
+  "sucha beskidzka zamek": {
+    "name": "Sucha Beskidzka Zamek",
+    "lat": 49.741765,
+    "lon": 19.604485
+  },
+  "sucha beskidzka-": {
+    "name": "SUCHA BESKIDZKA-",
+    "lat": 49.740345,
+    "lon": 19.580825
+  },
+  "sucha beskidzka": {
+    "name": "Sucha Beskidzka",
+    "lat": 49.740345,
+    "lon": 19.580825
+  },
+  "suchatowka": {
+    "name": "Suchatówka",
+    "lat": 52.910498,
+    "lon": 18.480249
+  },
+  "kozla kozuchowska": {
+    "name": "Koźla Kożuchowska",
+    "lat": 51.871966,
+    "lon": 15.318365
+  },
+  "twardogora sycowska": {
+    "name": "Twardogóra Sycowska",
+    "lat": 51.3603,
+    "lon": 17.467407
+  },
+  "kalwaria zebrzydowska": {
+    "name": "Kalwaria Zebrzydowska",
+    "lat": 49.873547,
+    "lon": 19.673639
+  },
+  "kalwaria zebrzydowska lanckorona": {
+    "name": "Kalwaria Zebrzydowska Lanckorona",
+    "lat": 49.871228,
+    "lon": 19.688965
+  },
+  "jesionka": {
+    "name": "Jesionka",
+    "lat": 52.022535,
+    "lon": 20.35841
+  },
+  "jesionowiec": {
+    "name": "Jesionowiec",
+    "lat": 53.446318,
+    "lon": 20.995601
+  },
+  "jasionka lotnisko": {
+    "name": "Jasionka Lotnisko",
+    "lat": 50.115671,
+    "lon": 22.021873
+  },
+  "czerwionka": {
+    "name": "Czerwionka",
+    "lat": 50.148976,
+    "lon": 18.684924
+  },
+  "kamionka wielka": {
+    "name": "Kamionka Wielka",
+    "lat": 49.577856,
+    "lon": 20.781245
+  },
+  "czerwionka debiensko": {
+    "name": "Czerwionka Dębieńsko",
+    "lat": 50.156707,
+    "lon": 18.664258
+  },
+  "jasiona": {
+    "name": "Jasiona",
+    "lat": 50.458807,
+    "lon": 18.075761
+  },
+  "zielonka": {
+    "name": "Zielonka",
+    "lat": 52.310855,
+    "lon": 21.155708
+  },
+  "jasionna lowicka": {
+    "name": "Jasionna Łowicka",
+    "lat": 52.124131,
+    "lon": 20.122668
+  },
+  "lesiow": {
+    "name": "Lesiów",
+    "lat": 51.477519,
+    "lon": 21.194551
+  },
+  "tomaszow mazowiecki zawadzka petla": {
+    "name": "Tomaszów Mazowiecki Zawadzka Pętla",
+    "lat": 51.543787,
+    "lon": 19.983829
+  },
+  "tomaszow mazowiecki zawadzka-mostowa": {
+    "name": "Tomaszów Mazowiecki Zawadzka-Mostowa",
+    "lat": 51.543068,
+    "lon": 19.976746
+  },
+  "tomaszow mazowiecki zawadzka pos. 120": {
+    "name": "Tomaszów Mazowiecki Zawadzka pos. 120",
+    "lat": 51.544066,
+    "lon": 19.990958
+  },
+  "skierniewice rawka": {
+    "name": "Skierniewice Rawka",
+    "lat": 51.97793,
+    "lon": 20.223212
+  },
+  "sierakowice skierniewickie": {
+    "name": "Sierakowice Skierniewickie",
+    "lat": 51.990812,
+    "lon": 20.076778
+  },
+  "sierakowice skierniewickie-": {
+    "name": "SIERAKOWICE SKIERNIEWICKIE-",
+    "lat": 51.998552,
+    "lon": 20.061478
+  },
+  "dabrowice skierniewickie": {
+    "name": "Dąbrowice Skierniewickie",
+    "lat": 51.93347,
+    "lon": 20.103251
+  },
+  "torun czerniewice": {
+    "name": "Toruń Czerniewice",
+    "lat": 52.975949,
+    "lon": 18.672986
+  },
+  "czerniewice": {
+    "name": "Czerniewice",
+    "lat": 52.508995,
+    "lon": 19.089421
+  },
+  "domaniewice centrum": {
+    "name": "Domaniewice Centrum",
+    "lat": 52.01226,
+    "lon": 19.792539
+  },
+  "domaniewice": {
+    "name": "Domaniewice",
+    "lat": 52.02062,
+    "lon": 19.821134
+  },
+  "gosniewice": {
+    "name": "Gośniewice",
+    "lat": 51.824098,
+    "lon": 21.131761
+  },
+  "rakoniewice": {
+    "name": "Rakoniewice",
+    "lat": 52.138792,
+    "lon": 16.265316
+  },
+  "otwock": {
+    "name": "Otwock",
+    "lat": 52.108418,
+    "lon": 21.264217
+  },
+  "otwock swider": {
+    "name": "Otwock Świder",
+    "lat": 52.121183,
+    "lon": 21.251488
+  },
+  "wielkie drogi": {
+    "name": "Wielkie Drogi",
+    "lat": 49.959556,
+    "lon": 19.710737
+  },
+  "debe wielkie": {
+    "name": "Dębe Wielkie",
+    "lat": 52.199847,
+    "lon": 21.421465
+  },
+  "nowe debe wielkie": {
+    "name": "Nowe Dębe Wielkie",
+    "lat": 52.193105,
+    "lon": 21.440945
+  },
+  "grabowno wielkie": {
+    "name": "Grabowno Wielkie",
+    "lat": 51.343544,
+    "lon": 17.403826
+  },
+  "wegrzce wielkie": {
+    "name": "Węgrzce Wielkie",
+    "lat": 50.018723,
+    "lon": 20.106838
+  },
+  "zabiele wielkie": {
+    "name": "Zabiele Wielkie",
+    "lat": 53.08506,
+    "lon": 21.340517
+  },
+  "nowiny wielkie": {
+    "name": "Nowiny Wielkie",
+    "lat": 52.67268,
+    "lon": 15.002951
+  },
+  "bozepole wielkie": {
+    "name": "Bożepole Wielkie",
+    "lat": 54.568909,
+    "lon": 17.967387
+  },
+  "janowice wielkie": {
+    "name": "Janowice Wielkie",
+    "lat": 50.878181,
+    "lon": 15.91879
+  },
+  "nadolice wielkie": {
+    "name": "Nadolice Wielkie",
+    "lat": 51.079917,
+    "lon": 17.252691
+  },
+  "pogorzel warszawska": {
+    "name": "Pogorzel Warszawska",
+    "lat": 52.096822,
+    "lon": 21.336167
+  },
+  "nowa wies warszawska": {
+    "name": "Nowa Wieś Warszawska",
+    "lat": 52.1405,
+    "lon": 20.79569
+  },
+  "pogorzel wielka": {
+    "name": "Pogorzel Wielka",
+    "lat": 53.708354,
+    "lon": 22.153565
+  },
+  "lodz warszawska": {
+    "name": "Łódź Warszawska",
+    "lat": 51.80727,
+    "lon": 19.47193
+  },
+  "tomaszow mazowiecki warszawska galeria": {
+    "name": "Tomaszów Mazowiecki Warszawska Galeria",
+    "lat": 51.533827,
+    "lon": 20.008388
+  },
+  "tomaszow mazowiecki warszawska-konstytucji 3 maja": {
+    "name": "Tomaszów Mazowiecki Warszawska-Konstytucji 3 Maja",
+    "lat": 51.535329,
+    "lon": 20.009269
+  },
+  "tomaszow mazowiecki warszawska-szeroka": {
+    "name": "Tomaszów Mazowiecki Warszawska-Szeroka",
+    "lat": 51.540983,
+    "lon": 20.011651
+  },
+  "tomaszow mazowiecki szeroka - warszawska": {
+    "name": "Tomaszów Mazowiecki Szeroka - Warszawska",
+    "lat": 51.53985,
+    "lon": 20.010509
+  },
+  "stara wies": {
+    "name": "Stara Wieś",
+    "lat": 52.083059,
+    "lon": 21.361103
+  },
+  "stara pila": {
+    "name": "Stara Piła",
+    "lat": 54.326174,
+    "lon": 18.41078
+  },
+  "stara kamienica": {
+    "name": "Stara Kamienica",
+    "lat": 50.913913,
+    "lon": 15.56653
+  },
+  "stara lubianka": {
+    "name": "Stara Łubianka",
+    "lat": 53.231269,
+    "lon": 16.705454
+  },
+  "stary wielislaw (nz)": {
+    "name": "Stary Wielisław (NŻ)",
+    "lat": 50.404459,
+    "lon": 16.575785
+  },
+  "wierzchucin stary": {
+    "name": "Wierzchucin Stary",
+    "lat": 53.557164,
+    "lon": 18.091267
+  },
+  "obra stara": {
+    "name": "Obra Stara",
+    "lat": 51.888524,
+    "lon": 17.449653
+  },
+  "radom stara wola": {
+    "name": "Radom Stara Wola",
+    "lat": 51.438973,
+    "lon": 21.18477
+  },
+  "starachowice": {
+    "name": "Starachowice",
+    "lat": 51.051394,
+    "lon": 21.058804
+  },
+  "rokitnia stara": {
+    "name": "Rokitnia Stara",
+    "lat": 51.612105,
+    "lon": 21.797969
+  },
+  "celestynow": {
+    "name": "Celestynów",
+    "lat": 52.058159,
+    "lon": 21.393302
+  },
+  "justynow": {
+    "name": "Justynów",
+    "lat": 51.7307,
+    "lon": 19.684974
+  },
+  "chynow": {
+    "name": "Chynów",
+    "lat": 51.90359,
+    "lon": 21.100496
+  },
+  "krakow mlynowka": {
+    "name": "Kraków Młynówka",
+    "lat": 50.081728,
+    "lon": 19.858502
+  },
+  "lucynow": {
+    "name": "Lucynów",
+    "lat": 52.552863,
+    "lon": 21.45904
+  },
+  "turzynow": {
+    "name": "Turzynów",
+    "lat": 52.230554,
+    "lon": 19.025966
+  },
+  "bursztynowo": {
+    "name": "Bursztynowo",
+    "lat": 53.401642,
+    "lon": 19.070166
+  },
+  "chojnow": {
+    "name": "Chojnów",
+    "lat": 51.277662,
+    "lon": 15.937048
+  },
+  "tarnow": {
+    "name": "Tarnów",
+    "lat": 50.005401,
+    "lon": 20.97418
+  },
+  "kolbiel": {
+    "name": "Kołbiel",
+    "lat": 52.040181,
+    "lon": 21.433709
+  },
+  "kolobrzeg": {
+    "name": "Kołobrzeg",
+    "lat": 54.18231,
+    "lon": 15.569649
+  },
+  "kolo": {
+    "name": "Koło",
+    "lat": 52.21147,
+    "lon": 18.631843
+  },
+  "kolodziejewo": {
+    "name": "Kołodziejewo",
+    "lat": 52.712799,
+    "lon": 18.034626
+  },
+  "kolobrzeg ogrody": {
+    "name": "Kołobrzeg Ogrody",
+    "lat": 54.180198,
+    "lon": 15.592086
+  },
+  "kolobrzeg stadion": {
+    "name": "Kołobrzeg Stadion",
+    "lat": 54.175263,
+    "lon": 15.559429
+  },
+  "kolobrzeg amfiteatr": {
+    "name": "Kołobrzeg Amfiteatr",
+    "lat": 54.175631,
+    "lon": 15.599763
+  },
+  "kolobrzeg radzikowo": {
+    "name": "Kołobrzeg Radzikowo",
+    "lat": 54.161932,
+    "lon": 15.542817
+  },
+  "lubiec szkola": {
+    "name": "Lubiec Szkoła",
+    "lat": 51.375482,
+    "lon": 19.144291
+  },
+  "dabie kolo debicy": {
+    "name": "Dąbie koło Dębicy",
+    "lat": 50.171207,
+    "lon": 21.495986
+  },
+  "chrosna": {
+    "name": "Chrosna",
+    "lat": 52.035174,
+    "lon": 21.444621
+  },
+  "chrostnik": {
+    "name": "Chróstnik",
+    "lat": 51.355769,
+    "lon": 16.18097
+  },
+  "chronow": {
+    "name": "Chronów",
+    "lat": 51.358133,
+    "lon": 20.930349
+  },
+  "chrosnica": {
+    "name": "Chrośnica",
+    "lat": 52.28137,
+    "lon": 15.991747
+  },
+  "chroscice": {
+    "name": "Chróścice",
+    "lat": 50.792927,
+    "lon": 17.81653
+  },
+  "chroscina nyska": {
+    "name": "Chróścina Nyska",
+    "lat": 50.615705,
+    "lon": 17.378135
+  },
+  "chroscina opolska": {
+    "name": "Chróścina Opolska",
+    "lat": 50.66956,
+    "lon": 17.819649
+  },
+  "chrzesne": {
+    "name": "Chrzęsne",
+    "lat": 52.446772,
+    "lon": 21.473944
+  },
+  "chrzanow": {
+    "name": "Chrzanów",
+    "lat": 50.133641,
+    "lon": 19.398704
+  },
+  "chrzastowek": {
+    "name": "Chrząstówek",
+    "lat": 51.956968,
+    "lon": 19.164004
+  },
+  "zabiezki": {
+    "name": "Zabieżki",
+    "lat": 52.008602,
+    "lon": 21.479473
+  },
+  "zabierzow": {
+    "name": "Zabierzów",
+    "lat": 50.117712,
+    "lon": 19.799236
+  },
+  "zabiele": {
+    "name": "Zabiele",
+    "lat": 51.542907,
+    "lon": 22.762737
+  },
+  "zabierzow rzaska": {
+    "name": "Zabierzów Rząska",
+    "lat": 50.105828,
+    "lon": 19.823426
+  },
+  "lodz zabieniec": {
+    "name": "Łódź Żabieniec",
+    "lat": 51.793625,
+    "lon": 19.40701
+  },
+  "zabrze": {
+    "name": "Zabrze",
+    "lat": 50.305281,
+    "lon": 18.786943
+  },
+  "zaborowice": {
+    "name": "Zaborowice",
+    "lat": 51.685889,
+    "lon": 16.686775
+  },
+  "zaborze": {
+    "name": "Zaborze",
+    "lat": 49.870742,
+    "lon": 18.811285
+  },
+  "augustow": {
+    "name": "Augustów",
+    "lat": 53.852649,
+    "lon": 23.026507
+  },
+  "augustow port": {
+    "name": "Augustów Port",
+    "lat": 53.862016,
+    "lon": 23.004403
+  },
+  "zegiestow": {
+    "name": "Żegiestów",
+    "lat": 49.367948,
+    "lon": 20.785469
+  },
+  "pilawa": {
+    "name": "Pilawa",
+    "lat": 51.957237,
+    "lon": 21.532914
+  },
+  "pilchow (stalowa wola)": {
+    "name": "Pilchów (Stalowa Wola)",
+    "lat": 50.617332,
+    "lon": 22.026979
+  },
+  "walawa": {
+    "name": "Walawa",
+    "lat": 49.865447,
+    "lon": 22.858849
+  },
+  "bielawa jezioro": {
+    "name": "Bielawa Jezioro",
+    "lat": 50.679457,
+    "lon": 16.588379
+  },
+  "bielawa centralna": {
+    "name": "Bielawa Centralna",
+    "lat": 50.692734,
+    "lon": 16.620632
+  },
+  "bielawa zachodnia": {
+    "name": "Bielawa Zachodnia",
+    "lat": 50.685255,
+    "lon": 16.605593
+  },
+  "bielawa gory sowie": {
+    "name": "Bielawa Góry Sowie",
+    "lat": 50.662979,
+    "lon": 16.599831
+  },
+  "garwolin": {
+    "name": "Garwolin",
+    "lat": 51.900713,
+    "lon": 21.55482
+  },
+  "garbce": {
+    "name": "Garbce",
+    "lat": 51.513602,
+    "lon": 16.889598
+  },
+  "garczyn": {
+    "name": "Garczyn",
+    "lat": 54.12415,
+    "lon": 17.912733
+  },
+  "gardeja": {
+    "name": "Gardeja",
+    "lat": 53.591863,
+    "lon": 18.933197
+  },
+  "wolin": {
+    "name": "Wolin",
+    "lat": 53.84873,
+    "lon": 14.608927
+  },
+  "garki": {
+    "name": "Garki",
+    "lat": 51.543293,
+    "lon": 17.649088
+  },
+  "nisko podwolina": {
+    "name": "Nisko Podwolina",
+    "lat": 50.494836,
+    "lon": 22.174519
+  },
+  "garbatka-letnisko": {
+    "name": "Garbatka-Letnisko",
+    "lat": 51.495039,
+    "lon": 21.629781
+  },
+  "gogolin": {
+    "name": "Gogolin",
+    "lat": 50.493119,
+    "lon": 18.018599
+  },
+  "golina": {
+    "name": "Golina",
+    "lat": 51.908174,
+    "lon": 17.46098
+  },
+  "ruda talubska": {
+    "name": "Ruda Talubska",
+    "lat": 51.854724,
+    "lon": 21.588458
+  },
+  "ruda slaska": {
+    "name": "Ruda Śląska",
+    "lat": 50.315771,
+    "lon": 18.851836
+  },
+  "ruda bialaczowska": {
+    "name": "Ruda Białaczowska",
+    "lat": 51.262272,
+    "lon": 20.382375
+  },
+  "ruda chebzie": {
+    "name": "Ruda Chebzie",
+    "lat": 50.304346,
+    "lon": 18.87812
+  },
+  "ruda wielka": {
+    "name": "Ruda Wielka",
+    "lat": 51.292386,
+    "lon": 21.040215
+  },
+  "ruda": {
+    "name": "Ruda",
+    "lat": 53.595449,
+    "lon": 22.517853
+  },
+  "rudawa": {
+    "name": "Rudawa",
+    "lat": 50.119033,
+    "lon": 19.721165
+  },
+  "rudna miasto": {
+    "name": "Rudna Miasto",
+    "lat": 51.505502,
+    "lon": 16.269684
+  },
+  "rudna gwizdanow": {
+    "name": "Rudna Gwizdanów",
+    "lat": 51.531589,
+    "lon": 16.280328
+  },
+  "rudnik nad sanem": {
+    "name": "Rudnik nad Sanem",
+    "lat": 50.435723,
+    "lon": 22.249228
+  },
+  "wola rowska": {
+    "name": "Wola Rowska",
+    "lat": 51.821788,
+    "lon": 21.601034
+  },
+  "wola radziszowska": {
+    "name": "Wola Radziszowska",
+    "lat": 49.906834,
+    "lon": 19.777914
+  },
+  "wola buczkowska": {
+    "name": "Wola Buczkowska",
+    "lat": 51.527724,
+    "lon": 19.149397
+  },
+  "wola filipowska": {
+    "name": "Wola Filipowska",
+    "lat": 50.130638,
+    "lon": 19.578254
+  },
+  "wola radziszowska lipki": {
+    "name": "Wola Radziszowska Lipki",
+    "lat": 49.910367,
+    "lon": 19.793411
+  },
+  "wola zytowska/konin": {
+    "name": "Wola Żytowska/Konin",
+    "lat": 51.694707,
+    "lon": 19.275605
+  },
+  "wola zytowska pos. 32": {
+    "name": "Wola Żytowska pos. 32",
+    "lat": 51.693862,
+    "lon": 19.265735
+  },
+  "wola zytowska pos. 46": {
+    "name": "Wola Żytowska pos. 46",
+    "lat": 51.687714,
+    "lon": 19.27023
+  },
+  "wola zytowska swietlica": {
+    "name": "Wola Żytowska Świetlica",
+    "lat": 51.693107,
+    "lon": 19.256872
+  },
+  "laskarzew": {
+    "name": "Łaskarzew",
+    "lat": 51.797598,
+    "lon": 21.60863
+  },
+  "majdan krolewski": {
+    "name": "Majdan Królewski",
+    "lat": 50.378021,
+    "lon": 21.728492
+  },
+  "majdan krolewski podlasek": {
+    "name": "Majdan Królewski Podlasek",
+    "lat": 50.363216,
+    "lon": 21.736861
+  },
+  "majdan": {
+    "name": "Majdan",
+    "lat": 51.14846,
+    "lon": 22.426675
+  },
+  "lask zeromskiego": {
+    "name": "Łask Żeromskiego",
+    "lat": 51.599503,
+    "lon": 19.117719
+  },
+  "lask narutowicza 32": {
+    "name": "Łask Narutowicza 32",
+    "lat": 51.58716,
+    "lon": 19.132155
+  },
+  "lask narutowicza ldk": {
+    "name": "Łask Narutowicza ŁDK",
+    "lat": 51.589246,
+    "lon": 19.132479
+  },
+  "lask": {
+    "name": "Łask",
+    "lat": 51.603772,
+    "lon": 19.111858
+  },
+  "lask pl. 11 listopada": {
+    "name": "Łask Pl. 11 Listopada",
+    "lat": 51.592455,
+    "lon": 19.133791
+  },
+  "cykarzew polnocny": {
+    "name": "Cykarzew Północny",
+    "lat": 50.964343,
+    "lon": 19.163447
+  },
+  "leokadia": {
+    "name": "Leokadia",
+    "lat": 51.767367,
+    "lon": 21.632442
+  },
+  "leopoldow": {
+    "name": "Leopoldów",
+    "lat": 51.66649,
+    "lon": 22.009162
+  },
+  "leonow": {
+    "name": "Leonów",
+    "lat": 52.158515,
+    "lon": 20.167614
+  },
+  "legnica": {
+    "name": "Legnica",
+    "lat": 51.213847,
+    "lon": 16.168924
+  },
+  "leszno": {
+    "name": "Leszno",
+    "lat": 51.846409,
+    "lon": 16.565573
+  },
+  "lublin-": {
+    "name": "LUBLIN-",
+    "lat": 51.242649,
+    "lon": 22.55487
+  },
+  "lubliniec": {
+    "name": "Lubliniec",
+    "lat": 50.673209,
+    "lon": 18.690039
+  },
+  "lebork": {
+    "name": "Lębork",
+    "lat": 54.533618,
+    "lon": 17.750477
+  },
+  "lubin": {
+    "name": "Lubin",
+    "lat": 51.396418,
+    "lon": 16.193977
+  },
+  "lublin glowny": {
+    "name": "Lublin Główny",
+    "lat": 51.231242,
+    "lon": 22.568399
+  },
+  "sobolew": {
+    "name": "Sobolew",
+    "lat": 51.741289,
+    "lon": 21.673397
+  },
+  "sobotka": {
+    "name": "Sobótka",
+    "lat": 50.905176,
+    "lon": 16.740252
+  },
+  "sobotka zachodnia": {
+    "name": "Sobótka Zachodnia",
+    "lat": 50.906875,
+    "lon": 16.703621
+  },
+  "rogow sobocki": {
+    "name": "Rogów Sobócki",
+    "lat": 50.934328,
+    "lon": 16.759992
+  },
+  "tarnobrzeg sobow": {
+    "name": "Tarnobrzeg Sobów",
+    "lat": 50.604648,
+    "lon": 21.748511
+  },
+  "sobki i": {
+    "name": "Sobki I",
+    "lat": 51.43544,
+    "lon": 19.176625
+  },
+  "sobki ii": {
+    "name": "Sobki II",
+    "lat": 51.435512,
+    "lon": 19.181362
+  },
+  "sobkow": {
+    "name": "Sobków",
+    "lat": 50.731882,
+    "lon": 20.430773
+  },
+  "sobki sklep": {
+    "name": "Sobki Sklep",
+    "lat": 51.435692,
+    "lon": 19.192761
+  },
+  "wroclaw osobowice": {
+    "name": "Wrocław Osobowice",
+    "lat": 51.166924,
+    "lon": 16.996624
+  },
+  "grabow szlachecki": {
+    "name": "Grabów Szlachecki",
+    "lat": 51.702231,
+    "lon": 22.093984
+  },
+  "wroblik szlachecki": {
+    "name": "Wróblik Szlachecki",
+    "lat": 49.61375,
+    "lon": 21.87845
+  },
+  "grabow nad pilica": {
+    "name": "Grabów nad Pilicą",
+    "lat": 51.741802,
+    "lon": 21.182011
+  },
+  "waldowo szlacheckie": {
+    "name": "Wałdowo Szlacheckie",
+    "lat": 53.387502,
+    "lon": 18.72276
+  },
+  "biala szlachecka": {
+    "name": "Biała Szlachecka",
+    "lat": 51.175733,
+    "lon": 19.021579
+  },
+  "biala szlachecka bus": {
+    "name": "Biała Szlachecka BUS",
+    "lat": 51.176039,
+    "lon": 19.025966
+  },
+  "gdynia grabowek": {
+    "name": "Gdynia Grabówek",
+    "lat": 54.534813,
+    "lon": 18.495387
+  },
+  "grabowo": {
+    "name": "Grabowo",
+    "lat": 53.071765,
+    "lon": 21.537264
+  },
+  "szlachta": {
+    "name": "Szlachta",
+    "lat": 53.763242,
+    "lon": 18.119359
+  },
+  "mika": {
+    "name": "Mika",
+    "lat": 51.672702,
+    "lon": 21.748601
+  },
+  "mikolow": {
+    "name": "Mikołów",
+    "lat": 50.172582,
+    "lon": 18.898921
+  },
+  "miklasze": {
+    "name": "Mikłasze",
+    "lat": 52.726193,
+    "lon": 23.322765
+  },
+  "mikolow jamna": {
+    "name": "Mikołów Jamna",
+    "lat": 50.194228,
+    "lon": 18.923165
+  },
+  "mikolajki pomorskie": {
+    "name": "Mikołajki Pomorskie",
+    "lat": 53.850878,
+    "lon": 19.155869
+  },
+  "wroclaw mikolajow": {
+    "name": "Wrocław Mikołajów",
+    "lat": 51.115856,
+    "lon": 16.998296
+  },
+  "bielsko-biala mikuszowice": {
+    "name": "Bielsko-Biała Mikuszowice",
+    "lat": 49.782989,
+    "lon": 19.074103
+  },
+  "mecikal": {
+    "name": "Męcikał",
+    "lat": 53.831965,
+    "lon": 17.670707
+  },
+  "gdansk politechnika": {
+    "name": "Gdańsk Politechnika",
+    "lat": 54.374257,
+    "lon": 18.627025
+  },
+  "rzeszow politechnika": {
+    "name": "Rzeszów Politechnika",
+    "lat": 50.027379,
+    "lon": 21.983732
+  },
+  "zyczyn": {
+    "name": "Życzyn",
+    "lat": 51.647766,
+    "lon": 21.76052
+  },
+  "zychlin": {
+    "name": "Żychlin",
+    "lat": 52.213187,
+    "lon": 19.618598
+  },
+  "byczyna kluczborska": {
+    "name": "Byczyna Kluczborska",
+    "lat": 51.113258,
+    "lon": 18.199992
+  },
+  "pszczyna": {
+    "name": "Pszczyna",
+    "lat": 49.975206,
+    "lon": 18.953081
+  },
+  "dobczyn": {
+    "name": "Dobczyn",
+    "lat": 52.378993,
+    "lon": 21.313882
+  },
+  "kaleczyn": {
+    "name": "Kałęczyn",
+    "lat": 52.707486,
+    "lon": 20.747508
+  },
+  "zelczyna": {
+    "name": "Zelczyna",
+    "lat": 49.961066,
+    "lon": 19.747054
+  },
+  "gorczyn": {
+    "name": "Gorczyn",
+    "lat": 51.572077,
+    "lon": 19.136174
+  },
+  "otloczyn": {
+    "name": "Otłoczyn",
+    "lat": 52.911721,
+    "lon": 18.692241
+  },
+  "sniadowo - stara stacja": {
+    "name": "Śniadowo - Stara Stacja",
+    "lat": 53.044941,
+    "lon": 22.023554
+  },
+  "blonie rokitno": {
+    "name": "Błonie Rokitno",
+    "lat": 52.189231,
+    "lon": 20.640833
+  },
+  "rokitki tczewskie": {
+    "name": "Rokitki Tczewskie",
+    "lat": 54.080885,
+    "lon": 18.737358
+  },
+  "rokitki": {
+    "name": "Rokitki",
+    "lat": 51.336092,
+    "lon": 15.892623
+  },
+  "rokita": {
+    "name": "Rokita",
+    "lat": 53.766388,
+    "lon": 14.854324
+  },
+  "deblin": {
+    "name": "Dęblin",
+    "lat": 51.577407,
+    "lon": 21.834735
+  },
+  "zajezierze kolo deblina": {
+    "name": "Zajezierze koło Dęblina",
+    "lat": 51.542394,
+    "lon": 21.817395
+  },
+  "deba rozalin": {
+    "name": "Dęba Rozalin",
+    "lat": 50.428954,
+    "lon": 21.743027
+  },
+  "debica": {
+    "name": "Dębica",
+    "lat": 50.054419,
+    "lon": 21.405563
+  },
+  "lublin zadebie": {
+    "name": "Lublin Zadębie",
+    "lat": 51.257688,
+    "lon": 22.610145
+  },
+  "debska wola": {
+    "name": "Dębska Wola",
+    "lat": 50.702918,
+    "lon": 20.59853
+  },
+  "debniak pos. 1": {
+    "name": "Dębniak pos. 1",
+    "lat": 51.554628,
+    "lon": 19.937517
+  },
+  "debska kuznia": {
+    "name": "Dębska Kuźnia",
+    "lat": 50.664337,
+    "lon": 18.112078
+  },
+  "deba opoczynska": {
+    "name": "Dęba Opoczyńska",
+    "lat": 51.482292,
+    "lon": 20.256841
+  },
+  "sulejowek": {
+    "name": "Sulejówek",
+    "lat": 52.248281,
+    "lon": 21.275543
+  },
+  "sulejowek milosna": {
+    "name": "Sulejówek Miłosna",
+    "lat": 52.240622,
+    "lon": 21.29861
+  },
+  "milejow": {
+    "name": "Milejów",
+    "lat": 51.35541,
+    "lon": 19.675688
+  },
+  "sulechow": {
+    "name": "Sulechów",
+    "lat": 52.092974,
+    "lon": 15.618856
+  },
+  "jedrzejow": {
+    "name": "Jędrzejów",
+    "lat": 50.64492,
+    "lon": 20.276114
+  },
+  "lodz andrzejow": {
+    "name": "Łódź Andrzejów",
+    "lat": 51.740822,
+    "lon": 19.617843
+  },
+  "krasiejow": {
+    "name": "Krasiejów",
+    "lat": 50.668319,
+    "lon": 18.248354
+  },
+  "andrzejowka": {
+    "name": "Andrzejówka",
+    "lat": 49.341574,
+    "lon": 20.820015
+  },
+  "berejow": {
+    "name": "Berejów",
+    "lat": 51.513305,
+    "lon": 22.72038
+  },
+  "zabrze maciejow": {
+    "name": "Zabrze Maciejów",
+    "lat": 50.305568,
+    "lon": 18.747102
+  },
+  "sosnowiec glowny": {
+    "name": "Sosnowiec Główny",
+    "lat": 50.278906,
+    "lon": 19.126411
+  },
+  "sosnowiec-": {
+    "name": "SOSNOWIEC-",
+    "lat": 50.278906,
+    "lon": 19.126411
+  },
+  "wloclawek": {
+    "name": "Włocławek",
+    "lat": 52.652481,
+    "lon": 19.05919
+  },
+  "krosno": {
+    "name": "Krosno",
+    "lat": 49.693996,
+    "lon": 21.747962
+  },
+  "michalin": {
+    "name": "Michalin",
+    "lat": 52.148546,
+    "lon": 21.224287
+  },
+  "cisie": {
+    "name": "Cisie",
+    "lat": 52.210032,
+    "lon": 21.390452
+  },
+  "cisiec": {
+    "name": "Cisiec",
+    "lat": 49.582782,
+    "lon": 19.104936
+  },
+  "gdynia cisowa": {
+    "name": "Gdynia Cisowa",
+    "lat": 54.549906,
+    "lon": 18.446602
+  },
+  "misie": {
+    "name": "Misie",
+    "lat": 51.959332,
+    "lon": 22.688144
+  },
+  "lisie pole": {
+    "name": "Lisie Pole",
+    "lat": 53.039826,
+    "lon": 14.455284
+  },
+  "zielona gora nowy kisielin": {
+    "name": "Zielona Góra Nowy Kisielin",
+    "lat": 51.915222,
+    "lon": 15.627144
+  },
+  "zielona gora stary kisielin": {
+    "name": "Zielona Góra Stary Kisielin",
+    "lat": 51.936292,
+    "lon": 15.590127
+  },
+  "chociszew": {
+    "name": "Chociszew",
+    "lat": 51.923977,
+    "lon": 19.267191
+  },
+  "przeciszow": {
+    "name": "Przeciszów",
+    "lat": 50.013374,
+    "lon": 19.370046
+  },
+  "nowy sacz biegonice": {
+    "name": "Nowy Sącz Biegonice",
+    "lat": 49.586135,
+    "lon": 20.660456
+  },
+  "nowy sacz": {
+    "name": "Nowy Sącz",
+    "lat": 49.606675,
+    "lon": 20.702463
+  },
+  "nowy targ": {
+    "name": "Nowy Targ",
+    "lat": 49.473904,
+    "lon": 20.014896
+  },
+  "nowy tomysl": {
+    "name": "Nowy Tomyśl",
+    "lat": 52.304086,
+    "lon": 16.13294
+  },
+  "nowy nurzec": {
+    "name": "Nowy Nurzec",
+    "lat": 52.472832,
+    "lon": 23.17705
+  },
+  "nowy solec": {
+    "name": "Nowy Solec",
+    "lat": 52.030176,
+    "lon": 16.195407
+  },
+  "nowy dwor mazowiecki": {
+    "name": "Nowy Dwór Mazowiecki",
+    "lat": 52.425243,
+    "lon": 20.724594
+  },
+  "nowy bierun": {
+    "name": "Nowy Bieruń",
+    "lat": 50.074114,
+    "lon": 19.184787
+  },
+  "nowy mlyn": {
+    "name": "Nowy Młyn",
+    "lat": 54.066394,
+    "lon": 21.327537
+  },
+  "nowy widzim": {
+    "name": "Nowy Widzim",
+    "lat": 52.08163,
+    "lon": 16.141705
+  },
+  "minsk mazowiecki anielina": {
+    "name": "Mińsk Mazowiecki Anielina",
+    "lat": 52.167774,
+    "lon": 21.586327
+  },
+  "minsk mazowiecki": {
+    "name": "Mińsk Mazowiecki",
+    "lat": 52.17581,
+    "lon": 21.553022
+  },
+  "tomaszow mazowiecki chopina-okrzei": {
+    "name": "Tomaszów Mazowiecki Chopina-Okrzei",
+    "lat": 51.545666,
+    "lon": 20.027904
+  },
+  "tomaszow mazowiecki chopina-traugutta": {
+    "name": "Tomaszów Mazowiecki Chopina-Traugutta",
+    "lat": 51.546098,
+    "lon": 20.029818
+  },
+  "tomaszow mazowiecki chopina-sklodowskiej": {
+    "name": "Tomaszów Mazowiecki Chopina-Skłodowskiej",
+    "lat": 51.545064,
+    "lon": 20.023813
+  },
+  "tomaszow mazowiecki chopina-sierakowskiego": {
+    "name": "Tomaszów Mazowiecki Chopina-Sierakowskiego",
+    "lat": 51.544956,
+    "lon": 20.025144
+  },
+  "tomaszow mazowiecki": {
+    "name": "Tomaszów Mazowiecki",
+    "lat": 51.548309,
+    "lon": 20.032506
+  },
+  "ozarow mazowiecki": {
+    "name": "Ożarów Mazowiecki",
+    "lat": 52.20747,
+    "lon": 20.796248
+  },
+  "stupsk mazowiecki": {
+    "name": "Stupsk Mazowiecki",
+    "lat": 53.021713,
+    "lon": 20.433416
+  },
+  "barczaca": {
+    "name": "Barcząca",
+    "lat": 52.156789,
+    "lon": 21.62597
+  },
+  "barczewo": {
+    "name": "Barczewo",
+    "lat": 53.844532,
+    "lon": 20.700378
+  },
+  "barchow": {
+    "name": "Barchów",
+    "lat": 52.517877,
+    "lon": 21.647778
+  },
+  "barcice": {
+    "name": "Barcice",
+    "lat": 49.527022,
+    "lon": 20.648447
+  },
+  "bartodzieje": {
+    "name": "Bartodzieje",
+    "lat": 51.525351,
+    "lon": 21.177938
+  },
+  "bartnica": {
+    "name": "Bartnica",
+    "lat": 50.641909,
+    "lon": 16.407903
+  },
+  "bardo slaskie": {
+    "name": "Bardo Śląskie",
+    "lat": 50.50485,
+    "lon": 16.734319
+  },
+  "baranowka": {
+    "name": "Baranówka",
+    "lat": 50.146181,
+    "lon": 20.094585
+  },
+  "bardzynin": {
+    "name": "Bardzynin",
+    "lat": 51.893126,
+    "lon": 19.16048
+  },
+  "barlogi": {
+    "name": "Barłogi",
+    "lat": 52.215884,
+    "lon": 18.768299
+  },
+  "mrozy": {
+    "name": "Mrozy",
+    "lat": 52.164142,
+    "lon": 21.801125
+  },
+  "mrozow": {
+    "name": "Mrozów",
+    "lat": 51.183769,
+    "lon": 16.792434
+  },
+  "mroczkowice (nz)": {
+    "name": "Mroczkowice (NŻ)",
+    "lat": 50.94729,
+    "lon": 15.361423
+  },
+  "smrokow": {
+    "name": "Smroków",
+    "lat": 50.273944,
+    "lon": 20.050134
+  },
+  "medyka rozrzadowa": {
+    "name": "Medyka Rozrządowa",
+    "lat": 49.793911,
+    "lon": 22.90962
+  },
+  "zygmuntowo mazowieckie": {
+    "name": "Zygmuntowo Mazowieckie",
+    "lat": 52.727163,
+    "lon": 21.525479
+  },
+  "krosnice mazowieckie": {
+    "name": "Krośnice Mazowieckie",
+    "lat": 52.967706,
+    "lon": 20.49119
+  },
+  "sosnowe": {
+    "name": "Sosnowe",
+    "lat": 52.17492,
+    "lon": 21.936215
+  },
+  "sosnowiec maczki": {
+    "name": "Sosnowiec Maczki",
+    "lat": 50.261584,
+    "lon": 19.270032
+  },
+  "sosnowiec porabka": {
+    "name": "Sosnowiec Porąbka",
+    "lat": 50.272057,
+    "lon": 19.216303
+  },
+  "sosnowiec dandowka": {
+    "name": "Sosnowiec Dańdówka",
+    "lat": 50.26553,
+    "lon": 19.173119
+  },
+  "sosnowiec kazimierz": {
+    "name": "Sosnowiec Kazimierz",
+    "lat": 50.288228,
+    "lon": 19.231288
+  },
+  "sosnowiec poludniowy": {
+    "name": "Sosnowiec Południowy",
+    "lat": 50.269378,
+    "lon": 19.125881
+  },
+  "sosnowiec jezor poludniowy": {
+    "name": "Sosnowiec Jęzor Południowy",
+    "lat": 50.228585,
+    "lon": 19.164274
+  },
+  "wardzyn sosnowa aleja": {
+    "name": "Wardzyn Sosnowa Aleja",
+    "lat": 51.649114,
+    "lon": 19.641727
+  },
+  "koszewnica": {
+    "name": "Koszewnica",
+    "lat": 52.16932,
+    "lon": 21.985583
+  },
+  "szewnica": {
+    "name": "Szewnica",
+    "lat": 52.479484,
+    "lon": 21.553876
+  },
+  "wilkoszewice": {
+    "name": "Wilkoszewice",
+    "lat": 51.251575,
+    "lon": 19.630347
+  },
+  "koszalin": {
+    "name": "Koszalin",
+    "lat": 54.191254,
+    "lon": 16.169931
+  },
+  "koszecin": {
+    "name": "Koszęcin",
+    "lat": 50.622609,
+    "lon": 18.836581
+  },
+  "koszalin wschodni": {
+    "name": "Koszalin Wschodni",
+    "lat": 54.211202,
+    "lon": 16.182417
+  },
+  "trzeciewnica": {
+    "name": "Trzeciewnica",
+    "lat": 53.153162,
+    "lon": 17.640989
+  },
+  "koszalin politechnika": {
+    "name": "Koszalin Politechnika",
+    "lat": 54.203498,
+    "lon": 16.173473
+  },
+  "kolobrzeg kostrzewno": {
+    "name": "Kołobrzeg Kostrzewno",
+    "lat": 54.175263,
+    "lon": 15.559429
+  },
+  "bratoszewice": {
+    "name": "Bratoszewice",
+    "lat": 51.936724,
+    "lon": 19.647444
+  },
+  "kotun": {
+    "name": "Kotuń",
+    "lat": 52.17688,
+    "lon": 22.070567
+  },
+  "kotulin": {
+    "name": "Kotulin",
+    "lat": 50.468399,
+    "lon": 18.436417
+  },
+  "kotlin": {
+    "name": "Kotlin",
+    "lat": 51.915051,
+    "lon": 17.646212
+  },
+  "kotowo": {
+    "name": "Kotowo",
+    "lat": 52.228316,
+    "lon": 16.48432
+  },
+  "kotomierz": {
+    "name": "Kotomierz",
+    "lat": 53.284576,
+    "lon": 18.121921
+  },
+  "kotorz maly": {
+    "name": "Kotórz Mały",
+    "lat": 50.729239,
+    "lon": 18.03628
+  },
+  "zakrzow kotowice": {
+    "name": "Zakrzów Kotowice",
+    "lat": 51.036068,
+    "lon": 17.210226
+  },
+  "kokotow": {
+    "name": "Kokotów",
+    "lat": 50.017806,
+    "lon": 20.07009
+  },
+  "krakow-": {
+    "name": "KRAKÓW-",
+    "lat": 50.069934,
+    "lon": 19.940546
+  },
+  "szulborze koty": {
+    "name": "Szulborze Koty",
+    "lat": 52.760037,
+    "lon": 22.228391
+  },
+  "sabinka": {
+    "name": "Sabinka",
+    "lat": 52.173626,
+    "lon": 22.175211
+  },
+  "tuplice debinka": {
+    "name": "Tuplice Dębinka",
+    "lat": 51.665771,
+    "lon": 14.911765
+  },
+  "balinka": {
+    "name": "Balinka",
+    "lat": 53.768923,
+    "lon": 23.15864
+  },
+  "grabiny": {
+    "name": "Grabiny",
+    "lat": 50.046176,
+    "lon": 21.333263
+  },
+  "zabiny": {
+    "name": "Żabiny",
+    "lat": 53.341729,
+    "lon": 19.984135
+  },
+  "brzezinka sredzka": {
+    "name": "Brzezinka Średzka",
+    "lat": 51.219421,
+    "lon": 16.836517
+  },
+  "gdansk zabianka-awfis": {
+    "name": "Gdańsk Żabianka-AWFiS",
+    "lat": 54.420623,
+    "lon": 18.568334
+  },
+  "jedlicze mecinka": {
+    "name": "Jedlicze Męcinka",
+    "lat": 49.726124,
+    "lon": 21.62606
+  },
+  "wisla dziechcinka": {
+    "name": "Wisła Dziechcinka",
+    "lat": 49.64745,
+    "lon": 18.865499
+  },
+  "myslowice brzezinka": {
+    "name": "Mysłowice Brzezinka",
+    "lat": 50.197698,
+    "lon": 19.154323
+  },
+  "siedlce zachodnie": {
+    "name": "Siedlce Zachodnie",
+    "lat": 52.17359,
+    "lon": 22.235052
+  },
+  "siedlce wschodnie": {
+    "name": "Siedlce Wschodnie",
+    "lat": 52.146388,
+    "lon": 22.300835
+  },
+  "skarzysko zachodnie": {
+    "name": "Skarżysko Zachodnie",
+    "lat": 51.100377,
+    "lon": 20.859738
+  },
+  "pionki zachodnie": {
+    "name": "Pionki Zachodnie",
+    "lat": 51.472359,
+    "lon": 21.441934
+  },
+  "opole zachodnie": {
+    "name": "Opole Zachodnie",
+    "lat": 50.661038,
+    "lon": 17.897748
+  },
+  "tychy zachodnie": {
+    "name": "Tychy Zachodnie",
+    "lat": 50.121164,
+    "lon": 18.978799
+  },
+  "zukowo zachodnie": {
+    "name": "Żukowo Zachodnie",
+    "lat": 54.333689,
+    "lon": 18.349689
+  },
+  "kedzierzyn-kozle zachodnie": {
+    "name": "Kędzierzyn-Koźle Zachodnie",
+    "lat": 50.347224,
+    "lon": 18.136465
+  },
+  "siedlce laskie": {
+    "name": "Siedlce Łaskie",
+    "lat": 51.456943,
+    "lon": 19.015439
+  },
+  "siedlce": {
+    "name": "Siedlce",
+    "lat": 52.162218,
+    "lon": 22.271926
+  },
+  "siedliska": {
+    "name": "Siedliska",
+    "lat": 54.000396,
+    "lon": 21.914533
+  },
+  "siedlec trzebnicki": {
+    "name": "Siedlec Trzebnicki",
+    "lat": 51.233156,
+    "lon": 17.119012
+  },
+  "siedliska kolo tuchowa": {
+    "name": "Siedliska koło Tuchowa",
+    "lat": 49.859569,
+    "lon": 21.01749
+  },
+  "siedlisko czarnkowskie": {
+    "name": "Siedlisko Czarnkowskie",
+    "lat": 52.98457,
+    "lon": 16.400136
+  },
+  "bialki siedleckie": {
+    "name": "Białki Siedleckie",
+    "lat": 52.128563,
+    "lon": 22.309348
+  },
+  "nisko osiedle": {
+    "name": "Nisko Osiedle",
+    "lat": 50.520896,
+    "lon": 22.122938
+  },
+  "starachowice wschodnie": {
+    "name": "Starachowice Wschodnie",
+    "lat": 51.041839,
+    "lon": 21.079246
+  },
+  "zukowo wschodnie": {
+    "name": "Żukowo Wschodnie",
+    "lat": 54.348386,
+    "lon": 18.373097
+  },
+  "opole wschodnie": {
+    "name": "Opole Wschodnie",
+    "lat": 50.674755,
+    "lon": 17.93375
+  },
+  "torun wschodni": {
+    "name": "Toruń Wschodni",
+    "lat": 53.02636,
+    "lon": 18.633245
+  },
+  "radom wschodni": {
+    "name": "Radom Wschodni",
+    "lat": 51.399034,
+    "lon": 21.173821
+  },
+  "bialystok starosielce": {
+    "name": "Białystok Starosielce",
+    "lat": 53.121044,
+    "lon": 23.087068
+  },
+  "tomaszow mazowiecki bialobrzegi": {
+    "name": "Tomaszów Mazowiecki Białobrzegi",
+    "lat": 51.524586,
+    "lon": 20.065146
+  },
+  "biala podlaska": {
+    "name": "Biała Podlaska",
+    "lat": 52.020405,
+    "lon": 23.130566
+  },
+  "kosiorki": {
+    "name": "Kosiorki",
+    "lat": 52.10733,
+    "lon": 22.335614
+  },
+  "borki-kosy": {
+    "name": "Borki-Kosy",
+    "lat": 52.089109,
+    "lon": 22.358294
+  },
+  "kosina": {
+    "name": "Kosina",
+    "lat": 50.083571,
+    "lon": 22.323029
+  },
+  "kostrzyn": {
+    "name": "Kostrzyn",
+    "lat": 52.591777,
+    "lon": 14.647985
+  },
+  "kosow": {
+    "name": "Kosów",
+    "lat": 51.346591,
+    "lon": 21.064656
+  },
+  "kostomloty": {
+    "name": "Kostomłoty",
+    "lat": 50.921608,
+    "lon": 20.616454
+  },
+  "kostow": {
+    "name": "Kostów",
+    "lat": 51.164919,
+    "lon": 18.147603
+  },
+  "borki opolskie": {
+    "name": "Borki Opolskie",
+    "lat": 50.74301,
+    "lon": 17.881729
+  },
+  "borkowice": {
+    "name": "Borkowice",
+    "lat": 50.932224,
+    "lon": 18.155891
+  },
+  "borkowo": {
+    "name": "Borkowo",
+    "lat": 54.333302,
+    "lon": 18.333356
+  },
+  "borszewice": {
+    "name": "Borszewice",
+    "lat": 51.609705,
+    "lon": 19.035863
+  },
+  "boreczek": {
+    "name": "Boreczek",
+    "lat": 50.878739,
+    "lon": 17.024536
+  },
+  "malbork": {
+    "name": "Malbork",
+    "lat": 54.035795,
+    "lon": 19.042821
+  },
+  "borowa osp": {
+    "name": "Borowa OSP",
+    "lat": 51.706708,
+    "lon": 19.731349
+  },
+  "borsukowka": {
+    "name": "Borsukówka",
+    "lat": 53.227224,
+    "lon": 22.931222
+  },
+  "dziewule": {
+    "name": "Dziewule",
+    "lat": 52.052388,
+    "lon": 22.385819
+  },
+  "dzierzazno": {
+    "name": "Dzierżążno",
+    "lat": 54.315297,
+    "lon": 18.263869
+  },
+  "dziembowko": {
+    "name": "Dziembówko",
+    "lat": 53.071181,
+    "lon": 16.814817
+  },
+  "dziergowice": {
+    "name": "Dziergowice",
+    "lat": 50.243066,
+    "lon": 18.299709
+  },
+  "dzietrzniki": {
+    "name": "Dzietrzniki",
+    "lat": 51.115937,
+    "lon": 18.614206
+  },
+  "dzierzoniow slaski": {
+    "name": "Dzierżoniów Śląski",
+    "lat": 50.72469,
+    "lon": 16.640229
+  },
+  "dziemiany kaszubskie": {
+    "name": "Dziemiany Kaszubskie",
+    "lat": 54.010347,
+    "lon": 17.773804
+  },
+  "dzierzanow wielkopolski": {
+    "name": "Dzierżanów Wielkopolski",
+    "lat": 51.711319,
+    "lon": 17.355186
+  },
+  "czechowice-dziedzice": {
+    "name": "Czechowice-Dziedzice",
+    "lat": 49.915104,
+    "lon": 19.004652
+  },
+  "dzialdowo": {
+    "name": "Działdowo",
+    "lat": 53.237993,
+    "lon": 20.168
+  },
+  "radomysl": {
+    "name": "Radomyśl",
+    "lat": 52.031956,
+    "lon": 22.381217
+  },
+  "radom glowny": {
+    "name": "Radom Główny",
+    "lat": 51.390953,
+    "lon": 21.155564
+  },
+  "radomsko": {
+    "name": "Radomsko",
+    "lat": 51.074506,
+    "lon": 19.437573
+  },
+  "radom golebiow": {
+    "name": "Radom Gołębiów",
+    "lat": 51.411502,
+    "lon": 21.188195
+  },
+  "radom polnocny": {
+    "name": "Radom Północny",
+    "lat": 51.419242,
+    "lon": 21.186676
+  },
+  "radom potkanow": {
+    "name": "Radom Potkanów",
+    "lat": 51.353234,
+    "lon": 21.103238
+  },
+  "radom poludniowy": {
+    "name": "Radom Południowy",
+    "lat": 51.363428,
+    "lon": 21.136822
+  },
+  "radochow": {
+    "name": "Radochów",
+    "lat": 50.339026,
+    "lon": 16.81764
+  },
+  "krynka lukowska": {
+    "name": "Krynka Łukowska",
+    "lat": 52.006723,
+    "lon": 22.375778
+  },
+  "bukowina sycowska": {
+    "name": "Bukowina Sycowska",
+    "lat": 51.386521,
+    "lon": 17.57766
+  },
+  "krynica-zdroj": {
+    "name": "Krynica-Zdrój",
+    "lat": 49.410476,
+    "lon": 20.957361
+  },
+  "lukow lapiguz": {
+    "name": "Łuków Łapiguz",
+    "lat": 51.92333,
+    "lon": 22.359768
+  },
+  "lukow zapowiednik": {
+    "name": "Łuków Zapowiednik",
+    "lat": 51.931942,
+    "lon": 22.414602
+  },
+  "lukow slaski": {
+    "name": "Łuków Śląski",
+    "lat": 50.100237,
+    "lon": 18.409171
+  },
+  "lukow": {
+    "name": "Łuków",
+    "lat": 51.941722,
+    "lon": 22.389064
+  },
+  "pabianice wspolna/lukowa": {
+    "name": "Pabianice Wspólna/Łukowa",
+    "lat": 51.668432,
+    "lon": 19.316254
+  },
+  "gdansk niedzwiednik": {
+    "name": "Gdańsk Niedźwiednik",
+    "lat": 54.377628,
+    "lon": 18.571858
+  },
+  "bukow swietlica": {
+    "name": "Buków Świetlica",
+    "lat": 51.615198,
+    "lon": 19.857099
+  },
+  "bukowiec zielonogorska": {
+    "name": "Bukowiec Zielonogórska",
+    "lat": 51.682024,
+    "lon": 19.674034
+  },
+  "bukow pos. 36": {
+    "name": "Buków pos. 36",
+    "lat": 51.614038,
+    "lon": 19.860992
+  },
+  "bukowiec rokicinska/gorna": {
+    "name": "Bukowiec Rokicińska/Górna",
+    "lat": 51.691606,
+    "lon": 19.667157
+  },
+  "mordy": {
+    "name": "Mordy",
+    "lat": 52.197007,
+    "lon": 22.500593
+  },
+  "mordy miasto": {
+    "name": "Mordy Miasto",
+    "lat": 52.203236,
+    "lon": 22.521044
+  },
+  "morag": {
+    "name": "Morąg",
+    "lat": 53.918881,
+    "lon": 19.922145
+  },
+  "morze": {
+    "name": "Morze",
+    "lat": 52.730948,
+    "lon": 23.391676
+  },
+  "morzyca": {
+    "name": "Morzyca",
+    "lat": 53.219116,
+    "lon": 15.154519
+  },
+  "morzeszczyn": {
+    "name": "Morzeszczyn",
+    "lat": 53.838419,
+    "lon": 18.686902
+  },
+  "morag kolonia": {
+    "name": "Morąg Kolonia",
+    "lat": 53.909883,
+    "lon": 19.94567
+  },
+  "ustronie morskie": {
+    "name": "Ustronie Morskie",
+    "lat": 54.200316,
+    "lon": 15.748211
+  },
+  "strzebielino morskie": {
+    "name": "Strzebielino Morskie",
+    "lat": 54.56268,
+    "lon": 18.029781
+  },
+  "gdynia stocznia-uniwersytet morski": {
+    "name": "Gdynia Stocznia-Uniwersytet Morski",
+    "lat": 54.52559,
+    "lon": 18.518965
+  },
+  "mlawa miasto": {
+    "name": "Mława Miasto",
+    "lat": 53.10889,
+    "lon": 20.365835
+  },
+  "torun miasto": {
+    "name": "Toruń Miasto",
+    "lat": 53.011924,
+    "lon": 18.619779
+  },
+  "klodzko miasto": {
+    "name": "Kłodzko Miasto",
+    "lat": 50.436559,
+    "lon": 16.658621
+  },
+  "warka miasto": {
+    "name": "Warka Miasto",
+    "lat": 51.780851,
+    "lon": 21.17766
+  },
+  "walbrzych miasto": {
+    "name": "Wałbrzych Miasto",
+    "lat": 50.784451,
+    "lon": 16.28404
+  },
+  "bedzin miasto": {
+    "name": "Będzin Miasto",
+    "lat": 50.319106,
+    "lon": 19.135634
+  },
+  "chelm miasto": {
+    "name": "Chełm Miasto",
+    "lat": 51.138401,
+    "lon": 23.459185
+  },
+  "swidnica miasto": {
+    "name": "Świdnica Miasto",
+    "lat": 50.840364,
+    "lon": 16.481488
+  },
+  "cierpigorz": {
+    "name": "Cierpigórz",
+    "lat": 52.223606,
+    "lon": 22.586899
+  },
+  "cierpice": {
+    "name": "Cierpice",
+    "lat": 52.988821,
+    "lon": 18.469938
+  },
+  "cierpice kakol": {
+    "name": "Cierpice Kąkol",
+    "lat": 52.992363,
+    "lon": 18.444831
+  },
+  "nowa wies cierpkie": {
+    "name": "Nowa Wieś Cierpkie",
+    "lat": 54.024819,
+    "lon": 19.656415
+  },
+  "jelenia gora cieplice": {
+    "name": "Jelenia Góra Cieplice",
+    "lat": 50.869839,
+    "lon": 15.687651
+  },
+  "krakow podgorze": {
+    "name": "Kraków Podgórze",
+    "lat": 50.041285,
+    "lon": 19.959307
+  },
+  "ciecierzyn": {
+    "name": "Ciecierzyn",
+    "lat": 51.318922,
+    "lon": 22.608149
+  },
+  "krakow grzegorzki": {
+    "name": "Kraków Grzegórzki",
+    "lat": 50.057691,
+    "lon": 19.947926
+  },
+  "gorzyca": {
+    "name": "Górzyca",
+    "lat": 52.500411,
+    "lon": 14.65613
+  },
+  "gorzyca reska": {
+    "name": "Górzyca Reska",
+    "lat": 53.969239,
+    "lon": 15.232788
+  },
+  "niemojki": {
+    "name": "Niemojki",
+    "lat": 52.258304,
+    "lon": 22.700334
+  },
+  "niemce": {
+    "name": "Niemce",
+    "lat": 51.362241,
+    "lon": 22.646722
+  },
+  "dabrowa niemodlinska": {
+    "name": "Dąbrowa Niemodlińska",
+    "lat": 50.692212,
+    "lon": 17.752437
+  },
+  "nieporet": {
+    "name": "Nieporęt",
+    "lat": 52.430672,
+    "lon": 21.031549
+  },
+  "niedoradz": {
+    "name": "Niedoradz",
+    "lat": 51.86561,
+    "lon": 15.664567
+  },
+  "niedzwiedz": {
+    "name": "Niedźwiedź",
+    "lat": 50.201725,
+    "lon": 20.080688
+  },
+  "nietkow": {
+    "name": "Nietków",
+    "lat": 52.025852,
+    "lon": 15.343616
+  },
+  "tulowice niemodlinskie": {
+    "name": "Tułowice Niemodlińskie",
+    "lat": 50.59823,
+    "lon": 17.649412
+  },
+  "niedrzwica": {
+    "name": "Niedrzwica",
+    "lat": 51.114076,
+    "lon": 22.37683
+  },
+  "nielep": {
+    "name": "Nielep",
+    "lat": 53.829556,
+    "lon": 15.870581
+  },
+  "patkow": {
+    "name": "Patków",
+    "lat": 52.271213,
+    "lon": 22.746062
+  },
+  "krakow opatkowice": {
+    "name": "Kraków Opatkowice",
+    "lat": 49.988474,
+    "lon": 19.898621
+  },
+  "bratkow": {
+    "name": "Bratków",
+    "lat": 51.454947,
+    "lon": 20.115611
+  },
+  "patrzykow": {
+    "name": "Patrzyków",
+    "lat": 52.229179,
+    "lon": 18.374832
+  },
+  "pustkow": {
+    "name": "Pustków",
+    "lat": 50.143655,
+    "lon": 21.496264
+  },
+  "mietkow": {
+    "name": "Mietków",
+    "lat": 50.984946,
+    "lon": 16.655385
+  },
+  "pustkow zurawski": {
+    "name": "Pustków Żurawski",
+    "lat": 50.95396,
+    "lon": 16.85641
+  },
+  "czestkow a": {
+    "name": "Czestków A",
+    "lat": 51.550646,
+    "lon": 19.142682
+  },
+  "czestkow b": {
+    "name": "Czestków B",
+    "lat": 51.543464,
+    "lon": 19.144075
+  },
+  "platerow": {
+    "name": "Platerów",
+    "lat": 52.301192,
+    "lon": 22.821086
+  },
+  "kazimierowka": {
+    "name": "Kazimierówka",
+    "lat": 52.110971,
+    "lon": 20.697995
+  },
+  "ostrow wielkopolski": {
+    "name": "Ostrów Wielkopolski",
+    "lat": 51.649231,
+    "lon": 17.805644
+  },
+  "aleksandrow kujawski": {
+    "name": "Aleksandrów Kujawski",
+    "lat": 52.875476,
+    "lon": 18.696664
+  },
+  "terespol": {
+    "name": "Terespol",
+    "lat": 52.074142,
+    "lon": 23.601224
+  },
+  "sarnaki": {
+    "name": "Sarnaki",
+    "lat": 52.324671,
+    "lon": 22.879282
+  },
+  "sarnow": {
+    "name": "Sarnów",
+    "lat": 51.844908,
+    "lon": 22.298462
+  },
+  "zakrzow-sarnowo": {
+    "name": "Zakrzów-Sarnowo",
+    "lat": 53.282508,
+    "lon": 20.284465
+  },
+  "sarbiewo": {
+    "name": "Sarbiewo",
+    "lat": 52.818035,
+    "lon": 15.546538
+  },
+  "czarna woda": {
+    "name": "Czarna Woda",
+    "lat": 53.851247,
+    "lon": 18.108554
+  },
+  "czarna tarnowska": {
+    "name": "Czarna Tarnowska",
+    "lat": 50.060154,
+    "lon": 21.249331
+  },
+  "czarna bialostocka": {
+    "name": "Czarna Białostocka",
+    "lat": 53.305709,
+    "lon": 23.280461
+  },
+  "tomaszow mazowiecki warszawska-cmentarna": {
+    "name": "Tomaszów Mazowiecki Warszawska-Cmentarna",
+    "lat": 51.543653,
+    "lon": 20.013044
+  },
+  "tarnowskie gory": {
+    "name": "Tarnowskie Góry",
+    "lat": 50.446699,
+    "lon": 18.864178
+  },
+  "fronolow": {
+    "name": "Fronołów",
+    "lat": 52.361932,
+    "lon": 22.929783
+  },
+  "wolow": {
+    "name": "Wołów",
+    "lat": 51.333017,
+    "lon": 16.633756
+  },
+  "holowki duze": {
+    "name": "Hołówki Duże",
+    "lat": 52.970897,
+    "lon": 23.094448
+  },
+  "czestochowa aniolow": {
+    "name": "Częstochowa Aniołów",
+    "lat": 50.835348,
+    "lon": 19.151797
+  },
+  "gdansk glowny": {
+    "name": "Gdańsk Główny",
+    "lat": 54.355523,
+    "lon": 18.643807
+  },
+  "gdynia glowna": {
+    "name": "Gdynia Główna",
+    "lat": 54.520844,
+    "lon": 18.529555
+  },
+  "krakow glowny": {
+    "name": "Kraków Główny",
+    "lat": 50.067192,
+    "lon": 19.947423
+  },
+  "ilawa glowna": {
+    "name": "Iława Główna",
+    "lat": 53.582253,
+    "lon": 19.573849
+  },
+  "siemiatycze": {
+    "name": "Siemiatycze",
+    "lat": 52.39094,
+    "lon": 22.944831
+  },
+  "siemianowka": {
+    "name": "Siemianówka",
+    "lat": 52.899657,
+    "lon": 23.814403
+  },
+  "sieradz": {
+    "name": "Sieradz",
+    "lat": 51.59766,
+    "lon": 18.714984
+  },
+  "przetycz": {
+    "name": "Przetycz",
+    "lat": 52.768882,
+    "lon": 21.551305
+  },
+  "tczew": {
+    "name": "Tczew",
+    "lat": 54.097317,
+    "lon": 18.790152
+  },
+  "sochaczew": {
+    "name": "Sochaczew",
+    "lat": 52.215372,
+    "lon": 20.239752
+  },
+  "malaszewicze": {
+    "name": "Małaszewicze",
+    "lat": 52.026508,
+    "lon": 23.529957
+  },
+  "sycze": {
+    "name": "Sycze",
+    "lat": 52.429468,
+    "lon": 22.999764
+  },
+  "sycow": {
+    "name": "Syców",
+    "lat": 51.289608,
+    "lon": 17.71124
+  },
+  "sycewice": {
+    "name": "Sycewice",
+    "lat": 54.414565,
+    "lon": 16.850316
+  },
+  "boksycka": {
+    "name": "Boksycka",
+    "lat": 50.949924,
+    "lon": 21.322818
+  },
+  "jedlicze": {
+    "name": "Jedlicze",
+    "lat": 49.715417,
+    "lon": 21.661297
+  },
+  "nurzec": {
+    "name": "Nurzec",
+    "lat": 52.460229,
+    "lon": 23.082959
+  },
+  "karzec": {
+    "name": "Karzec",
+    "lat": 51.755115,
+    "lon": 16.904835
+  },
+  "rzepin": {
+    "name": "Rzepin",
+    "lat": 52.350219,
+    "lon": 14.815077
+  },
+  "przecza": {
+    "name": "Przecza",
+    "lat": 50.732727,
+    "lon": 17.667956
+  },
+  "rzeczyca": {
+    "name": "Rzeczyca",
+    "lat": 50.84004,
+    "lon": 22.207806
+  },
+  "zarzecze": {
+    "name": "Zarzecze",
+    "lat": 50.362506,
+    "lon": 19.697316
+  },
+  "orzechowo": {
+    "name": "Orzechowo",
+    "lat": 52.126909,
+    "lon": 17.477781
+  },
+  "dobrzechow": {
+    "name": "Dobrzechów",
+    "lat": 49.872522,
+    "lon": 21.745104
+  },
+  "wiesiolka": {
+    "name": "Wiesiółka",
+    "lat": 50.414832,
+    "lon": 19.349317
+  },
+  "nowogrod osiedle": {
+    "name": "Nowogród Osiedle",
+    "lat": 51.796294,
+    "lon": 15.226459
+  },
+  "nowogard": {
+    "name": "Nowogard",
+    "lat": 53.666572,
+    "lon": 15.122059
+  },
+  "nowogrod bobrzanski": {
+    "name": "Nowogród Bobrzański",
+    "lat": 51.812493,
+    "lon": 15.244995
+  },
+  "nowa iwiczna": {
+    "name": "Nowa Iwiczna",
+    "lat": 52.089828,
+    "lon": 20.995538
+  },
+  "nowa sol": {
+    "name": "Nowa Sól",
+    "lat": 51.799683,
+    "lon": 15.70811
+  },
+  "nowa sarzyna": {
+    "name": "Nowa Sarzyna",
+    "lat": 50.320068,
+    "lon": 22.348109
+  },
+  "borowiki": {
+    "name": "Borowiki",
+    "lat": 52.481911,
+    "lon": 23.214921
+  },
+  "borowina": {
+    "name": "Borowina",
+    "lat": 51.826309,
+    "lon": 22.274047
+  },
+  "borowa dluga/borowiecka": {
+    "name": "Borowa Długa/Borowiecka",
+    "lat": 51.716578,
+    "lon": 19.741552
+  },
+  "rydzynki teczowa/borowikowa": {
+    "name": "Rydzynki Tęczowa/Borowikowa",
+    "lat": 51.613894,
+    "lon": 19.473763
+  },
+  "borowa pos. 3": {
+    "name": "Borowa pos. 3",
+    "lat": 51.682617,
+    "lon": 19.70662
+  },
+  "borowa olesnicka": {
+    "name": "Borowa Oleśnicka",
+    "lat": 51.184174,
+    "lon": 17.277052
+  },
+  "borowa dluga/nowa": {
+    "name": "Borowa Długa/Nowa",
+    "lat": 51.686698,
+    "lon": 19.710818
+  },
+  "borowa dluga/lesna": {
+    "name": "Borowa Długa/Leśna",
+    "lat": 51.710915,
+    "lon": 19.735673
+  },
+  "borowa dluga/jaroslawa": {
+    "name": "Borowa Długa/Jarosława",
+    "lat": 51.699903,
+    "lon": 19.724392
+  },
+  "czeremcha": {
+    "name": "Czeremcha",
+    "lat": 52.518002,
+    "lon": 23.353535
+  },
+  "czerna mala": {
+    "name": "Czerna Mała",
+    "lat": 51.229929,
+    "lon": 16.803176
+  },
+  "czernikowo": {
+    "name": "Czernikowo",
+    "lat": 52.9393,
+    "lon": 18.952083
+  },
+  "czeruchy": {
+    "name": "Czeruchy",
+    "lat": 52.936729,
+    "lon": 20.505321
+  },
+  "czerwonak": {
+    "name": "Czerwonak",
+    "lat": 52.468706,
+    "lon": 16.979572
+  },
+  "czerwonka": {
+    "name": "Czerwonka",
+    "lat": 53.91471,
+    "lon": 20.894922
+  },
+  "czermno": {
+    "name": "Czermno",
+    "lat": 52.863656,
+    "lon": 19.429249
+  },
+  "czersk": {
+    "name": "Czersk",
+    "lat": 53.800323,
+    "lon": 17.970497
+  },
+  "czerwiensk": {
+    "name": "Czerwieńsk",
+    "lat": 52.015092,
+    "lon": 15.412464
+  },
+  "starachowice michalow": {
+    "name": "Starachowice Michałów",
+    "lat": 51.015303,
+    "lon": 21.106681
+  },
+  "michalowice": {
+    "name": "Michałowice",
+    "lat": 52.175181,
+    "lon": 20.881303
+  },
+  "buchalow": {
+    "name": "Buchałów",
+    "lat": 51.91666,
+    "lon": 15.362358
+  },
+  "michalczew": {
+    "name": "Michalczew",
+    "lat": 51.84507,
+    "lon": 21.120354
+  },
+  "legionowo": {
+    "name": "Legionowo",
+    "lat": 52.402212,
+    "lon": 20.940803
+  },
+  "legionowo piaski": {
+    "name": "Legionowo Piaski",
+    "lat": 52.41255,
+    "lon": 20.942646
+  },
+  "legionowo przystanek": {
+    "name": "Legionowo Przystanek",
+    "lat": 52.411453,
+    "lon": 20.912667
+  },
+  "prusinowiczki/legendzin": {
+    "name": "Prusinowiczki/Legendzin",
+    "lat": 51.733388,
+    "lon": 19.238372
+  },
+  "jablonowo pomorskie": {
+    "name": "Jabłonowo Pomorskie",
+    "lat": 53.392931,
+    "lon": 19.161649
+  },
+  "drzonowo": {
+    "name": "Drzonowo",
+    "lat": 53.80684,
+    "lon": 16.866892
+  },
+  "legnica strefa": {
+    "name": "Legnica Strefa",
+    "lat": 51.166339,
+    "lon": 16.185878
+  },
+  "gronowo elblaskie": {
+    "name": "Gronowo Elbląskie",
+    "lat": 54.088634,
+    "lon": 19.303679
+  },
+  "kielce piaski": {
+    "name": "Kielce Piaski",
+    "lat": 50.889454,
+    "lon": 20.625102
+  },
+  "rybnik piaski": {
+    "name": "Rybnik Piaski",
+    "lat": 50.096884,
+    "lon": 18.583076
+  },
+  "ruskie piaski": {
+    "name": "Ruskie Piaski",
+    "lat": 50.805189,
+    "lon": 23.095481
+  },
+  "piaskowice stacja paliw": {
+    "name": "Piaskowice Stacja Paliw",
+    "lat": 51.946882,
+    "lon": 19.223531
+  },
+  "wieliszew": {
+    "name": "Wieliszew",
+    "lat": 52.427661,
+    "lon": 20.974189
+  },
+  "wieliszew centrum": {
+    "name": "Wieliszew Centrum",
+    "lat": 52.444246,
+    "lon": 20.997498
+  },
+  "wieliczka park": {
+    "name": "Wieliczka Park",
+    "lat": 49.990092,
+    "lon": 20.048345
+  },
+  "wieliczka bogucice": {
+    "name": "Wieliczka Bogucice",
+    "lat": 49.998641,
+    "lon": 20.035463
+  },
+  "wieliczka rynek-kopalnia": {
+    "name": "Wieliczka Rynek-Kopalnia",
+    "lat": 49.985328,
+    "lon": 20.05906
+  },
+  "wielanowo": {
+    "name": "Wielanowo",
+    "lat": 53.873477,
+    "lon": 16.326883
+  },
+  "wielbark": {
+    "name": "Wielbark",
+    "lat": 53.398864,
+    "lon": 20.952759
+  },
+  "wielen": {
+    "name": "Wieleń",
+    "lat": 52.907127,
+    "lon": 16.179127
+  },
+  "zegrze poludniowe": {
+    "name": "Zegrze Południowe",
+    "lat": 52.45239,
+    "lon": 21.008411
+  },
+  "czachowek poludniowy": {
+    "name": "Czachówek Południowy",
+    "lat": 51.959314,
+    "lon": 21.081349
+  },
+  "chorzelow poludniowy": {
+    "name": "Chorzelów Południowy",
+    "lat": 50.329956,
+    "lon": 21.443147
+  },
+  "gregorowce poludniowe": {
+    "name": "Gregorowce Południowe",
+    "lat": 52.64795,
+    "lon": 23.257943
+  },
+  "katowice szopienice poludniowe": {
+    "name": "Katowice Szopienice Południowe",
+    "lat": 50.258914,
+    "lon": 19.092693
+  },
+  "czechowice-dziedzice poludniowe": {
+    "name": "Czechowice-Dziedzice Południowe",
+    "lat": 49.890024,
+    "lon": 19.024456
+  },
+  "mielec poludniowy": {
+    "name": "Mielec Południowy",
+    "lat": 50.257386,
+    "lon": 21.484147
+  },
+  "wola rakowa poludniowa": {
+    "name": "Wola Rakowa Południowa",
+    "lat": 51.668135,
+    "lon": 19.613752
+  },
+  "niewiadow akademia sportu": {
+    "name": "Niewiadów Akademia Sportu",
+    "lat": 51.612456,
+    "lon": 19.928375
+  },
+  "dabkowizna": {
+    "name": "Dąbkowizna",
+    "lat": 52.423625,
+    "lon": 21.085242
+  },
+  "dabrowa gornicza zabkowice": {
+    "name": "Dąbrowa Górnicza Ząbkowice",
+    "lat": 50.366479,
+    "lon": 19.264441
+  },
+  "posmykowizna": {
+    "name": "Posmykowizna",
+    "lat": 51.121663,
+    "lon": 18.893249
+  },
+  "kamieniec zabkowicki": {
+    "name": "Kamieniec Ząbkowicki",
+    "lat": 50.536366,
+    "lon": 16.900377
+  },
+  "czechowizna": {
+    "name": "Czechowizna",
+    "lat": 53.349891,
+    "lon": 22.84248
+  },
+  "zabkowice slaskie": {
+    "name": "Ząbkowice Śląskie",
+    "lat": 50.597331,
+    "lon": 16.812696
+  },
+  "dabrowica malopolska": {
+    "name": "Dąbrowica Małopolska",
+    "lat": 50.486557,
+    "lon": 21.622851
+  },
+  "werbkowice": {
+    "name": "Werbkowice",
+    "lat": 50.745419,
+    "lon": 23.767794
+  },
+  "krzywizna": {
+    "name": "Krzywizna",
+    "lat": 51.027159,
+    "lon": 18.201583
+  },
+  "radzymin": {
+    "name": "Radzymin",
+    "lat": 52.424101,
+    "lon": 21.176734
+  },
+  "radzyn podlaski": {
+    "name": "Radzyń Podlaski",
+    "lat": 51.827847,
+    "lon": 22.667074
+  },
+  "radzice": {
+    "name": "Radzice",
+    "lat": 51.47351,
+    "lon": 20.373799
+  },
+  "radzionkow": {
+    "name": "Radzionków",
+    "lat": 50.408648,
+    "lon": 18.914859
+  },
+  "radziszow": {
+    "name": "Radziszów",
+    "lat": 49.91816,
+    "lon": 19.809052
+  },
+  "radziszewo": {
+    "name": "Radziszewo",
+    "lat": 53.318564,
+    "lon": 14.532447
+  },
+  "radzionkow rojca": {
+    "name": "Radzionków Rojca",
+    "lat": 50.396216,
+    "lon": 18.900476
+  },
+  "radziszow centrum": {
+    "name": "Radziszów Centrum",
+    "lat": 49.935851,
+    "lon": 19.807812
+  },
+  "radziechowy wieprz": {
+    "name": "Radziechowy Wieprz",
+    "lat": 49.647369,
+    "lon": 19.163986
+  },
+  "chotomow": {
+    "name": "Chotomów",
+    "lat": 52.415885,
+    "lon": 20.883371
+  },
+  "chotylow": {
+    "name": "Chotyłów",
+    "lat": 51.996709,
+    "lon": 23.358811
+  },
+  "chociwel": {
+    "name": "Chociwel",
+    "lat": 53.47112,
+    "lon": 15.336523
+  },
+  "chodziez": {
+    "name": "Chodzież",
+    "lat": 52.99079,
+    "lon": 16.909977
+  },
+  "choszczno": {
+    "name": "Choszczno",
+    "lat": 53.16545,
+    "lon": 15.403421
+  },
+  "chojnice": {
+    "name": "Chojnice",
+    "lat": 53.688659,
+    "lon": 17.576797
+  },
+  "chorzele": {
+    "name": "Chorzele",
+    "lat": 53.283047,
+    "lon": 20.93727
+  },
+  "chorzow batory": {
+    "name": "Chorzów Batory",
+    "lat": 50.278313,
+    "lon": 18.944847
+  },
+  "chocianow": {
+    "name": "Chocianów",
+    "lat": 51.416518,
+    "lon": 15.912004
+  },
+  "wojanow": {
+    "name": "Wojanów",
+    "lat": 50.884608,
+    "lon": 15.821887
+  },
+  "rumia janowo": {
+    "name": "Rumia Janowo",
+    "lat": 54.558958,
+    "lon": 18.406025
+  },
+  "jordanow": {
+    "name": "Jordanów",
+    "lat": 49.63731,
+    "lon": 19.832631
+  },
+  "modlin": {
+    "name": "Modlin",
+    "lat": 52.443868,
+    "lon": 20.704468
+  },
+  "modlin lotnisko": {
+    "name": "Modlin Lotnisko",
+    "lat": 52.445585,
+    "lon": 20.651189
+  },
+  "modla": {
+    "name": "Modła",
+    "lat": 51.376534,
+    "lon": 15.810821
+  },
+  "sadlinki": {
+    "name": "Sadlinki",
+    "lat": 53.667435,
+    "lon": 18.880413
+  },
+  "jedlina-zdroj": {
+    "name": "Jedlina-Zdrój",
+    "lat": 50.711467,
+    "lon": 16.343207
+  },
+  "radlin obszary": {
+    "name": "Radlin Obszary",
+    "lat": 50.041187,
+    "lon": 18.494721
+  },
+  "radlin wielkopolski": {
+    "name": "Radlin Wielkopolski",
+    "lat": 52.032414,
+    "lon": 17.499562
+  },
+  "jedlina-zdroj centrum": {
+    "name": "Jedlina-Zdrój Centrum",
+    "lat": 50.720079,
+    "lon": 16.346039
+  },
+  "pomiechowek": {
+    "name": "Pomiechówek",
+    "lat": 52.474144,
+    "lon": 20.744784
+  },
+  "czachowek gorny": {
+    "name": "Czachówek Górny",
+    "lat": 51.968267,
+    "lon": 21.077358
+  },
+  "miechow": {
+    "name": "Miechów",
+    "lat": 50.354452,
+    "lon": 20.01113
+  },
+  "czachowek wschodni": {
+    "name": "Czachówek Wschodni",
+    "lat": 51.973346,
+    "lon": 21.103777
+  },
+  "bodzechow": {
+    "name": "Bodzechów",
+    "lat": 50.913895,
+    "lon": 21.435003
+  },
+  "wejherowo smiechowo": {
+    "name": "Wejherowo Śmiechowo",
+    "lat": 54.601936,
+    "lon": 18.274755
+  },
+  "brody warszawskie": {
+    "name": "Brody Warszawskie",
+    "lat": 52.513804,
+    "lon": 20.748038
+  },
+  "studzianki nowe": {
+    "name": "Studzianki Nowe",
+    "lat": 52.537842,
+    "lon": 20.751481
+  },
+  "studzianka (nz)": {
+    "name": "Studzianka (NŻ)",
+    "lat": 51.414702,
+    "lon": 15.717971
+  },
+  "studniska": {
+    "name": "Studniska",
+    "lat": 51.109635,
+    "lon": 15.085877
+  },
+  "inowroclaw-": {
+    "name": "INOWROCŁAW-",
+    "lat": 52.804947,
+    "lon": 18.244057
+  },
+  "inowroclaw": {
+    "name": "Inowrocław",
+    "lat": 52.804947,
+    "lon": 18.244057
+  },
+  "nasielsk": {
+    "name": "Nasielsk",
+    "lat": 52.573574,
+    "lon": 20.768552
+  },
+  "bielsko-biala glowna": {
+    "name": "Bielsko-Biała Główna",
+    "lat": 49.830713,
+    "lon": 19.04558
+  },
+  "bielsk podlaski": {
+    "name": "Bielsk Podlaski",
+    "lat": 52.761286,
+    "lon": 23.188052
+  },
+  "tychy aleja bielska": {
+    "name": "Tychy Aleja Bielska",
+    "lat": 50.117523,
+    "lon": 18.982422
+  },
+  "bielsko-biala lipnik": {
+    "name": "Bielsko-Biała Lipnik",
+    "lat": 49.814524,
+    "lon": 19.049697
+  },
+  "bielsko-biala polnoc": {
+    "name": "Bielsko-Biała Północ",
+    "lat": 49.841608,
+    "lon": 19.041427
+  },
+  "bielsko-biala wschod": {
+    "name": "Bielsko-Biała Wschód",
+    "lat": 49.83465,
+    "lon": 19.058075
+  },
+  "bielsko-biala leszczyny": {
+    "name": "Bielsko-Biała Leszczyny",
+    "lat": 49.796887,
+    "lon": 19.061069
+  },
+  "bielsko-biala komorowice": {
+    "name": "Bielsko-Biała Komorowice",
+    "lat": 49.860881,
+    "lon": 19.035899
+  },
+  "katne": {
+    "name": "Kątne",
+    "lat": 52.608137,
+    "lon": 20.763095
+  },
+  "katy wroclawskie": {
+    "name": "Kąty Wrocławskie",
+    "lat": 51.038333,
+    "lon": 16.750823
+  },
+  "dlugi kat": {
+    "name": "Długi Kąt",
+    "lat": 50.482431,
+    "lon": 23.102017
+  },
+  "kutno": {
+    "name": "Kutno",
+    "lat": 52.226959,
+    "lon": 19.348616
+  },
+  "konin": {
+    "name": "Konin",
+    "lat": 52.231399,
+    "lon": 18.253334
+  },
+  "katowice": {
+    "name": "Katowice",
+    "lat": 50.257512,
+    "lon": 19.017165
+  },
+  "katowice-": {
+    "name": "KATOWICE-",
+    "lat": 50.261422,
+    "lon": 19.017031
+  },
+  "koluszki": {
+    "name": "Koluszki",
+    "lat": 51.744606,
+    "lon": 19.818994
+  },
+  "jackowo dworskie": {
+    "name": "Jackowo Dworskie",
+    "lat": 52.645703,
+    "lon": 20.779644
+  },
+  "jankowo pomorskie": {
+    "name": "Jankowo Pomorskie",
+    "lat": 53.516443,
+    "lon": 15.774217
+  },
+  "jackowice": {
+    "name": "Jackowice",
+    "lat": 52.157085,
+    "lon": 19.795577
+  },
+  "jackow": {
+    "name": "Jacków",
+    "lat": 50.965008,
+    "lon": 19.354836
+  },
+  "laskowice pomorskie": {
+    "name": "Laskowice Pomorskie",
+    "lat": 53.4913,
+    "lon": 18.456337
+  },
+  "runowo pomorskie": {
+    "name": "Runowo Pomorskie",
+    "lat": 53.556481,
+    "lon": 15.529656
+  },
+  "kowalewo pomorskie": {
+    "name": "Kowalewo Pomorskie",
+    "lat": 53.16421,
+    "lon": 18.869706
+  },
+  "turowo pomorskie": {
+    "name": "Turowo Pomorskie",
+    "lat": 53.647722,
+    "lon": 16.722282
+  },
+  "bobrowo pomorskie": {
+    "name": "Bobrowo Pomorskie",
+    "lat": 53.528381,
+    "lon": 16.077729
+  },
+  "swiercze": {
+    "name": "Świercze",
+    "lat": 52.670702,
+    "lon": 20.762547
+  },
+  "swieradow zdroj": {
+    "name": "Świeradów Zdrój",
+    "lat": 50.909913,
+    "lon": 15.345243
+  },
+  "swierki dolne (nz)": {
+    "name": "Świerki Dolne (NŻ)",
+    "lat": 50.632299,
+    "lon": 16.432731
+  },
+  "swiebodzin": {
+    "name": "Świebodzin",
+    "lat": 52.245144,
+    "lon": 15.539536
+  },
+  "swiebodzice": {
+    "name": "Świebodzice",
+    "lat": 50.860293,
+    "lon": 16.33278
+  },
+  "czersk swiecki": {
+    "name": "Czersk Świecki",
+    "lat": 53.550971,
+    "lon": 18.468212
+  },
+  "malczew swietlica": {
+    "name": "Małczew Świetlica",
+    "lat": 51.778262,
+    "lon": 19.703977
+  },
+  "swiekatowo": {
+    "name": "Świekatowo",
+    "lat": 53.417463,
+    "lon": 18.105425
+  },
+  "zawiercie": {
+    "name": "Zawiercie",
+    "lat": 50.48102,
+    "lon": 19.422992
+  },
+  "konin swietlica": {
+    "name": "Konin Świetlica",
+    "lat": 51.705027,
+    "lon": 19.279021
+  },
+  "gasocin": {
+    "name": "Gąsocin",
+    "lat": 52.738966,
+    "lon": 20.720271
+  },
+  "gasawy plebanskie": {
+    "name": "Gąsawy Plebańskie",
+    "lat": 51.23214,
+    "lon": 20.947248
+  },
+  "grebocin": {
+    "name": "Grębocin",
+    "lat": 53.045705,
+    "lon": 18.690533
+  },
+  "grebociny i": {
+    "name": "Grębociny I",
+    "lat": 51.435333,
+    "lon": 19.249528
+  },
+  "grebociny ii": {
+    "name": "Grębociny II",
+    "lat": 51.43482,
+    "lon": 19.263353
+  },
+  "jarocin": {
+    "name": "Jarocin",
+    "lat": 51.969121,
+    "lon": 17.494276
+  },
+  "plochocin": {
+    "name": "Płochocin",
+    "lat": 52.19991,
+    "lon": 20.702337
+  },
+  "dobrocin": {
+    "name": "Dobrocin",
+    "lat": 53.910288,
+    "lon": 19.829628
+  },
+  "lakociny": {
+    "name": "Łąkociny",
+    "lat": 51.656773,
+    "lon": 17.66873
+  },
+  "lasocice": {
+    "name": "Lasocice",
+    "lat": 51.815846,
+    "lon": 16.486675
+  },
+  "naleczow": {
+    "name": "Nałęczów",
+    "lat": 51.31779,
+    "lon": 22.212956
+  },
+  "dzieczyn": {
+    "name": "Dzięczyn",
+    "lat": 51.757066,
+    "lon": 16.853318
+  },
+  "kaly": {
+    "name": "Kały",
+    "lat": 50.827221,
+    "lon": 18.080552
+  },
+  "leczyca": {
+    "name": "Łęczyca",
+    "lat": 52.049107,
+    "lon": 19.193309
+  },
+  "wreczyca": {
+    "name": "Wręczyca",
+    "lat": 51.168425,
+    "lon": 19.023539
+  },
+  "karnkowo": {
+    "name": "Karnkowo",
+    "lat": 52.866191,
+    "lon": 19.255182
+  },
+  "daniszyn": {
+    "name": "Daniszyn",
+    "lat": 51.667146,
+    "lon": 17.616035
+  },
+  "tuszyn domowicza/karlowicza": {
+    "name": "Tuszyn Domowicza/Karłowicza",
+    "lat": 51.609777,
+    "lon": 19.52217
+  },
+  "gorzow wielkopolski karnin": {
+    "name": "Gorzów Wielkopolski Karnin",
+    "lat": 52.689103,
+    "lon": 15.28097
+  },
+  "wisniowa gora tuszynska/piekarnicza": {
+    "name": "Wiśniowa Góra Tuszyńska/Piekarnicza",
+    "lat": 51.715571,
+    "lon": 19.629142
+  },
+  "karpin osp": {
+    "name": "Karpin OSP",
+    "lat": 51.669951,
+    "lon": 19.711429
+  },
+  "karlowice": {
+    "name": "Karłowice",
+    "lat": 50.879817,
+    "lon": 17.69923
+  },
+  "karpacz": {
+    "name": "Karpacz",
+    "lat": 50.782122,
+    "lon": 15.763394
+  },
+  "kartuzy": {
+    "name": "Kartuzy",
+    "lat": 54.334228,
+    "lon": 18.206204
+  },
+  "karcino": {
+    "name": "Karcino",
+    "lat": 54.108868,
+    "lon": 15.397911
+  },
+  "ciechanow przemyslowy": {
+    "name": "Ciechanów Przemysłowy",
+    "lat": 52.863548,
+    "lon": 20.616382
+  },
+  "ciechanow": {
+    "name": "Ciechanów",
+    "lat": 52.88345,
+    "lon": 20.591437
+  },
+  "goleniow park przemyslowy": {
+    "name": "Goleniów Park Przemysłowy",
+    "lat": 53.529918,
+    "lon": 14.810385
+  },
+  "ciechanowice": {
+    "name": "Ciechanowice",
+    "lat": 50.864679,
+    "lon": 15.98318
+  },
+  "jelenia gora przemyslowa (nz)": {
+    "name": "Jelenia Góra Przemysłowa (NŻ)",
+    "lat": 50.887809,
+    "lon": 15.705306
+  },
+  "przemysl glowny": {
+    "name": "Przemyśl Główny",
+    "lat": 49.783664,
+    "lon": 22.776364
+  },
+  "kochanowka pustkow": {
+    "name": "Kochanówka Pustków",
+    "lat": 50.112058,
+    "lon": 21.49364
+  },
+  "przemysl zasanie": {
+    "name": "Przemyśl Zasanie",
+    "lat": 49.793633,
+    "lon": 22.774117
+  },
+  "przemysl-": {
+    "name": "PRZEMYŚL-",
+    "lat": 49.786639,
+    "lon": 22.768948
+  },
+  "ciecholub": {
+    "name": "Ciecholub",
+    "lat": 54.174067,
+    "lon": 16.887774
+  },
+  "ciechocinek": {
+    "name": "Ciechocinek",
+    "lat": 52.87918,
+    "lon": 18.7891
+  },
+  "czekanow": {
+    "name": "Czekanów",
+    "lat": 51.68579,
+    "lon": 17.862222
+  },
+  "czerwonak osiedle": {
+    "name": "Czerwonak Osiedle",
+    "lat": 52.479681,
+    "lon": 16.97798
+  },
+  "konopki": {
+    "name": "Konopki",
+    "lat": 52.995644,
+    "lon": 20.460689
+  },
+  "konojady": {
+    "name": "Konojady",
+    "lat": 53.350071,
+    "lon": 19.226884
+  },
+  "konotopie": {
+    "name": "Konotopie",
+    "lat": 52.870002,
+    "lon": 19.102248
+  },
+  "ujazd konopnickiej": {
+    "name": "Ujazd Konopnickiej",
+    "lat": 51.606811,
+    "lon": 19.925301
+  },
+  "koniecpol": {
+    "name": "Koniecpol",
+    "lat": 50.776199,
+    "lon": 19.699626
+  },
+  "konarzyce": {
+    "name": "Konarzyce",
+    "lat": 53.144425,
+    "lon": 22.046126
+  },
+  "konin pos. 12": {
+    "name": "Konin pos. 12",
+    "lat": 51.69824,
+    "lon": 19.288235
+  },
+  "konin pos. 20": {
+    "name": "Konin pos. 20",
+    "lat": 51.701485,
+    "lon": 19.283911
+  },
+  "konin zachod": {
+    "name": "Konin Zachód",
+    "lat": 52.236892,
+    "lon": 18.221773
+  },
+  "tomaszow mazowiecki bus": {
+    "name": "Tomaszów Mazowiecki BUS",
+    "lat": 51.547734,
+    "lon": 20.031346
+  },
+  "wyszyny": {
+    "name": "Wyszyny",
+    "lat": 53.06096,
+    "lon": 20.392389
+  },
+  "wyszomierz": {
+    "name": "Wyszomierz",
+    "lat": 53.626264,
+    "lon": 15.064186
+  },
+  "wyszkow slaski": {
+    "name": "Wyszków Śląski",
+    "lat": 50.466574,
+    "lon": 17.391107
+  },
+  "knyszyn": {
+    "name": "Knyszyn",
+    "lat": 53.284863,
+    "lon": 22.896065
+  },
+  "olszyny": {
+    "name": "Olszyny",
+    "lat": 53.553937,
+    "lon": 21.105656
+  },
+  "skolyszyn": {
+    "name": "Skołyszyn",
+    "lat": 49.745262,
+    "lon": 21.340266
+  },
+  "wysoka kamienska": {
+    "name": "Wysoka Kamieńska",
+    "lat": 53.824944,
+    "lon": 14.832579
+  },
+  "wysoka braniewska": {
+    "name": "Wysoka Braniewska",
+    "lat": 54.27872,
+    "lon": 20.022186
+  },
+  "zbaszynek": {
+    "name": "Zbąszynek",
+    "lat": 52.24251,
+    "lon": 15.818093
+  },
+  "mlawa": {
+    "name": "Mława",
+    "lat": 53.126186,
+    "lon": 20.351003
+  },
+  "olawa": {
+    "name": "Oława",
+    "lat": 50.930939,
+    "lon": 17.297187
+  },
+  "pilawa gorna": {
+    "name": "Piława Górna",
+    "lat": 50.677955,
+    "lon": 16.772622
+  },
+  "ilawa miasto": {
+    "name": "Iława Miasto",
+    "lat": 53.595782,
+    "lon": 19.548545
+  },
+  "olawa zachodnia": {
+    "name": "Oława Zachodnia",
+    "lat": 50.94507,
+    "lon": 17.268593
+  },
+  "pulawy miasto": {
+    "name": "Puławy Miasto",
+    "lat": 51.426901,
+    "lon": 21.985098
+  },
+  "ilowo": {
+    "name": "Iłowo",
+    "lat": 53.165082,
+    "lon": 20.294802
+  },
+  "ilowiec": {
+    "name": "Iłowiec",
+    "lat": 52.184107,
+    "lon": 16.799527
+  },
+  "ilowa zaganska": {
+    "name": "Iłowa Żagańska",
+    "lat": 51.50214,
+    "lon": 15.188669
+  },
+  "bogumilowice": {
+    "name": "Bogumiłowice",
+    "lat": 50.00754,
+    "lon": 20.871227
+  },
+  "darlowo": {
+    "name": "Darłowo",
+    "lat": 54.417594,
+    "lon": 16.403651
+  },
+  "kozlowo": {
+    "name": "Kozłowo",
+    "lat": 53.309619,
+    "lon": 20.311414
+  },
+  "gdynia orlowo": {
+    "name": "Gdynia Orłowo",
+    "lat": 54.476788,
+    "lon": 18.548432
+  },
+  "gdynia redlowo": {
+    "name": "Gdynia Redłowo",
+    "lat": 54.491557,
+    "lon": 18.538229
+  },
+  "drzymalowo": {
+    "name": "Drzymałowo",
+    "lat": 52.157184,
+    "lon": 16.297146
+  },
+  "narzym": {
+    "name": "Narzym",
+    "lat": 53.187717,
+    "lon": 20.25845
+  },
+  "tarzymiechy": {
+    "name": "Tarzymiechy",
+    "lat": 50.853784,
+    "lon": 23.122305
+  },
+  "warzymice osiedle kresy": {
+    "name": "Warzymice Osiedle Kresy",
+    "lat": 53.386306,
+    "lon": 14.481955
+  },
+  "torzym": {
+    "name": "Torzym",
+    "lat": 52.312797,
+    "lon": 15.058154
+  },
+  "krzymosze": {
+    "name": "Krzymosze",
+    "lat": 52.178255,
+    "lon": 22.440024
+  },
+  "nowa sarzyna kolonia": {
+    "name": "Nowa Sarzyna Kolonia",
+    "lat": 50.33099,
+    "lon": 22.335929
+  },
+  "swieta katarzyna": {
+    "name": "Święta Katarzyna",
+    "lat": 51.03,
+    "lon": 17.12268
+  },
+  "dzialoszyn": {
+    "name": "Działoszyn",
+    "lat": 51.116809,
+    "lon": 18.914527
+  },
+  "dzialoszyn urzad gminy": {
+    "name": "Działoszyn Urząd Gminy",
+    "lat": 51.117114,
+    "lon": 18.872907
+  },
+  "dzialoszyn plac wolnosci": {
+    "name": "Działoszyn Plac Wolności",
+    "lat": 51.116243,
+    "lon": 18.864654
+  },
+  "dzialoszyn pilsudskiego/cpn": {
+    "name": "Działoszyn Piłsudskiego/CPN",
+    "lat": 51.119676,
+    "lon": 18.884925
+  },
+  "dzialoszyn pilsudskiego/starzynskiego": {
+    "name": "Działoszyn Piłsudskiego/Starzyńskiego",
+    "lat": 51.117636,
+    "lon": 18.876215
+  },
+  "dziadowki": {
+    "name": "Dziadówki",
+    "lat": 50.39831,
+    "lon": 20.008631
+  },
+  "malbork kaldowo": {
+    "name": "Malbork Kałdowo",
+    "lat": 54.046852,
+    "lon": 19.024797
+  },
+  "nowa sucha": {
+    "name": "Nowa Sucha",
+    "lat": 52.158515,
+    "lon": 20.167614
+  },
+  "nowa ruda": {
+    "name": "Nowa Ruda",
+    "lat": 50.577312,
+    "lon": 16.497192
+  },
+  "nowa grobla": {
+    "name": "Nowa Grobla",
+    "lat": 50.089531,
+    "lon": 22.994398
+  },
+  "nowa brzeznica": {
+    "name": "Nowa Brzeźnica",
+    "lat": 51.072357,
+    "lon": 19.146943
+  },
+  "nowa deba": {
+    "name": "Nowa Dęba",
+    "lat": 50.413025,
+    "lon": 21.740376
+  },
+  "nowa wies elcka": {
+    "name": "Nowa Wieś Ełcka",
+    "lat": 53.769993,
+    "lon": 22.320818
+  },
+  "zalesie gorne": {
+    "name": "Zalesie Górne",
+    "lat": 52.026571,
+    "lon": 21.041788
+  },
+  "zalesie krasienskie": {
+    "name": "Zalesie Krasieńskie",
+    "lat": 51.121726,
+    "lon": 23.166388
+  },
+  "leszno gorne": {
+    "name": "Leszno Górne",
+    "lat": 51.467343,
+    "lon": 15.615683
+  },
+  "laziska gorne": {
+    "name": "Łaziska Górne",
+    "lat": 50.159458,
+    "lon": 18.845543
+  },
+  "lodygowice gorne": {
+    "name": "Łodygowice Górne",
+    "lat": 49.735589,
+    "lon": 19.124056
+  },
+  "laziska gorne brada": {
+    "name": "Łaziska Górne Brada",
+    "lat": 50.157732,
+    "lon": 18.82138
+  },
+  "goleszow gorny": {
+    "name": "Goleszów Górny",
+    "lat": 49.736443,
+    "lon": 18.73227
+  },
+  "mokronos gorny": {
+    "name": "Mokronos Górny",
+    "lat": 51.078982,
+    "lon": 16.90915
+  },
+  "dabrowa gornicza": {
+    "name": "Dąbrowa Górnicza",
+    "lat": 50.330172,
+    "lon": 19.185452
+  },
+  "witanow": {
+    "name": "Witanów",
+    "lat": 52.185824,
+    "lon": 20.573773
+  },
+  "andrychow gornica": {
+    "name": "Andrychów Górnica",
+    "lat": 49.858211,
+    "lon": 19.324408
+  },
+  "dabrowa gornicza wschodnia": {
+    "name": "Dąbrowa Górnicza Wschodnia",
+    "lat": 50.303375,
+    "lon": 19.310178
+  },
+  "barwald gorny": {
+    "name": "Barwałd Górny",
+    "lat": 49.864926,
+    "lon": 19.621375
+  },
+  "dabrowa gornicza poludniowa": {
+    "name": "Dąbrowa Górnicza Południowa",
+    "lat": 50.312121,
+    "lon": 19.287255
+  },
+  "bialy zdroj poludniowy": {
+    "name": "Biały Zdrój Południowy",
+    "lat": 53.256556,
+    "lon": 15.954397
+  },
+  "lodz olechow wschod": {
+    "name": "Łódź Olechów Wschód",
+    "lat": 51.729693,
+    "lon": 19.593428
+  },
+  "przemysl wschodni": {
+    "name": "Przemyśl Wschodni",
+    "lat": 49.784652,
+    "lon": 22.804321
+  },
+  "sulkowice": {
+    "name": "Sułkowice",
+    "lat": 51.926189,
+    "lon": 21.093026
+  },
+  "milkowice": {
+    "name": "Miłkowice",
+    "lat": 51.252932,
+    "lon": 16.060694
+  },
+  "goczalkowice": {
+    "name": "Goczałkowice",
+    "lat": 49.943995,
+    "lon": 18.967257
+  },
+  "goczalkowice-zdroj": {
+    "name": "Goczałkowice-Zdrój",
+    "lat": 49.935411,
+    "lon": 18.977074
+  },
+  "spytkowice": {
+    "name": "Spytkowice",
+    "lat": 49.995252,
+    "lon": 19.475912
+  },
+  "szadkowice": {
+    "name": "Szadkowice",
+    "lat": 51.419458,
+    "lon": 20.168863
+  },
+  "szczedrzykowice": {
+    "name": "Szczedrzykowice",
+    "lat": 51.215088,
+    "lon": 16.351423
+  },
+  "spytkowice kepki": {
+    "name": "Spytkowice Kępki",
+    "lat": 49.998065,
+    "lon": 19.52386
+  },
+  "jaskowice": {
+    "name": "Jaśkowice",
+    "lat": 49.961749,
+    "lon": 19.673729
+  },
+  "szczejkowice": {
+    "name": "Szczejkowice",
+    "lat": 50.079696,
+    "lon": 18.671485
+  },
+  "chybie": {
+    "name": "Chybie",
+    "lat": 49.892622,
+    "lon": 18.807447
+  },
+  "chytra": {
+    "name": "Chytra",
+    "lat": 52.739245,
+    "lon": 23.51197
+  },
+  "chybie mnich": {
+    "name": "Chybie Mnich",
+    "lat": 49.887606,
+    "lon": 18.821057
+  },
+  "krezel": {
+    "name": "Krężel",
+    "lat": 51.871408,
+    "lon": 21.111688
+  },
+  "kreznica jara": {
+    "name": "Krężnica Jara",
+    "lat": 51.153116,
+    "lon": 22.465832
+  },
+  "krepa krajenska": {
+    "name": "Krępa Krajeńska",
+    "lat": 53.227719,
+    "lon": 16.057988
+  },
+  "krakow plaszow": {
+    "name": "Kraków Płaszów",
+    "lat": 50.035092,
+    "lon": 19.974894
+  },
+  "lodz widzew": {
+    "name": "Łódź Widzew",
+    "lat": 51.763088,
+    "lon": 19.544464
+  },
+  "chabowka stadion": {
+    "name": "Chabówka Stadion",
+    "lat": 49.589838,
+    "lon": 19.92033
+  },
+  "grabniak": {
+    "name": "Grabniak",
+    "lat": 51.712722,
+    "lon": 21.704652
+  },
+  "grabik": {
+    "name": "Grabik",
+    "lat": 51.653663,
+    "lon": 15.116521
+  },
+  "chabowka": {
+    "name": "Chabówka",
+    "lat": 49.597119,
+    "lon": 19.938065
+  },
+  "strzyzyna": {
+    "name": "Strzyżyna",
+    "lat": 51.694051,
+    "lon": 21.172653
+  },
+  "strzyzyno slupskie": {
+    "name": "Strzyżyno Słupskie",
+    "lat": 54.49109,
+    "lon": 17.37249
+  },
+  "strzyzow zachodni": {
+    "name": "Strzyżów Zachodni",
+    "lat": 49.868675,
+    "lon": 21.771676
+  },
+  "strzyzow nad wislokiem": {
+    "name": "Strzyżów nad Wisłokiem",
+    "lat": 49.869475,
+    "lon": 21.800639
+  },
+  "gdansk strzyza": {
+    "name": "Gdańsk Strzyża",
+    "lat": 54.391633,
+    "lon": 18.578501
+  },
+  "strzelin": {
+    "name": "Strzelin",
+    "lat": 50.784702,
+    "lon": 17.060295
+  },
+  "strzegom": {
+    "name": "Strzegom",
+    "lat": 50.974573,
+    "lon": 16.358947
+  },
+  "strzelna": {
+    "name": "Strzelna",
+    "lat": 51.810165,
+    "lon": 19.928087
+  },
+  "strzalkowo": {
+    "name": "Strzałkowo",
+    "lat": 52.310522,
+    "lon": 17.806714
+  },
+  "strzebin": {
+    "name": "Strzebiń",
+    "lat": 50.617674,
+    "lon": 18.899667
+  },
+  "dobieszyn": {
+    "name": "Dobieszyn",
+    "lat": 51.63083,
+    "lon": 21.176725
+  },
+  "dobiegniew": {
+    "name": "Dobiegniew",
+    "lat": 52.968425,
+    "lon": 15.746908
+  },
+  "dobino waleckie": {
+    "name": "Dobino Wałeckie",
+    "lat": 53.226451,
+    "lon": 16.524996
+  },
+  "cieszyn-": {
+    "name": "CIESZYN-",
+    "lat": 49.751168,
+    "lon": 18.63623
+  },
+  "dobroszyce": {
+    "name": "Dobroszyce",
+    "lat": 51.269967,
+    "lon": 17.363141
+  },
+  "cieszyn": {
+    "name": "Cieszyn",
+    "lat": 49.751168,
+    "lon": 18.63623
+  },
+  "dobrzyniewo duze": {
+    "name": "Dobrzyniewo Duże",
+    "lat": 53.194,
+    "lon": 23.003315
+  },
+  "cieszyno lobeskie": {
+    "name": "Cieszyno Łobeskie",
+    "lat": 53.520803,
+    "lon": 15.469231
+  },
+  "cieszyn marklowice": {
+    "name": "Cieszyn Marklowice",
+    "lat": 49.781389,
+    "lon": 18.599257
+  },
+  "warka": {
+    "name": "Warka",
+    "lat": 51.792816,
+    "lon": 21.170325
+  },
+  "warkocz": {
+    "name": "Warkocz",
+    "lat": 50.828318,
+    "lon": 17.046766
+  },
+  "wardzyn": {
+    "name": "Wardzyn",
+    "lat": 51.653141,
+    "lon": 19.629726
+  },
+  "wieruszow miasto": {
+    "name": "Wieruszów Miasto",
+    "lat": 51.299524,
+    "lon": 18.164242
+  },
+  "boza wola": {
+    "name": "Boża Wola",
+    "lat": 52.189734,
+    "lon": 20.526805
+  },
+  "bozacin": {
+    "name": "Bożacin",
+    "lat": 51.732084,
+    "lon": 17.434165
+  },
+  "stroze": {
+    "name": "Stróże",
+    "lat": 49.654174,
+    "lon": 20.976472
+  },
+  "rogozew": {
+    "name": "Rogożew",
+    "lat": 52.461622,
+    "lon": 19.540814
+  },
+  "bochnia": {
+    "name": "Bochnia",
+    "lat": 49.9773,
+    "lon": 20.430773
+  },
+  "boleslawiec": {
+    "name": "Bolesławiec",
+    "lat": 51.266156,
+    "lon": 15.568921
+  },
+  "bydgoszcz-": {
+    "name": "BYDGOSZCZ-",
+    "lat": 53.123543,
+    "lon": 18.005214
+  },
+  "biecz": {
+    "name": "Biecz",
+    "lat": 49.732371,
+    "lon": 21.263084
+  },
+  "brzeg": {
+    "name": "Brzeg",
+    "lat": 50.852975,
+    "lon": 17.471183
+  },
+  "kruszyna": {
+    "name": "Kruszyna",
+    "lat": 51.571933,
+    "lon": 21.178577
+  },
+  "krusze": {
+    "name": "Krusze",
+    "lat": 52.427041,
+    "lon": 21.365004
+  },
+  "muszyna": {
+    "name": "Muszyna",
+    "lat": 49.346284,
+    "lon": 20.893574
+  },
+  "muszyna zdroj": {
+    "name": "Muszyna Zdrój",
+    "lat": 49.358636,
+    "lon": 20.898032
+  },
+  "tuszyn 3-go maja/prusa": {
+    "name": "Tuszyn 3-go Maja/Prusa",
+    "lat": 51.615162,
+    "lon": 19.516399
+  },
+  "tuszyn mops": {
+    "name": "Tuszyn MOPS",
+    "lat": 51.61233,
+    "lon": 19.509963
+  },
+  "tuszyn chmielna": {
+    "name": "Tuszyn Chmielna",
+    "lat": 51.604222,
+    "lon": 19.54281
+  },
+  "olszyna lubanska": {
+    "name": "Olszyna Lubańska",
+    "lat": 51.069588,
+    "lon": 15.379968
+  },
+  "tuszyn rzgowska cpn": {
+    "name": "Tuszyn Rzgowska CPN",
+    "lat": 51.606011,
+    "lon": 19.535052
+  },
+  "gluszyno pomorskie": {
+    "name": "Głuszyno Pomorskie",
+    "lat": 54.489822,
+    "lon": 17.424591
+  },
+  "wola bierwiecka": {
+    "name": "Wola Bierwiecka",
+    "lat": 51.543967,
+    "lon": 21.177345
+  },
+  "wola lipieniecka": {
+    "name": "Wola Lipieniecka",
+    "lat": 51.27706,
+    "lon": 21.026569
+  },
+  "wolka ratowiecka": {
+    "name": "Wólka Ratowiecka",
+    "lat": 53.279272,
+    "lon": 23.243003
+  },
+  "wola rakowa cmentarz": {
+    "name": "Wola Rakowa Cmentarz",
+    "lat": 51.67432,
+    "lon": 19.607649
+  },
+  "wola rzedzinska": {
+    "name": "Wola Rzędzińska",
+    "lat": 50.03502,
+    "lon": 21.071443
+  },
+  "wola rakowa glowna": {
+    "name": "Wola Rakowa Główna",
+    "lat": 51.678626,
+    "lon": 19.598911
+  },
+  "wola rakowa nowiny": {
+    "name": "Wola Rakowa Nowiny",
+    "lat": 51.658544,
+    "lon": 19.614921
+  },
+  "bartag": {
+    "name": "Bartąg",
+    "lat": 53.71257,
+    "lon": 20.447313
+  },
+  "lubartow": {
+    "name": "Lubartów",
+    "lat": 51.44585,
+    "lon": 22.608464
+  },
+  "lubartow lipowa": {
+    "name": "Lubartów Lipowa",
+    "lat": 51.47333,
+    "lon": 22.606558
+  },
+  "lubartow slowackiego": {
+    "name": "Lubartów Słowackiego",
+    "lat": 51.464916,
+    "lon": 22.599043
+  },
+  "grodzie": {
+    "name": "Grodzie",
+    "lat": 54.346633,
+    "lon": 19.958462
+  },
+  "katowice zawodzie": {
+    "name": "Katowice Zawodzie",
+    "lat": 50.257251,
+    "lon": 19.057266
+  },
+  "lesiecin": {
+    "name": "Lesięcin",
+    "lat": 53.585777,
+    "lon": 15.570261
+  },
+  "losiow": {
+    "name": "Łosiów",
+    "lat": 50.788756,
+    "lon": 17.551196
+  },
+  "leszczyny": {
+    "name": "Leszczyny",
+    "lat": 50.140041,
+    "lon": 18.617838
+  },
+  "leszczydol": {
+    "name": "Leszczydół",
+    "lat": 52.646153,
+    "lon": 21.46936
+  },
+  "leszno grzybowo": {
+    "name": "Leszno Grzybowo",
+    "lat": 51.860235,
+    "lon": 16.612919
+  },
+  "lublin polnocny": {
+    "name": "Lublin Północny",
+    "lat": 51.242334,
+    "lon": 22.599565
+  },
+  "slupsk polnocny": {
+    "name": "Słupsk Północny",
+    "lat": 54.483701,
+    "lon": 17.014225
+  },
+  "suchedniow polnocny": {
+    "name": "Suchedniów Północny",
+    "lat": 51.065552,
+    "lon": 20.849194
+  },
+  "glowno polnocne": {
+    "name": "Głowno Północne",
+    "lat": 51.978398,
+    "lon": 19.720365
+  },
+  "pabianice polnocne": {
+    "name": "Pabianice Północne",
+    "lat": 51.670131,
+    "lon": 19.342116
+  },
+  "zabrze polnocne": {
+    "name": "Zabrze Północne",
+    "lat": 50.324446,
+    "lon": 18.788336
+  },
+  "konczyce radomskie": {
+    "name": "Kończyce Radomskie",
+    "lat": 51.349063,
+    "lon": 21.045554
+  },
+  "rzeszow glowny": {
+    "name": "Rzeszów Główny",
+    "lat": 50.04311,
+    "lon": 22.006798
+  },
+  "poznan glowny": {
+    "name": "Poznań Główny",
+    "lat": 52.401997,
+    "lon": 16.910867
+  },
+  "torun glowny": {
+    "name": "Toruń Główny",
+    "lat": 53.000103,
+    "lon": 18.614601
+  },
+  "wroclaw glowny": {
+    "name": "Wrocław Główny",
+    "lat": 51.098075,
+    "lon": 17.037084
+  },
+  "lowicz glowny": {
+    "name": "Łowicz Główny",
+    "lat": 52.105541,
+    "lon": 19.954686
+  },
+  "szczecin glowny": {
+    "name": "Szczecin Główny",
+    "lat": 53.418784,
+    "lon": 14.550318
+  },
+  "glogow malopolski poludniowy": {
+    "name": "Głogów Małopolski Południowy",
+    "lat": 50.114062,
+    "lon": 21.997611
+  },
+  "rozki": {
+    "name": "Rożki",
+    "lat": 51.339067,
+    "lon": 21.054355
+  },
+  "roznowo": {
+    "name": "Rożnowo",
+    "lat": 52.678981,
+    "lon": 16.871449
+  },
+  "rozyce": {
+    "name": "Różyce",
+    "lat": 51.959296,
+    "lon": 19.154305
+  },
+  "rozyny": {
+    "name": "Różyny",
+    "lat": 54.2113,
+    "lon": 18.661993
+  },
+  "rozyce 2": {
+    "name": "Różyce 2",
+    "lat": 51.975926,
+    "lon": 19.157811
+  },
+  "rozyce 17": {
+    "name": "Różyce 17",
+    "lat": 51.972906,
+    "lon": 19.159492
+  },
+  "rozyce 29": {
+    "name": "Różyce 29",
+    "lat": 51.966469,
+    "lon": 19.157307
+  },
+  "rozanystok": {
+    "name": "Różanystok",
+    "lat": 53.624404,
+    "lon": 23.391182
+  },
+  "roza pos. 13": {
+    "name": "Róża pos. 13",
+    "lat": 51.604923,
+    "lon": 19.316344
+  },
+  "roza pos. 29": {
+    "name": "Róża pos. 29",
+    "lat": 51.60237,
+    "lon": 19.307526
+  },
+  "rudna wielka": {
+    "name": "Rudna Wielka",
+    "lat": 50.081126,
+    "lon": 21.941329
+  },
+  "pewel wielka": {
+    "name": "Pewel Wielka",
+    "lat": 49.669734,
+    "lon": 19.380914
+  },
+  "turza wielka": {
+    "name": "Turza Wielka",
+    "lat": 53.304406,
+    "lon": 20.085156
+  },
+  "wierchomla wielka": {
+    "name": "Wierchomla Wielka",
+    "lat": 49.402656,
+    "lon": 20.755203
+  },
+  "leznica wielka": {
+    "name": "Leźnica Wielka",
+    "lat": 51.987756,
+    "lon": 19.14288
+  },
+  "mokrzyca wielka": {
+    "name": "Mokrzyca Wielka",
+    "lat": 53.876362,
+    "lon": 14.579146
+  },
+  "nowa wies wielka": {
+    "name": "Nowa Wieś Wielka",
+    "lat": 52.969315,
+    "lon": 18.096481
+  },
+  "lipienica": {
+    "name": "Lipienica",
+    "lat": 53.446696,
+    "lon": 18.112734
+  },
+  "wola rakowa szkola": {
+    "name": "Wola Rakowa Szkoła",
+    "lat": 51.674437,
+    "lon": 19.612242
+  },
+  "jastrzab": {
+    "name": "Jastrząb",
+    "lat": 51.248465,
+    "lon": 20.983933
+  },
+  "jastrzabka": {
+    "name": "Jastrząbka",
+    "lat": 53.132856,
+    "lon": 21.247003
+  },
+  "jastrzebna": {
+    "name": "Jastrzębna",
+    "lat": 53.742738,
+    "lon": 23.202876
+  },
+  "jastrzebsko": {
+    "name": "Jastrzębsko",
+    "lat": 52.295295,
+    "lon": 16.061198
+  },
+  "jastrowie": {
+    "name": "Jastrowie",
+    "lat": 53.40949,
+    "lon": 16.799706
+  },
+  "jastrowie miasto": {
+    "name": "Jastrowie Miasto",
+    "lat": 53.415494,
+    "lon": 16.817667
+  },
+  "jastarnia": {
+    "name": "Jastarnia",
+    "lat": 54.701141,
+    "lon": 18.677625
+  },
+  "jastarnia wczasy": {
+    "name": "Jastarnia Wczasy",
+    "lat": 54.708305,
+    "lon": 18.654532
+  },
+  "jaszczow": {
+    "name": "Jaszczów",
+    "lat": 51.202395,
+    "lon": 22.91087
+  },
+  "jaslo": {
+    "name": "Jasło",
+    "lat": 49.738807,
+    "lon": 21.472515
+  },
+  "dylow rzadowy": {
+    "name": "Dylów Rządowy",
+    "lat": 51.141367,
+    "lon": 18.96652
+  },
+  "zurawica rozrzadowa": {
+    "name": "Żurawica Rozrządowa",
+    "lat": 49.829607,
+    "lon": 22.835783
+  },
+  "rzasawa": {
+    "name": "Rząsawa",
+    "lat": 50.883952,
+    "lon": 19.176589
+  },
+  "grudziadz rzadz": {
+    "name": "Grudziądz Rządz",
+    "lat": 53.451811,
+    "lon": 18.734275
+  },
+  "rzasnia urzad gminy": {
+    "name": "Rząśnia Urząd Gminy",
+    "lat": 51.216949,
+    "lon": 19.041922
+  },
+  "szydlowiec": {
+    "name": "Szydłowiec",
+    "lat": 51.207672,
+    "lon": 20.923013
+  },
+  "szydlow": {
+    "name": "Szydłów",
+    "lat": 50.60704,
+    "lon": 17.702205
+  },
+  "szydlow centrum": {
+    "name": "Szydłów Centrum",
+    "lat": 50.605332,
+    "lon": 17.71853
+  },
+  "szydlowo krajenskie": {
+    "name": "Szydłowo Krajeńskie",
+    "lat": 53.166898,
+    "lon": 16.606582
+  },
+  "szybowice": {
+    "name": "Szybowice",
+    "lat": 50.344168,
+    "lon": 17.484217
+  },
+  "sterkowiec": {
+    "name": "Sterkowiec",
+    "lat": 49.994191,
+    "lon": 20.679972
+  },
+  "lipowe pole": {
+    "name": "Lipowe Pole",
+    "lat": 51.154896,
+    "lon": 20.901026
+  },
+  "lipowa slaska": {
+    "name": "Lipowa Śląska",
+    "lat": 50.736745,
+    "lon": 17.427225
+  },
+  "lipowa tucholska": {
+    "name": "Lipowa Tucholska",
+    "lat": 53.753956,
+    "lon": 18.109084
+  },
+  "zawiercie borowe pole": {
+    "name": "Zawiercie Borowe Pole",
+    "lat": 50.510801,
+    "lon": 19.399054
+  },
+  "wroclaw psie pole": {
+    "name": "Wrocław Psie Pole",
+    "lat": 51.150572,
+    "lon": 17.119102
+  },
+  "stare pole": {
+    "name": "Stare Pole",
+    "lat": 54.053198,
+    "lon": 19.205283
+  },
+  "pleszew lipowa (nz)": {
+    "name": "Pleszew Lipowa (NŻ)",
+    "lat": 51.892488,
+    "lon": 17.775647
+  },
+  "lipno nowe": {
+    "name": "Lipno Nowe",
+    "lat": 51.919339,
+    "lon": 16.570616
+  },
+  "skarzysko-kamienna": {
+    "name": "Skarżysko-Kamienna",
+    "lat": 51.115892,
+    "lon": 20.881726
+  },
+  "skarzysko koscielne": {
+    "name": "Skarżysko Kościelne",
+    "lat": 51.12222,
+    "lon": 20.918699
+  },
+  "skarzysko milica": {
+    "name": "Skarżysko Milica",
+    "lat": 51.108134,
+    "lon": 20.850866
+  },
+  "kamienna karczma": {
+    "name": "Kamienna Karczma",
+    "lat": 53.88163,
+    "lon": 18.172746
+  },
+  "kamienna gora": {
+    "name": "Kamienna Góra",
+    "lat": 50.787219,
+    "lon": 16.025897
+  },
+  "kamienna nowa": {
+    "name": "Kamienna Nowa",
+    "lat": 53.691068,
+    "lon": 23.26269
+  },
+  "sopot kamienny potok": {
+    "name": "Sopot Kamienny Potok",
+    "lat": 54.457731,
+    "lon": 18.553466
+  },
+  "gora kalwaria": {
+    "name": "Góra Kalwaria",
+    "lat": 51.989482,
+    "lon": 21.193849
+  },
+  "gora slaska": {
+    "name": "Góra Śląska",
+    "lat": 51.67494,
+    "lon": 16.542417
+  },
+  "twarda gora": {
+    "name": "Twarda Góra",
+    "lat": 53.679687,
+    "lon": 18.669624
+  },
+  "zielona gora-": {
+    "name": "ZIELONA GÓRA-",
+    "lat": 51.939843,
+    "lon": 15.503875
+  },
+  "jelenia gora": {
+    "name": "Jelenia Góra",
+    "lat": 50.902569,
+    "lon": 15.755331
+  },
+  "zielona gora glowna": {
+    "name": "Zielona Góra Główna",
+    "lat": 51.947439,
+    "lon": 15.51371
+  },
+  "czarniecka gora": {
+    "name": "Czarniecka Góra",
+    "lat": 51.14366,
+    "lon": 20.518822
+  },
+  "radostowice": {
+    "name": "Radostowice",
+    "lat": 50.020718,
+    "lon": 18.888494
+  },
+  "radkowice": {
+    "name": "Radkowice",
+    "lat": 50.780702,
+    "lon": 20.52898
+  },
+  "konczyce": {
+    "name": "Kończyce",
+    "lat": 49.850723,
+    "lon": 18.625514
+  },
+  "dobryszyce kolo radomska": {
+    "name": "Dobryszyce koło Radomska",
+    "lat": 51.124324,
+    "lon": 19.444126
+  },
+  "radliczyce": {
+    "name": "Radliczyce",
+    "lat": 51.723482,
+    "lon": 18.35022
+  },
+  "rzeczyce slaskie": {
+    "name": "Rzeczyce Śląskie",
+    "lat": 50.3566,
+    "lon": 18.567534
+  },
+  "konskie": {
+    "name": "Końskie",
+    "lat": 51.190206,
+    "lon": 20.422656
+  },
+  "koluszki brzezinska/zeromskiego": {
+    "name": "Koluszki Brzezińska/Żeromskiego",
+    "lat": 51.747977,
+    "lon": 19.80774
+  },
+  "kamienczyce": {
+    "name": "Kamieńczyce",
+    "lat": 50.326711,
+    "lon": 20.005691
+  },
+  "grudziadz mniszek": {
+    "name": "Grudziądz Mniszek",
+    "lat": 53.432987,
+    "lon": 18.725277
+  },
+  "boronow": {
+    "name": "Boronów",
+    "lat": 50.66982,
+    "lon": 18.897609
+  },
+  "bronow": {
+    "name": "Bronów",
+    "lat": 51.79722,
+    "lon": 17.772906
+  },
+  "wieniawa": {
+    "name": "Wieniawa",
+    "lat": 51.363428,
+    "lon": 20.790521
+  },
+  "sieniawa": {
+    "name": "Sieniawa",
+    "lat": 49.538851,
+    "lon": 19.923503
+  },
+  "sieniawa zarska": {
+    "name": "Sieniawa Żarska",
+    "lat": 51.636457,
+    "lon": 15.060743
+  },
+  "szreniawa": {
+    "name": "Szreniawa",
+    "lat": 52.3173,
+    "lon": 16.798655
+  },
+  "jasienica mazowiecka": {
+    "name": "Jasienica Mazowiecka",
+    "lat": 52.415696,
+    "lon": 21.400044
+  },
+  "mienia": {
+    "name": "Mienia",
+    "lat": 52.149157,
+    "lon": 21.686872
+  },
+  "slawa wielkopolska": {
+    "name": "Sława Wielkopolska",
+    "lat": 52.634125,
+    "lon": 17.143984
+  },
+  "skrzynno": {
+    "name": "Skrzynno",
+    "lat": 51.365208,
+    "lon": 20.721538
+  },
+  "skrzynki": {
+    "name": "Skrzynki",
+    "lat": 51.602918,
+    "lon": 19.965824
+  },
+  "skrzynki bus": {
+    "name": "Skrzynki BUS",
+    "lat": 51.603206,
+    "lon": 19.966543
+  },
+  "suchowola skrzyzowanie": {
+    "name": "Suchowola Skrzyżowanie",
+    "lat": 51.196588,
+    "lon": 19.050749
+  },
+  "laziska skrzyzowanie": {
+    "name": "Łaziska Skrzyżowanie",
+    "lat": 51.549343,
+    "lon": 19.356185
+  },
+  "terenin skrzyzowanie": {
+    "name": "Terenin Skrzyżowanie",
+    "lat": 51.623639,
+    "lon": 19.33995
+  },
+  "jankow skrzyzowanie": {
+    "name": "Janków Skrzyżowanie",
+    "lat": 51.640664,
+    "lon": 19.815084
+  },
+  "sladkowice skrzyzowanie": {
+    "name": "Ślądkowice Skrzyżowanie",
+    "lat": 51.574764,
+    "lon": 19.313351
+  },
+  "skwierzyna": {
+    "name": "Skwierzyna",
+    "lat": 52.590437,
+    "lon": 15.499785
+  },
+  "przysucha": {
+    "name": "Przysucha",
+    "lat": 51.377793,
+    "lon": 20.65954
+  },
+  "przysieki": {
+    "name": "Przysieki",
+    "lat": 49.732677,
+    "lon": 21.395298
+  },
+  "przysieczyn": {
+    "name": "Przysieczyn",
+    "lat": 52.753691,
+    "lon": 17.183968
+  },
+  "przyszowice": {
+    "name": "Przyszowice",
+    "lat": 50.247543,
+    "lon": 18.736801
+  },
+  "przysieka stara": {
+    "name": "Przysieka Stara",
+    "lat": 52.03592,
+    "lon": 16.603984
+  },
+  "smogorzow przysuski": {
+    "name": "Smogorzów Przysuski",
+    "lat": 51.395025,
+    "lon": 20.604651
+  },
+  "przylek duzy": {
+    "name": "Przyłęk Duży",
+    "lat": 51.840818,
+    "lon": 19.917255
+  },
+  "przybowka": {
+    "name": "Przybówka",
+    "lat": 49.799062,
+    "lon": 21.646996
+  },
+  "przylubie": {
+    "name": "Przyłubie",
+    "lat": 53.050191,
+    "lon": 18.324142
+  },
+  "przytocko": {
+    "name": "Przytocko",
+    "lat": 54.12317,
+    "lon": 16.857759
+  },
+  "gorzow wielkopolski wieprzyce": {
+    "name": "Gorzów Wielkopolski Wieprzyce",
+    "lat": 52.717527,
+    "lon": 15.180911
+  },
+  "gorzow wielkopolski": {
+    "name": "Gorzów Wielkopolski",
+    "lat": 52.727757,
+    "lon": 15.229228
+  },
+  "gorzow chrzanowski": {
+    "name": "Gorzów Chrzanowski",
+    "lat": 50.073323,
+    "lon": 19.242156
+  },
+  "gorzow wielkopolski wschodni": {
+    "name": "Gorzów Wielkopolski Wschodni",
+    "lat": 52.730355,
+    "lon": 15.249849
+  },
+  "gorzow wielkopolski zamoscie": {
+    "name": "Gorzów Wielkopolski Zamoście",
+    "lat": 52.722651,
+    "lon": 15.239062
+  },
+  "gorzow wielkopolski zieleniec": {
+    "name": "Gorzów Wielkopolski Zieleniec",
+    "lat": 52.699576,
+    "lon": 15.262128
+  },
+  "gorzow wlkp.-": {
+    "name": "GORZÓW WLKP.-",
+    "lat": 52.731802,
+    "lon": 15.238712
+  },
+  "chorzow uniwersytet": {
+    "name": "Chorzów Uniwersytet",
+    "lat": 50.293235,
+    "lon": 18.941611
+  },
+  "remiszewice": {
+    "name": "Remiszewice",
+    "lat": 51.588176,
+    "lon": 19.731295
+  },
+  "budziszewice": {
+    "name": "Budziszewice",
+    "lat": 51.667497,
+    "lon": 19.934919
+  },
+  "budziszewice kosciol": {
+    "name": "Budziszewice Kościół",
+    "lat": 51.664944,
+    "lon": 19.934308
+  },
+  "budziszewice lesniczowka": {
+    "name": "Budziszewice Leśniczówka",
+    "lat": 51.659542,
+    "lon": 19.931575
+  },
+  "baszewice": {
+    "name": "Baszewice",
+    "lat": 53.862708,
+    "lon": 15.192417
+  },
+  "porszewice pos. 37": {
+    "name": "Porszewice pos. 37",
+    "lat": 51.714133,
+    "lon": 19.284217
+  },
+  "drzewica": {
+    "name": "Drzewica",
+    "lat": 51.436951,
+    "lon": 20.465588
+  },
+  "drzewce": {
+    "name": "Drzewce",
+    "lat": 52.269532,
+    "lon": 15.161791
+  },
+  "drzensko": {
+    "name": "Drzeńsko",
+    "lat": 52.369321,
+    "lon": 14.771659
+  },
+  "stare drzewce": {
+    "name": "Stare Drzewce",
+    "lat": 51.77659,
+    "lon": 16.196153
+  },
+  "dobrzejewice": {
+    "name": "Dobrzejewice",
+    "lat": 52.999042,
+    "lon": 18.82209
+  },
+  "niedrzwica koscielna": {
+    "name": "Niedrzwica Kościelna",
+    "lat": 51.082146,
+    "lon": 22.361144
+  },
+  "plociczno kolo suwalk": {
+    "name": "Płociczno koło Suwałk",
+    "lat": 54.038887,
+    "lon": 22.948876
+  },
+  "brochocin trzebnicki": {
+    "name": "Brochocin Trzebnicki",
+    "lat": 51.276089,
+    "lon": 17.094247
+  },
+  "plock": {
+    "name": "Płock",
+    "lat": 52.55084,
+    "lon": 19.716427
+  },
+  "plock radziwie": {
+    "name": "Płock Radziwie",
+    "lat": 52.525949,
+    "lon": 19.674151
+  },
+  "plock trzepowo": {
+    "name": "Płock Trzepowo",
+    "lat": 52.586824,
+    "lon": 19.73437
+  },
+  "wroclaw strachocin": {
+    "name": "Wrocław Strachocin",
+    "lat": 51.110355,
+    "lon": 17.144667
+  },
+  "pierwoszow milocin": {
+    "name": "Pierwoszów Miłocin",
+    "lat": 51.254586,
+    "lon": 17.099344
+  },
+  "blonie": {
+    "name": "Błonie",
+    "lat": 52.186507,
+    "lon": 20.60822
+  },
+  "bydgoszcz blonie": {
+    "name": "Bydgoszcz Błonie",
+    "lat": 53.1185,
+    "lon": 17.951746
+  },
+  "blotnica": {
+    "name": "Błotnica",
+    "lat": 51.992511,
+    "lon": 16.300481
+  },
+  "blotnica strzelecka": {
+    "name": "Błotnica Strzelecka",
+    "lat": 50.484705,
+    "lon": 18.40269
+  },
+  "stare jablonki": {
+    "name": "Stare Jabłonki",
+    "lat": 53.691463,
+    "lon": 20.096033
+  },
+  "poniec": {
+    "name": "Poniec",
+    "lat": 51.761785,
+    "lon": 16.806071
+  },
+  "slonice": {
+    "name": "Słonice",
+    "lat": 53.090993,
+    "lon": 15.517746
+  },
+  "witaszyce": {
+    "name": "Witaszyce",
+    "lat": 51.936221,
+    "lon": 17.561443
+  },
+  "gorzanow": {
+    "name": "Gorzanów",
+    "lat": 50.354191,
+    "lon": 16.640768
+  },
+  "zdunska wola": {
+    "name": "Zduńska Wola",
+    "lat": 51.611251,
+    "lon": 18.946573
+  },
+  "zdunska wola-": {
+    "name": "ZDUŃSKA WOLA-",
+    "lat": 51.611251,
+    "lon": 18.946573
+  },
+  "mecka wola": {
+    "name": "Męcka Wola",
+    "lat": 51.608941,
+    "lon": 18.844986
+  },
+  "stalowa wola-": {
+    "name": "STALOWA WOLA-",
+    "lat": 50.591344,
+    "lon": 22.041964
+  },
+  "seroki": {
+    "name": "Seroki",
+    "lat": 52.196323,
+    "lon": 20.467881
+  },
+  "serock": {
+    "name": "Serock",
+    "lat": 53.361083,
+    "lon": 18.090018
+  },
+  "szeroki bor": {
+    "name": "Szeroki Bór",
+    "lat": 53.639479,
+    "lon": 21.674305
+  },
+  "rokiciny": {
+    "name": "Rokiciny",
+    "lat": 51.667443,
+    "lon": 19.780727
+  },
+  "rokietnica": {
+    "name": "Rokietnica",
+    "lat": 52.511854,
+    "lon": 16.754239
+  },
+  "rokiciny bus": {
+    "name": "Rokiciny BUS",
+    "lat": 51.667236,
+    "lon": 19.781051
+  },
+  "zeromin bloki": {
+    "name": "Żeromin Bloki",
+    "lat": 51.603934,
+    "lon": 19.600017
+  },
+  "hermanow posterunek policji": {
+    "name": "Hermanów Posterunek Policji",
+    "lat": 51.640844,
+    "lon": 19.329675
+  },
+  "palecznica (nz)": {
+    "name": "Pałecznica (NŻ)",
+    "lat": 51.490347,
+    "lon": 22.658839
+  },
+  "charsznica": {
+    "name": "Charsznica",
+    "lat": 50.395874,
+    "lon": 19.942272
+  },
+  "belsznica": {
+    "name": "Bełsznica",
+    "lat": 49.97294,
+    "lon": 18.373052
+  },
+  "rosochatka": {
+    "name": "Rosochatka",
+    "lat": 53.705379,
+    "lon": 18.114316
+  },
+  "bogaczewo": {
+    "name": "Bogaczewo",
+    "lat": 54.100095,
+    "lon": 19.573139
+  },
+  "glowaczewo": {
+    "name": "Głowaczewo",
+    "lat": 54.130604,
+    "lon": 15.437427
+  },
+  "trebaczew park": {
+    "name": "Trębaczew Park",
+    "lat": 51.131839,
+    "lon": 18.927732
+  },
+  "trebaczew kosciol": {
+    "name": "Trębaczew Kościół",
+    "lat": 51.129079,
+    "lon": 18.918868
+  },
+  "trebaczew wyzwolenia/kolejowa": {
+    "name": "Trębaczew Wyzwolenia/Kolejowa",
+    "lat": 51.124432,
+    "lon": 18.904611
+  },
+  "kornelin": {
+    "name": "Kornelin",
+    "lat": 52.1831,
+    "lon": 20.206232
+  },
+  "kornatowo": {
+    "name": "Kornatowo",
+    "lat": 53.296378,
+    "lon": 18.647385
+  },
+  "kornica": {
+    "name": "Kornica",
+    "lat": 51.217668,
+    "lon": 20.404309
+  },
+  "kornik": {
+    "name": "Kórnik",
+    "lat": 52.281739,
+    "lon": 17.103874
+  },
+  "korzensko": {
+    "name": "Korzeńsko",
+    "lat": 51.544498,
+    "lon": 16.872375
+  },
+  "korzybie": {
+    "name": "Korzybie",
+    "lat": 54.296033,
+    "lon": 16.874209
+  },
+  "korzenica": {
+    "name": "Korzenica",
+    "lat": 50.056774,
+    "lon": 22.938763
+  },
+  "korsze": {
+    "name": "Korsze",
+    "lat": 54.172188,
+    "lon": 21.138161
+  },
+  "keszyce": {
+    "name": "Kęszyce",
+    "lat": 52.137813,
+    "lon": 20.147253
+  },
+  "soszyce": {
+    "name": "Soszyce",
+    "lat": 51.77357,
+    "lon": 20.183192
+  },
+  "oleszyce": {
+    "name": "Oleszyce",
+    "lat": 50.156878,
+    "lon": 23.036225
+  },
+  "pstroszyce": {
+    "name": "Pstroszyce",
+    "lat": 50.39831,
+    "lon": 20.008631
+  },
+  "makoszyce": {
+    "name": "Mąkoszyce",
+    "lat": 50.939883,
+    "lon": 17.630822
+  },
+  "jelcz miloszyce": {
+    "name": "Jelcz Miłoszyce",
+    "lat": 51.044536,
+    "lon": 17.306087
+  },
+  "skoroszyce": {
+    "name": "Skoroszyce",
+    "lat": 50.594122,
+    "lon": 17.375978
+  },
+  "wroclaw wojszyce": {
+    "name": "Wrocław Wojszyce",
+    "lat": 51.069723,
+    "lon": 17.037759
+  },
+  "niedzwiada lowicka": {
+    "name": "Niedźwiada Łowicka",
+    "lat": 52.140006,
+    "lon": 19.885739
+  },
+  "kamien lowicki": {
+    "name": "Kamień Łowicki",
+    "lat": 51.988718,
+    "lon": 19.753094
+  },
+  "jaslo nieglowice": {
+    "name": "Jasło Niegłowice",
+    "lat": 49.726411,
+    "lon": 21.452433
+  },
+  "lowicz przedmiescie": {
+    "name": "Łowicz Przedmieście",
+    "lat": 52.093037,
+    "lon": 19.946776
+  },
+  "lowicz-": {
+    "name": "ŁOWICZ-",
+    "lat": 52.105541,
+    "lon": 19.954686
+  },
+  "bednary": {
+    "name": "Bednary",
+    "lat": 52.105362,
+    "lon": 20.064921
+  },
+  "bedon": {
+    "name": "Bedoń",
+    "lat": 51.732049,
+    "lon": 19.642428
+  },
+  "bedon bus": {
+    "name": "Bedoń BUS",
+    "lat": 51.733451,
+    "lon": 19.644765
+  },
+  "bedon kosciol": {
+    "name": "Bedoń Kościół",
+    "lat": 51.73728,
+    "lon": 19.634814
+  },
+  "bedon ogrodowa sklep": {
+    "name": "Bedoń Ogrodowa Sklep",
+    "lat": 51.738026,
+    "lon": 19.638446
+  },
+  "bedon ogrodowa/brzezinska": {
+    "name": "Bedoń Ogrodowa/Brzezińska",
+    "lat": 51.736741,
+    "lon": 19.645565
+  },
+  "bedon brzezinska/slowianska": {
+    "name": "Bedoń Brzezińska/Słowiańska",
+    "lat": 51.737954,
+    "lon": 19.649386
+  },
+  "myslakow": {
+    "name": "Mysłaków",
+    "lat": 52.092129,
+    "lon": 20.014689
+  },
+  "myslakowice": {
+    "name": "Mysłakowice",
+    "lat": 50.845263,
+    "lon": 15.773767
+  },
+  "myslakowice orzel": {
+    "name": "Mysłakowice Orzeł",
+    "lat": 50.825891,
+    "lon": 15.787081
+  },
+  "myslowice brzeczkowice": {
+    "name": "Mysłowice Brzęczkowice",
+    "lat": 50.213474,
+    "lon": 19.147194
+  },
+  "myszkow-mrzyglod": {
+    "name": "Myszków-Mrzygłód",
+    "lat": 50.543594,
+    "lon": 19.377255
+  },
+  "myszkow nowa wies": {
+    "name": "Myszków Nowa Wieś",
+    "lat": 50.594724,
+    "lon": 19.291678
+  },
+  "myszkow swiatowit": {
+    "name": "Myszków Światowit",
+    "lat": 50.565608,
+    "lon": 19.359771
+  },
+  "tomaszow mazowiecki plac kosciuszki arkady": {
+    "name": "Tomaszów Mazowiecki Plac Kościuszki Arkady",
+    "lat": 51.531221,
+    "lon": 20.005682
+  },
+  "krakow bonarka": {
+    "name": "Kraków Bonarka",
+    "lat": 50.029285,
+    "lon": 19.945931
+  },
+  "szastarka": {
+    "name": "Szastarka",
+    "lat": 50.853461,
+    "lon": 22.331758
+  },
+  "starkowo": {
+    "name": "Starkowo",
+    "lat": 51.978398,
+    "lon": 16.31312
+  },
+  "swidnica przedmiescie": {
+    "name": "Świdnica Przedmieście",
+    "lat": 50.835015,
+    "lon": 16.504051
+  },
+  "zbaszyn przedmiescie": {
+    "name": "Zbąszyń Przedmieście",
+    "lat": 52.256947,
+    "lon": 15.926908
+  },
+  "grudziadz przedmiescie": {
+    "name": "Grudziądz Przedmieście",
+    "lat": 53.474868,
+    "lon": 18.748927
+  },
+  "nowa ruda przedmiescie (nz)": {
+    "name": "Nowa Ruda Przedmieście (NŻ)",
+    "lat": 50.588729,
+    "lon": 16.517193
+  },
+  "bystrzyca klodzka przedmiescie": {
+    "name": "Bystrzyca Kłodzka Przedmieście",
+    "lat": 50.285522,
+    "lon": 16.646989
+  },
+  "przedmoscie swiete": {
+    "name": "Przedmoście Święte",
+    "lat": 51.190368,
+    "lon": 16.665165
+  },
+  "jaskowice legnickie": {
+    "name": "Jaśkowice Legnickie",
+    "lat": 51.214944,
+    "lon": 16.312617
+  },
+  "jelcz-laskowice": {
+    "name": "Jelcz-Laskowice",
+    "lat": 51.036751,
+    "lon": 17.346053
+  },
+  "jaworzno ciezkowice": {
+    "name": "Jaworzno Ciężkowice",
+    "lat": 50.211595,
+    "lon": 19.337972
+  },
+  "cikowice": {
+    "name": "Cikowice",
+    "lat": 49.984087,
+    "lon": 20.383598
+  },
+  "rusinowice": {
+    "name": "Rusinowice",
+    "lat": 50.649118,
+    "lon": 18.763229
+  },
+  "tychy": {
+    "name": "Tychy",
+    "lat": 50.136194,
+    "lon": 18.964093
+  },
+  "wegliniec": {
+    "name": "Węgliniec",
+    "lat": 51.290103,
+    "lon": 15.223088
+  },
+  "zlotniki kutnowskie": {
+    "name": "Złotniki Kutnowskie",
+    "lat": 52.22543,
+    "lon": 19.489791
+  },
+  "zlotniki kujawskie": {
+    "name": "Złotniki Kujawskie",
+    "lat": 52.902165,
+    "lon": 18.149194
+  },
+  "nowe kutnowskie": {
+    "name": "Nowe Kutnowskie",
+    "lat": 52.237728,
+    "lon": 19.228358
+  },
+  "zlotniki grzybowe": {
+    "name": "Złotniki Grzybowe",
+    "lat": 52.48423,
+    "lon": 16.843951
+  },
+  "zlotniki": {
+    "name": "Złotniki",
+    "lat": 52.49606,
+    "lon": 16.835834
+  },
+  "zakrzewo zlotowskie": {
+    "name": "Zakrzewo Złotowskie",
+    "lat": 53.416717,
+    "lon": 17.141593
+  },
+  "kanie helenowskie": {
+    "name": "Kanie Helenowskie",
+    "lat": 52.131628,
+    "lon": 20.77435
+  },
+  "kolonowskie": {
+    "name": "Kolonowskie",
+    "lat": 50.652031,
+    "lon": 18.387894
+  },
+  "skleczki": {
+    "name": "Sklęczki",
+    "lat": 52.225637,
+    "lon": 19.407342
+  },
+  "goleczewo": {
+    "name": "Golęczewo",
+    "lat": 52.535145,
+    "lon": 16.827977
+  },
+  "sliwiczki": {
+    "name": "Śliwiczki",
+    "lat": 53.686546,
+    "lon": 18.193142
+  },
+  "tuczki": {
+    "name": "Tuczki",
+    "lat": 53.353136,
+    "lon": 19.953014
+  },
+  "wytrzyszczki 5": {
+    "name": "Wytrzyszczki 5",
+    "lat": 51.946217,
+    "lon": 19.234327
+  },
+  "wytrzyszczki 20": {
+    "name": "Wytrzyszczki 20",
+    "lat": 51.950585,
+    "lon": 19.244107
+  },
+  "prusinowiczki/zalew": {
+    "name": "Prusinowiczki/Zalew",
+    "lat": 51.72821,
+    "lon": 19.24479
+  },
+  "bialystok bacieczki": {
+    "name": "Białystok Bacieczki",
+    "lat": 53.151149,
+    "lon": 23.071345
+  },
+  "kutno azory": {
+    "name": "Kutno Azory",
+    "lat": 52.261261,
+    "lon": 19.321288
+  },
+  "gostynin": {
+    "name": "Gostynin",
+    "lat": 52.43283,
+    "lon": 19.475948
+  },
+  "prostynia": {
+    "name": "Prostynia",
+    "lat": 53.305215,
+    "lon": 15.773983
+  },
+  "pustynia": {
+    "name": "Pustynia",
+    "lat": 50.071094,
+    "lon": 21.45077
+  },
+  "goszcza": {
+    "name": "Goszcza",
+    "lat": 50.183675,
+    "lon": 20.061245
+  },
+  "goszczowice": {
+    "name": "Goszczowice",
+    "lat": 50.573141,
+    "lon": 17.622165
+  },
+  "gdynia-": {
+    "name": "GDYNIA-",
+    "lat": 54.541528,
+    "lon": 18.473552
+  },
+  "prostyn": {
+    "name": "Prostyń",
+    "lat": 52.659699,
+    "lon": 21.961501
+  },
+  "lack": {
+    "name": "Łąck",
+    "lat": 52.487035,
+    "lon": 19.595567
+  },
+  "laczna": {
+    "name": "Łączna",
+    "lat": 50.992164,
+    "lon": 20.79996
+  },
+  "lodz-": {
+    "name": "ŁÓDŹ-",
+    "lat": 51.859659,
+    "lon": 19.762066
+  },
+  "lomza": {
+    "name": "Łomża",
+    "lat": 53.171311,
+    "lon": 22.063852
+  },
+  "lapy": {
+    "name": "Łapy",
+    "lat": 52.990215,
+    "lon": 22.884325
+  },
+  "lancut": {
+    "name": "Łańcut",
+    "lat": 50.081431,
+    "lon": 22.22751
+  },
+  "lochow": {
+    "name": "Łochów",
+    "lat": 52.533778,
+    "lon": 21.687959
+  },
+  "proboszczewice plockie": {
+    "name": "Proboszczewice Płockie",
+    "lat": 52.658558,
+    "lon": 19.714674
+  },
+  "plonsk": {
+    "name": "Płońsk",
+    "lat": 52.616093,
+    "lon": 20.366293
+  },
+  "ploty": {
+    "name": "Płoty",
+    "lat": 53.805087,
+    "lon": 15.263405
+  },
+  "glogow krzepow": {
+    "name": "Głogów Krzepów",
+    "lat": 51.64408,
+    "lon": 16.134424
+  },
+  "gdansk wrzeszcz": {
+    "name": "Gdańsk Wrzeszcz",
+    "lat": 54.381862,
+    "lon": 18.605432
+  },
+  "sierpc": {
+    "name": "Sierpc",
+    "lat": 52.84788,
+    "lon": 19.653557
+  },
+  "sierpow": {
+    "name": "Sierpów",
+    "lat": 52.018643,
+    "lon": 19.222218
+  },
+  "sierakowek": {
+    "name": "Sierakówek",
+    "lat": 52.372449,
+    "lon": 19.421338
+  },
+  "sieradz meka": {
+    "name": "Sieradz Męka",
+    "lat": 51.614838,
+    "lon": 18.778061
+  },
+  "sieradz warta": {
+    "name": "Sieradz Warta",
+    "lat": 51.603035,
+    "lon": 18.730616
+  },
+  "sierakow slaski": {
+    "name": "Sieraków Śląski",
+    "lat": 50.799076,
+    "lon": 18.593405
+  },
+  "siewierz": {
+    "name": "Siewierz",
+    "lat": 50.479375,
+    "lon": 19.238003
+  },
+  "zabki": {
+    "name": "Ząbki",
+    "lat": 52.292499,
+    "lon": 21.113531
+  },
+  "zabrowo": {
+    "name": "Ząbrowo",
+    "lat": 53.636467,
+    "lon": 19.461439
+  },
+  "trabki": {
+    "name": "Trąbki",
+    "lat": 53.395952,
+    "lon": 15.239017
+  },
+  "zielonka bankowa": {
+    "name": "Zielonka Bankowa",
+    "lat": 52.293946,
+    "lon": 21.151142
+  },
+  "zielonka paslecka": {
+    "name": "Zielonka Pasłęcka",
+    "lat": 53.981869,
+    "lon": 19.700444
+  },
+  "zielonka pomorska": {
+    "name": "Zielonka Pomorska",
+    "lat": 53.577444,
+    "lon": 18.109471
+  },
+  "zielonczyn": {
+    "name": "Zielonczyn",
+    "lat": 53.15114,
+    "lon": 17.807298
+  },
+  "zielone wzgorza": {
+    "name": "Zielone Wzgórza",
+    "lat": 52.565016,
+    "lon": 17.008238
+  },
+  "zielona gora przylep": {
+    "name": "Zielona Góra Przylep",
+    "lat": 51.977571,
+    "lon": 15.438659
+  },
+  "kobylka ossow": {
+    "name": "Kobyłka Ossów",
+    "lat": 52.325678,
+    "lon": 21.189804
+  },
+  "kobylka": {
+    "name": "Kobyłka",
+    "lat": 52.335575,
+    "lon": 21.21288
+  },
+  "kobylnica": {
+    "name": "Kobylnica",
+    "lat": 52.445522,
+    "lon": 17.079064
+  },
+  "kobylnica slupska": {
+    "name": "Kobylnica Słupska",
+    "lat": 54.44253,
+    "lon": 16.987338
+  },
+  "kobylany": {
+    "name": "Kobylany",
+    "lat": 52.038014,
+    "lon": 23.562058
+  },
+  "kobylec": {
+    "name": "Kobylec",
+    "lat": 52.849489,
+    "lon": 17.202198
+  },
+  "kobylin": {
+    "name": "Kobylin",
+    "lat": 51.720012,
+    "lon": 17.223647
+  },
+  "kobior": {
+    "name": "Kobiór",
+    "lat": 50.065547,
+    "lon": 18.923264
+  },
+  "kobierzyce": {
+    "name": "Kobierzyce",
+    "lat": 50.974015,
+    "lon": 16.926185
+  },
+  "wolomin": {
+    "name": "Wołomin",
+    "lat": 52.346308,
+    "lon": 21.237537
+  },
+  "wolomin sloneczna": {
+    "name": "Wołomin Słoneczna",
+    "lat": 52.354489,
+    "lon": 21.255911
+  },
+  "wolowno": {
+    "name": "Wołowno",
+    "lat": 53.81769,
+    "lon": 20.198069
+  },
+  "wolczyn": {
+    "name": "Wołczyn",
+    "lat": 51.013586,
+    "lon": 18.046097
+  },
+  "malowice wolowskie": {
+    "name": "Małowice Wołowskie",
+    "lat": 51.404446,
+    "lon": 16.471402
+  },
+  "chelmek wolowski": {
+    "name": "Chełmek Wołowski",
+    "lat": 51.456331,
+    "lon": 16.359343
+  },
+  "malomice": {
+    "name": "Małomice",
+    "lat": 51.549577,
+    "lon": 15.447117
+  },
+  "otomino": {
+    "name": "Otomino",
+    "lat": 54.331109,
+    "lon": 18.375273
+  },
+  "lask narutowicza/sloneczna": {
+    "name": "Łask Narutowicza/Słoneczna",
+    "lat": 51.583484,
+    "lon": 19.131643
+  },
+  "lodz fabryczna": {
+    "name": "Łódź Fabryczna",
+    "lat": 51.768751,
+    "lon": 19.467678
+  },
+  "zagosciniec": {
+    "name": "Zagościniec",
+    "lat": 52.365339,
+    "lon": 21.282123
+  },
+  "zagrody kosciol": {
+    "name": "Zagrody Kościół",
+    "lat": 51.0782,
+    "lon": 23.190309
+  },
+  "trzciniec": {
+    "name": "Trzciniec",
+    "lat": 53.085455,
+    "lon": 17.94833
+  },
+  "zagorze slaskie": {
+    "name": "Zagórze Śląskie",
+    "lat": 50.753483,
+    "lon": 16.403516
+  },
+  "zagorz": {
+    "name": "Zagórz",
+    "lat": 49.513367,
+    "lon": 22.264555
+  },
+  "goscicino wejherowskie": {
+    "name": "Gościcino Wejherowskie",
+    "lat": 54.605747,
+    "lon": 18.161347
+  },
+  "gorlice zagorzany": {
+    "name": "Gorlice Zagórzany",
+    "lat": 49.693852,
+    "lon": 21.194982
+  },
+  "gosciszewo": {
+    "name": "Gościszewo",
+    "lat": 53.9743,
+    "lon": 19.017201
+  },
+  "rybnik niedobczyce": {
+    "name": "Rybnik Niedobczyce",
+    "lat": 50.066293,
+    "lon": 18.494847
+  },
+  "dobron": {
+    "name": "Dobroń",
+    "lat": 51.629886,
+    "lon": 19.242624
+  },
+  "dobrzyn": {
+    "name": "Dobrzyń",
+    "lat": 53.436259,
+    "lon": 20.38402
+  },
+  "dobrynka": {
+    "name": "Dobrynka",
+    "lat": 51.998606,
+    "lon": 23.442861
+  },
+  "klembow": {
+    "name": "Klembów",
+    "lat": 52.396297,
+    "lon": 21.353983
+  },
+  "klementowice": {
+    "name": "Klementowice",
+    "lat": 51.354888,
+    "lon": 22.124017
+  },
+  "klemensow": {
+    "name": "Klemensów",
+    "lat": 50.697867,
+    "lon": 23.038777
+  },
+  "klepacze": {
+    "name": "Klepacze",
+    "lat": 53.102984,
+    "lon": 23.081045
+  },
+  "klewki": {
+    "name": "Klewki",
+    "lat": 53.736023,
+    "lon": 20.568515
+  },
+  "kleszczele": {
+    "name": "Kleszczele",
+    "lat": 52.560782,
+    "lon": 23.330163
+  },
+  "klecza dolna": {
+    "name": "Klecza Dolna",
+    "lat": 49.878464,
+    "lon": 19.534243
+  },
+  "klecza gorna": {
+    "name": "Klecza Górna",
+    "lat": 49.865376,
+    "lon": 19.569202
+  },
+  "kalembina": {
+    "name": "Kalembina",
+    "lat": 49.869268,
+    "lon": 21.684508
+  },
+  "jasienica dolna": {
+    "name": "Jasienica Dolna",
+    "lat": 50.504913,
+    "lon": 17.504434
+  },
+  "tluszcz": {
+    "name": "Tłuszcz",
+    "lat": 52.430717,
+    "lon": 21.434661
+  },
+  "juszczyn": {
+    "name": "Juszczyn",
+    "lat": 49.706608,
+    "lon": 19.692363
+  },
+  "puszczykowo": {
+    "name": "Puszczykowo",
+    "lat": 52.29471,
+    "lon": 16.870658
+  },
+  "puszczykowko": {
+    "name": "Puszczykówko",
+    "lat": 52.27248,
+    "lon": 16.863593
+  },
+  "chruszczobrod": {
+    "name": "Chruszczobród",
+    "lat": 50.399658,
+    "lon": 19.328372
+  },
+  "szczecin trzebusz": {
+    "name": "Szczecin Trzebusz",
+    "lat": 53.411881,
+    "lon": 14.713589
+  },
+  "chrzastowice": {
+    "name": "Chrząstowice",
+    "lat": 50.660337,
+    "lon": 18.07346
+  },
+  "chrzastawa mala": {
+    "name": "Chrząstawa Mała",
+    "lat": 51.073319,
+    "lon": 17.276332
+  },
+  "chrzastow wielki": {
+    "name": "Chrząstów Wielki",
+    "lat": 51.956599,
+    "lon": 19.180517
+  },
+  "chrzastowice olkuskie": {
+    "name": "Chrząstowice Olkuskie",
+    "lat": 50.342109,
+    "lon": 19.684156
+  },
+  "mokra wies": {
+    "name": "Mokra Wieś",
+    "lat": 52.455734,
+    "lon": 21.496642
+  },
+  "mokra-": {
+    "name": "MOKRA-",
+    "lat": 51.978964,
+    "lon": 20.099781
+  },
+  "mokra": {
+    "name": "Mokra",
+    "lat": 51.975548,
+    "lon": 20.10584
+  },
+  "glinnik wies": {
+    "name": "Glinnik Wieś",
+    "lat": 51.882492,
+    "lon": 19.481251
+  },
+  "mokre (nz)": {
+    "name": "Mokre (NŻ)",
+    "lat": 50.707449,
+    "lon": 23.203828
+  },
+  "nedza wies": {
+    "name": "Nędza Wieś",
+    "lat": 50.164608,
+    "lon": 18.311629
+  },
+  "belchow": {
+    "name": "Bełchów",
+    "lat": 52.025861,
+    "lon": 20.03309
+  },
+  "belchow-": {
+    "name": "BEŁCHÓW-",
+    "lat": 52.025825,
+    "lon": 20.03309
+  },
+  "budachow": {
+    "name": "Budachów",
+    "lat": 52.153283,
+    "lon": 15.081535
+  },
+  "rzochow": {
+    "name": "Rzochów",
+    "lat": 50.238257,
+    "lon": 21.496561
+  },
+  "surochow": {
+    "name": "Surochów",
+    "lat": 50.013122,
+    "lon": 22.769263
+  },
+  "wroclaw brochow": {
+    "name": "Wrocław Brochów",
+    "lat": 51.064312,
+    "lon": 17.084646
+  },
+  "tuchow": {
+    "name": "Tuchów",
+    "lat": 49.892208,
+    "lon": 21.056683
+  },
+  "ostrowek wegrowski": {
+    "name": "Ostrówek Węgrowski",
+    "lat": 52.559766,
+    "lon": 21.751909
+  },
+  "ostrow wielkopolski gorzyce": {
+    "name": "Ostrów Wielkopolski Gorzyce",
+    "lat": 51.647676,
+    "lon": 17.730315
+  },
+  "ostrow k/radymna": {
+    "name": "Ostrów k/Radymna",
+    "lat": 49.956427,
+    "lon": 22.77747
+  },
+  "ostrowki kolo chodziezy": {
+    "name": "Ostrówki koło Chodzieży",
+    "lat": 52.933888,
+    "lon": 16.926364
+  },
+  "sadowne wegrowskie": {
+    "name": "Sadowne Węgrowskie",
+    "lat": 52.60776,
+    "lon": 21.86377
+  },
+  "sosnie ostrowskie": {
+    "name": "Sośnie Ostrowskie",
+    "lat": 51.47164,
+    "lon": 17.639425
+  },
+  "ostrowie biebrzanskie": {
+    "name": "Ostrowie Biebrzańskie",
+    "lat": 53.719447,
+    "lon": 23.244037
+  },
+  "ostrowiec swietokrzyski": {
+    "name": "Ostrowiec Świętokrzyski",
+    "lat": 50.933896,
+    "lon": 21.376708
+  },
+  "ostrowite kolo jablonowa": {
+    "name": "Ostrowite koło Jabłonowa",
+    "lat": 53.433958,
+    "lon": 19.26809
+  },
+  "topor": {
+    "name": "Topór",
+    "lat": 52.584837,
+    "lon": 21.813017
+  },
+  "topola-osiedle": {
+    "name": "Topola-Osiedle",
+    "lat": 51.612852,
+    "lon": 17.761921
+  },
+  "sopot": {
+    "name": "Sopot",
+    "lat": 54.440166,
+    "lon": 18.56232
+  },
+  "sopot-": {
+    "name": "SOPOT-",
+    "lat": 54.441119,
+    "lon": 18.562356
+  },
+  "opole-": {
+    "name": "OPOLE-",
+    "lat": 50.670396,
+    "lon": 17.921003
+  },
+  "opole glowne": {
+    "name": "Opole Główne",
+    "lat": 50.661514,
+    "lon": 17.925866
+  },
+  "sadowice wroclawskie": {
+    "name": "Sadowice Wrocławskie",
+    "lat": 51.05606,
+    "lon": 16.824993
+  },
+  "rydzynki komarowa/sadowa": {
+    "name": "Rydzynki Komarowa/Sadowa",
+    "lat": 51.616384,
+    "lon": 19.465655
+  },
+  "zelow pl. dabrowskiego": {
+    "name": "Zelów Pl. Dąbrowskiego",
+    "lat": 51.464539,
+    "lon": 19.219162
+  },
+  "czarnocin poniatowskiego/glowna": {
+    "name": "Czarnocin Poniatowskiego/Główna",
+    "lat": 51.591206,
+    "lon": 19.683545
+  },
+  "szczukowskie gorki": {
+    "name": "Szczukowskie Górki",
+    "lat": 50.883449,
+    "lon": 20.52356
+  },
+  "prostki": {
+    "name": "Prostki",
+    "lat": 53.696192,
+    "lon": 22.431421
+  },
+  "proszowka (nz)": {
+    "name": "Proszówka (NŻ)",
+    "lat": 51.008983,
+    "lon": 15.42326
+  },
+  "jarosty": {
+    "name": "Jarosty",
+    "lat": 51.461392,
+    "lon": 19.693145
+  },
+  "promno": {
+    "name": "Promno",
+    "lat": 52.471169,
+    "lon": 17.213336
+  },
+  "krostkowo": {
+    "name": "Krostkowo",
+    "lat": 53.108045,
+    "lon": 17.208401
+  },
+  "malkinia": {
+    "name": "Małkinia",
+    "lat": 52.693795,
+    "lon": 22.033523
+  },
+  "miekinia": {
+    "name": "Miękinia",
+    "lat": 51.188372,
+    "lon": 16.737915
+  },
+  "lodz retkinia": {
+    "name": "Łódź Retkinia",
+    "lat": 51.74084,
+    "lon": 19.408987
+  },
+  "pelkinie": {
+    "name": "Pełkinie",
+    "lat": 50.047066,
+    "lon": 22.612716
+  },
+  "malczew 8": {
+    "name": "Małczew 8",
+    "lat": 51.78246,
+    "lon": 19.712202
+  },
+  "maldyty": {
+    "name": "Małdyty",
+    "lat": 53.920868,
+    "lon": 19.736437
+  },
+  "male gacno": {
+    "name": "Małe Gacno",
+    "lat": 53.60834,
+    "lon": 18.109309
+  },
+  "malogoszcz": {
+    "name": "Małogoszcz",
+    "lat": 50.850036,
+    "lon": 20.272572
+  },
+  "zareby koscielne": {
+    "name": "Zaręby Kościelne",
+    "lat": 52.731613,
+    "lon": 22.142202
+  },
+  "kulesze koscielne": {
+    "name": "Kulesze Kościelne",
+    "lat": 53.019744,
+    "lon": 22.520289
+  },
+  "zawidz koscielny": {
+    "name": "Zawidz Kościelny",
+    "lat": 52.82395,
+    "lon": 19.878728
+  },
+  "jedlnia koscielna": {
+    "name": "Jedlnia Kościelna",
+    "lat": 51.455504,
+    "lon": 21.408485
+  },
+  "cienin koscielny": {
+    "name": "Cienin Kościelny",
+    "lat": 52.269963,
+    "lon": 18.010985
+  },
+  "jablon koscielna": {
+    "name": "Jabłoń Kościelna",
+    "lat": 52.907316,
+    "lon": 22.647666
+  },
+  "nowa wies koscielna": {
+    "name": "Nowa Wieś Kościelna",
+    "lat": 53.083748,
+    "lon": 21.416494
+  },
+  "krakow koscielniki": {
+    "name": "Kraków Kościelniki",
+    "lat": 50.088281,
+    "lon": 20.168989
+  },
+  "kietlanka": {
+    "name": "Kietlanka",
+    "lat": 52.744692,
+    "lon": 22.180559
+  },
+  "krosno polanka": {
+    "name": "Krosno Polanka",
+    "lat": 49.702158,
+    "lon": 21.721579
+  },
+  "kielce-": {
+    "name": "KIELCE-",
+    "lat": 50.869561,
+    "lon": 20.625246
+  },
+  "kielce glowne": {
+    "name": "Kielce Główne",
+    "lat": 50.874208,
+    "lon": 20.618117
+  },
+  "orlanka": {
+    "name": "Orlanka",
+    "lat": 52.726597,
+    "lon": 23.350362
+  },
+  "kiekrz": {
+    "name": "Kiekrz",
+    "lat": 52.475681,
+    "lon": 16.789971
+  },
+  "kielce slowik": {
+    "name": "Kielce Słowik",
+    "lat": 50.833361,
+    "lon": 20.538743
+  },
+  "kielce bialogon": {
+    "name": "Kielce Białogon",
+    "lat": 50.854881,
+    "lon": 20.573468
+  },
+  "kielce herbskie": {
+    "name": "Kielce Herbskie",
+    "lat": 50.886541,
+    "lon": 20.603968
+  },
+  "szulborze wielkie": {
+    "name": "Szulborze Wielkie",
+    "lat": 52.760037,
+    "lon": 22.228391
+  },
+  "sterlawki wielkie": {
+    "name": "Sterławki Wielkie",
+    "lat": 54.015075,
+    "lon": 21.57368
+  },
+  "solniki wielkie (nz)": {
+    "name": "Solniki Wielkie (NŻ)",
+    "lat": 51.15406,
+    "lon": 17.493476
+  },
+  "czyzew": {
+    "name": "Czyżew",
+    "lat": 52.799311,
+    "lon": 22.341053
+  },
+  "czyzowice": {
+    "name": "Czyżowice",
+    "lat": 49.97437,
+    "lon": 18.426089
+  },
+  "grzegorzewo": {
+    "name": "Grzegorzewo",
+    "lat": 52.48494,
+    "lon": 21.428845
+  },
+  "grzedzice": {
+    "name": "Grzędzice",
+    "lat": 53.358134,
+    "lon": 14.973215
+  },
+  "grzeska": {
+    "name": "Grzęska",
+    "lat": 50.079975,
+    "lon": 22.452843
+  },
+  "grzybno": {
+    "name": "Grzybno",
+    "lat": 53.203493,
+    "lon": 18.445991
+  },
+  "grzywna": {
+    "name": "Grzywna",
+    "lat": 53.1546,
+    "lon": 18.616885
+  },
+  "grzmiaca": {
+    "name": "Grzmiąca",
+    "lat": 53.832513,
+    "lon": 16.419633
+  },
+  "pasieki": {
+    "name": "Pasieki",
+    "lat": 52.854064,
+    "lon": 21.560412
+  },
+  "pasikurowice": {
+    "name": "Pasikurowice",
+    "lat": 51.208634,
+    "lon": 17.109313
+  },
+  "zasieki": {
+    "name": "Zasieki",
+    "lat": 51.735509,
+    "lon": 14.668589
+  },
+  "paslek": {
+    "name": "Pasłęk",
+    "lat": 54.059212,
+    "lon": 19.655157
+  },
+  "pasym": {
+    "name": "Pasym",
+    "lat": 53.631667,
+    "lon": 20.765612
+  },
+  "pila podlasie": {
+    "name": "Piła Podlasie",
+    "lat": 53.163203,
+    "lon": 16.77744
+  },
+  "scieki": {
+    "name": "Ścieki",
+    "lat": 51.771385,
+    "lon": 20.220372
+  },
+  "goworowo": {
+    "name": "Goworowo",
+    "lat": 52.921106,
+    "lon": 21.581914
+  },
+  "worowo": {
+    "name": "Worowo",
+    "lat": 53.691616,
+    "lon": 15.631936
+  },
+  "gorowo": {
+    "name": "Górowo",
+    "lat": 53.960097,
+    "lon": 20.984329
+  },
+  "kaczorowo": {
+    "name": "Kaczorowo",
+    "lat": 52.726768,
+    "lon": 20.173061
+  },
+  "samborowo": {
+    "name": "Samborowo",
+    "lat": 53.671516,
+    "lon": 19.820936
+  },
+  "rogow osobowy waskotorowy": {
+    "name": "Rogów Osobowy Wąskotorowy",
+    "lat": 51.816772,
+    "lon": 19.885362
+  },
+  "rogow towarowy waskotorowy": {
+    "name": "Rogów Towarowy Wąskotorowy",
+    "lat": 51.81305,
+    "lon": 19.881056
+  },
+  "komorowo zulawskie": {
+    "name": "Komorowo Żuławskie",
+    "lat": 54.104509,
+    "lon": 19.510547
+  },
+  "potegowo": {
+    "name": "Potęgowo",
+    "lat": 54.485301,
+    "lon": 17.485107
+  },
+  "gierwaty": {
+    "name": "Gierwaty",
+    "lat": 52.992498,
+    "lon": 21.603982
+  },
+  "gieraltow (nz)": {
+    "name": "Gierałtów (NŻ)",
+    "lat": 51.210638,
+    "lon": 15.284404
+  },
+  "gieraltow wykroty": {
+    "name": "Gierałtów Wykroty",
+    "lat": 51.19177,
+    "lon": 15.299964
+  },
+  "zgierz": {
+    "name": "Zgierz",
+    "lat": 51.849556,
+    "lon": 19.425752
+  },
+  "zgierz rudunki": {
+    "name": "Zgierz Rudunki",
+    "lat": 51.860882,
+    "lon": 19.436908
+  },
+  "zgierz polnoc": {
+    "name": "Zgierz Północ",
+    "lat": 51.869053,
+    "lon": 19.384177
+  },
+  "zgierz jaracza": {
+    "name": "Zgierz Jaracza",
+    "lat": 51.863902,
+    "lon": 19.42221
+  },
+  "wegierska gorka": {
+    "name": "Węgierska Górka",
+    "lat": 49.603718,
+    "lon": 19.118995
+  },
+  "zgierz kontrewers": {
+    "name": "Zgierz Kontrewers",
+    "lat": 51.864756,
+    "lon": 19.339689
+  },
+  "jedlicze kolo zgierza": {
+    "name": "Jedlicze koło Zgierza",
+    "lat": 51.868864,
+    "lon": 19.321513
+  },
+  "ostroleka": {
+    "name": "Ostrołęka",
+    "lat": 53.056133,
+    "lon": 21.617142
+  },
+  "ostromecko": {
+    "name": "Ostromecko",
+    "lat": 53.143768,
+    "lon": 18.214599
+  },
+  "ostroda": {
+    "name": "Ostróda",
+    "lat": 53.699652,
+    "lon": 19.951288
+  },
+  "ostrowy": {
+    "name": "Ostrowy",
+    "lat": 52.299331,
+    "lon": 19.19081
+  },
+  "granowo": {
+    "name": "Granowo",
+    "lat": 52.225664,
+    "lon": 16.530821
+  },
+  "wroclaw grabiszyn": {
+    "name": "Wrocław Grabiszyn",
+    "lat": 51.097158,
+    "lon": 16.97629
+  },
+  "jasien brzeski": {
+    "name": "Jasień Brzeski",
+    "lat": 49.986928,
+    "lon": 20.558851
+  },
+  "gajowka - parcel": {
+    "name": "Gajówka - Parcel",
+    "lat": 51.885926,
+    "lon": 19.133558
+  },
+  "olszewka": {
+    "name": "Olszewka",
+    "lat": 53.213408,
+    "lon": 21.06089
+  },
+  "olsztyn-": {
+    "name": "OLSZTYN-",
+    "lat": 53.784133,
+    "lon": 20.485931
+  },
+  "olsztynek": {
+    "name": "Olsztynek",
+    "lat": 53.584977,
+    "lon": 20.295405
+  },
+  "olszanka": {
+    "name": "Olszanka",
+    "lat": 50.793593,
+    "lon": 17.477583
+  },
+  "olsztyn glowny": {
+    "name": "Olsztyn Główny",
+    "lat": 53.785841,
+    "lon": 20.497401
+  },
+  "olsztyn zachodni": {
+    "name": "Olsztyn Zachodni",
+    "lat": 53.778056,
+    "lon": 20.467089
+  },
+  "olsztyn dajtki": {
+    "name": "Olsztyn Dajtki",
+    "lat": 53.765373,
+    "lon": 20.437928
+  },
+  "olsztyn likusy": {
+    "name": "Olsztyn Likusy",
+    "lat": 53.78629,
+    "lon": 20.447601
+  },
+  "raszujka": {
+    "name": "Raszujka",
+    "lat": 53.245589,
+    "lon": 21.004851
+  },
+  "raszowka": {
+    "name": "Raszówka",
+    "lat": 51.306355,
+    "lon": 16.181626
+  },
+  "raszowa": {
+    "name": "Raszowa",
+    "lat": 50.387901,
+    "lon": 18.16088
+  },
+  "ograszka": {
+    "name": "Ograszka",
+    "lat": 52.904826,
+    "lon": 19.028519
+  },
+  "krosno turaszowka": {
+    "name": "Krosno Turaszówka",
+    "lat": 49.709242,
+    "lon": 21.69863
+  },
+  "kraszew rokicinska/azaliowa": {
+    "name": "Kraszew Rokicińska/Azaliowa",
+    "lat": 51.719374,
+    "lon": 19.646563
+  },
+  "kraszew rokicinska/ekologiczna": {
+    "name": "Kraszew Rokicińska/Ekologiczna",
+    "lat": 51.710232,
+    "lon": 19.653476
+  },
+  "kalisz kaszubski": {
+    "name": "Kalisz Kaszubski",
+    "lat": 54.04456,
+    "lon": 17.786344
+  },
+  "golubie kaszubskie": {
+    "name": "Gołubie Kaszubskie",
+    "lat": 54.212811,
+    "lon": 18.037089
+  },
+  "chorzelow": {
+    "name": "Chorzelów",
+    "lat": 50.34166,
+    "lon": 21.45166
+  },
+  "chorzew siemkowice": {
+    "name": "Chorzew Siemkowice",
+    "lat": 51.210261,
+    "lon": 18.9418
+  },
+  "chorzow miasto": {
+    "name": "Chorzów Miasto",
+    "lat": 50.298728,
+    "lon": 18.949647
+  },
+  "chorzow stary": {
+    "name": "Chorzów Stary",
+    "lat": 50.315582,
+    "lon": 18.958637
+  },
+  "zgorzelec": {
+    "name": "Zgorzelec",
+    "lat": 51.140028,
+    "lon": 15.003545
+  },
+  "zgorzelec miasto": {
+    "name": "Zgorzelec Miasto",
+    "lat": 51.153026,
+    "lon": 15.02013
+  },
+  "mostki": {
+    "name": "Mostki",
+    "lat": 52.268857,
+    "lon": 15.395942
+  },
+  "mosty": {
+    "name": "Mosty",
+    "lat": 53.574136,
+    "lon": 14.940144
+  },
+  "rybienko": {
+    "name": "Rybienko",
+    "lat": 52.582033,
+    "lon": 21.45851
+  },
+  "rybnik": {
+    "name": "Rybnik",
+    "lat": 50.089135,
+    "lon": 18.547641
+  },
+  "rybnica": {
+    "name": "Rybnica",
+    "lat": 50.910318,
+    "lon": 15.645599
+  },
+  "slowienkowo": {
+    "name": "Słowienkowo",
+    "lat": 54.207282,
+    "lon": 15.941965
+  },
+  "rybnik rymer": {
+    "name": "Rybnik Rymer",
+    "lat": 50.056351,
+    "lon": 18.497625
+  },
+  "rybnik towarowy": {
+    "name": "Rybnik Towarowy",
+    "lat": 50.066509,
+    "lon": 18.514794
+  },
+  "rybno pomorskie": {
+    "name": "Rybno Pomorskie",
+    "lat": 53.380913,
+    "lon": 19.914612
+  },
+  "walbrzych szczawienko": {
+    "name": "Wałbrzych Szczawienko",
+    "lat": 50.815634,
+    "lon": 16.302648
+  },
+  "rybnik niewiadom": {
+    "name": "Rybnik Niewiadom",
+    "lat": 50.069314,
+    "lon": 18.46841
+  },
+  "slomianka": {
+    "name": "Słomianka",
+    "lat": 51.401425,
+    "lon": 20.204784
+  },
+  "julianka": {
+    "name": "Julianka",
+    "lat": 50.764504,
+    "lon": 19.473215
+  },
+  "trzcianka": {
+    "name": "Trzcianka",
+    "lat": 53.034091,
+    "lon": 16.466287
+  },
+  "somonino": {
+    "name": "Somonino",
+    "lat": 54.269955,
+    "lon": 18.193295
+  },
+  "somonino bernardyno": {
+    "name": "Somonino Bernardyno",
+    "lat": 54.287556,
+    "lon": 18.202185
+  },
+  "lysomice": {
+    "name": "Łysomice",
+    "lat": 53.08568,
+    "lon": 18.620193
+  },
+  "stradomia": {
+    "name": "Stradomia",
+    "lat": 51.267046,
+    "lon": 17.643677
+  },
+  "podkowa lesna glowna": {
+    "name": "Podkowa Leśna Główna",
+    "lat": 52.122441,
+    "lon": 20.725718
+  },
+  "kowalow": {
+    "name": "Kowalów",
+    "lat": 52.397385,
+    "lon": 14.759973
+  },
+  "kowalew/pleszew wask": {
+    "name": "Kowalew/Pleszew Wąsk",
+    "lat": 51.893198,
+    "lon": 17.734189
+  },
+  "kowalew plac zabaw (nz)": {
+    "name": "Kowalew Plac Zabaw (NŻ)",
+    "lat": 51.893432,
+    "lon": 17.747682
+  },
+  "cieksyn": {
+    "name": "Cieksyn",
+    "lat": 52.577493,
+    "lon": 20.663504
+  },
+  "ciesle": {
+    "name": "Cieśle",
+    "lat": 51.216113,
+    "lon": 17.473619
+  },
+  "cienin": {
+    "name": "Cienin",
+    "lat": 52.272435,
+    "lon": 17.967315
+  },
+  "cieplewo": {
+    "name": "Cieplewo",
+    "lat": 54.233414,
+    "lon": 18.64752
+  },
+  "wkra": {
+    "name": "Wkra",
+    "lat": 52.584801,
+    "lon": 20.571841
+  },
+  "kramsk": {
+    "name": "Kramsk",
+    "lat": 52.245207,
+    "lon": 18.475556
+  },
+  "krasnik": {
+    "name": "Kraśnik",
+    "lat": 50.929465,
+    "lon": 22.282857
+  },
+  "krajenka": {
+    "name": "Krajenka",
+    "lat": 53.289034,
+    "lon": 16.990997
+  },
+  "maslonskie natalin": {
+    "name": "Masłońskie Natalin",
+    "lat": 50.651114,
+    "lon": 19.253195
+  },
+  "konskowola": {
+    "name": "Końskowola",
+    "lat": 51.39667,
+    "lon": 22.05667
+  },
+  "arcelin": {
+    "name": "Arcelin",
+    "lat": 52.659627,
+    "lon": 20.318821
+  },
+  "anieliny": {
+    "name": "Anieliny",
+    "lat": 53.128882,
+    "lon": 17.486195
+  },
+  "bielina": {
+    "name": "Bielina",
+    "lat": 51.569407,
+    "lon": 19.910585
+  },
+  "imielin": {
+    "name": "Imielin",
+    "lat": 50.142108,
+    "lon": 19.176274
+  },
+  "bielin": {
+    "name": "Bielin",
+    "lat": 52.822925,
+    "lon": 14.466754
+  },
+  "strzelinko": {
+    "name": "Strzelinko",
+    "lat": 54.513158,
+    "lon": 16.963211
+  },
+  "bedzelin osp": {
+    "name": "Będzelin OSP",
+    "lat": 51.706663,
+    "lon": 19.815417
+  },
+  "baboszewo": {
+    "name": "Baboszewo",
+    "lat": 52.682424,
+    "lon": 20.261695
+  },
+  "boguszewo": {
+    "name": "Boguszewo",
+    "lat": 53.421976,
+    "lon": 19.001353
+  },
+  "boleszewo": {
+    "name": "Boleszewo",
+    "lat": 54.372396,
+    "lon": 16.585008
+  },
+  "babimost": {
+    "name": "Babimost",
+    "lat": 52.168394,
+    "lon": 15.815549
+  },
+  "daleszewo": {
+    "name": "Daleszewo",
+    "lat": 53.305934,
+    "lon": 14.529436
+  },
+  "unieszewo": {
+    "name": "Unieszewo",
+    "lat": 53.729047,
+    "lon": 20.299944
+  },
+  "reda pieleszewo": {
+    "name": "Reda Pieleszewo",
+    "lat": 54.602682,
+    "lon": 18.317625
+  },
+  "kaczory": {
+    "name": "Kaczory",
+    "lat": 53.104845,
+    "lon": 16.882551
+  },
+  "kaczkowo": {
+    "name": "Kaczkowo",
+    "lat": 51.744238,
+    "lon": 16.678568
+  },
+  "kaczyce": {
+    "name": "Kaczyce",
+    "lat": 49.832394,
+    "lon": 18.610377
+  },
+  "raciaz": {
+    "name": "Raciąż",
+    "lat": 52.778761,
+    "lon": 20.104689
+  },
+  "raciborz": {
+    "name": "Racibórz",
+    "lat": 50.090349,
+    "lon": 18.226393
+  },
+  "racibory": {
+    "name": "Racibory",
+    "lat": 52.92925,
+    "lon": 22.710078
+  },
+  "raciborz markowice": {
+    "name": "Racibórz Markowice",
+    "lat": 50.11328,
+    "lon": 18.270225
+  },
+  "roszkow raciborski": {
+    "name": "Roszków Raciborski",
+    "lat": 49.96485,
+    "lon": 18.294172
+  },
+  "kuznia raciborska": {
+    "name": "Kuźnia Raciborska",
+    "lat": 50.20052,
+    "lon": 18.298487
+  },
+  "racewo": {
+    "name": "Racewo",
+    "lat": 53.496119,
+    "lon": 23.485811
+  },
+  "raclawki": {
+    "name": "Racławki",
+    "lat": 53.667786,
+    "lon": 17.654059
+  },
+  "raclawice slaskie": {
+    "name": "Racławice Śląskie",
+    "lat": 50.312032,
+    "lon": 17.761202
+  },
+  "koziebrody": {
+    "name": "Koziebrody",
+    "lat": 52.80216,
+    "lon": 19.972584
+  },
+  "kozia gora": {
+    "name": "Kozia Góra",
+    "lat": 53.85371,
+    "lon": 20.079924
+  },
+  "koziolek": {
+    "name": "Koziołek",
+    "lat": 52.865768,
+    "lon": 19.499985
+  },
+  "koziki": {
+    "name": "Koziki",
+    "lat": 53.099074,
+    "lon": 22.03977
+  },
+  "kozy zagroda": {
+    "name": "Kozy Zagroda",
+    "lat": 49.857456,
+    "lon": 19.163528
+  },
+  "kozlow": {
+    "name": "Kozłów",
+    "lat": 50.474808,
+    "lon": 20.012002
+  },
+  "brody ilzeckie": {
+    "name": "Brody Iłżeckie",
+    "lat": 51.021595,
+    "lon": 21.201301
+  },
+  "kozuby": {
+    "name": "Kozuby",
+    "lat": 51.493565,
+    "lon": 19.022712
+  },
+  "zawidz": {
+    "name": "Zawidz",
+    "lat": 52.829874,
+    "lon": 19.843193
+  },
+  "swidnica zawiszow": {
+    "name": "Świdnica Zawiszów",
+    "lat": 50.85898,
+    "lon": 16.47978
+  },
+  "zawada": {
+    "name": "Zawada",
+    "lat": 50.715872,
+    "lon": 23.125083
+  },
+  "zawadowka": {
+    "name": "Zawadówka",
+    "lat": 51.124171,
+    "lon": 23.355135
+  },
+  "zawadzkie": {
+    "name": "Zawadzkie",
+    "lat": 50.608334,
+    "lon": 18.47508
+  },
+  "lizawice": {
+    "name": "Lizawice",
+    "lat": 50.972316,
+    "lon": 17.214145
+  },
+  "golotczyzna": {
+    "lat": 52.8122,
+    "lon": 20.6272,
+    "name": "Gołotczyzna"
+  }
+}

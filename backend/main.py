@@ -33,7 +33,8 @@ from pydantic import BaseModel
 from .cache import cache
 from .http_client import close_http_client
 from .bilkom import search_stations, fetch_station_board, fetch_connections, fetch_train_stops, get_twin_suggestions
-from .disruptions import get_all_disruptions
+from .disruptions import get_all_disruptions, extract_delayed_lines, ALL_LINE_IDS
+from .live_delays import get_comprehensive_delays_summary, get_enriched_disruptions_list, fetch_station_delays
 from .lines import COMMUTER_LINES_DATA, get_all_lines, get_line_by_id
 from .stats import get_daily_trains_summary
 from .time_sync import get_time_payload
@@ -87,7 +88,7 @@ async def lifespan(app: FastAPI):
         pass
     await close_http_client()
 
-app = FastAPI(title="Kolej Warszawska PWA (SKM & KM)", version="0.99", lifespan=lifespan)
+app = FastAPI(title="Kolej Warszawska PWA (SKM & KM)", version="0.99.1", lifespan=lifespan)
 
 app.add_middleware(GZipMiddleware, minimum_size=1000)
 app.add_middleware(
@@ -177,7 +178,7 @@ async def health_check():
     return {
         "status": "healthy",
         "app": "kolej-pwa",
-        "version": "v0.99"
+        "version": "v0.99.1"
     }
 
 @app.get("/api/popular-stations")
@@ -306,24 +307,53 @@ async def api_get_schedule_updates():
 
 @app.get("/api/disruptions")
 async def api_get_disruptions():
-    cache_key = "disruptions:all"
+    """Returns official railway disruptions and announcements (WTP and KM incidents)."""
+    cache_key = "disruptions:official"
     cached = cache.get(cache_key)
     if cached is not None:
         return cached
 
     disruptions = await get_all_disruptions()
-    cache.set(cache_key, disruptions, ttl_seconds=120)
+    cache.set(cache_key, disruptions, ttl_seconds=30)
     return disruptions
+
+@app.get("/api/delays")
+async def api_get_delays(
+    station: Optional[str] = Query(None, description="Optional station name to get delays for a specific station"),
+    station_id: Optional[str] = Query(None, description="Optional Bilkom station ID")
+):
+    """Returns railway lines, stations, and individual commuter trains currently affected by delays."""
+    if station:
+        clean_name = station.strip()
+        cache_key = f"delays:station:{clean_name.lower()}:{station_id or ''}"
+        cached = cache.get(cache_key)
+        if cached is not None:
+            return cached
+        res = await fetch_station_delays(clean_name, station_id=station_id)
+        cache.set(cache_key, res, ttl_seconds=20)
+        return res
+
+    cache_key = "delays:summary"
+    cached = cache.get(cache_key)
+    if cached is not None:
+        return cached
+
+    extra_boards = list(LAST_STATION_BOARD_CACHE.values())
+    summary = await get_comprehensive_delays_summary(extra_boards=extra_boards)
+    cache.set(cache_key, summary, ttl_seconds=30)
+    return summary
 
 @app.get("/api/lines-status")
 async def api_get_lines_status():
-    """Returns directory of all lines with their live disruption status."""
-    disruptions = await get_all_disruptions()
+    """Returns directory of all lines with their live disruption status and delays."""
+    extra_boards = list(LAST_STATION_BOARD_CACHE.values())
+    summary = await get_comprehensive_delays_summary(extra_boards=extra_boards)
+    disruptions = summary.get("general_disruptions", [])
+    delayed_lines_summary = {dl["line"]: dl for dl in summary.get("delayed_lines", [])}
     
     result = []
     for line in COMMUTER_LINES_DIRECTORY:
         line_id = line["id"]
-        # Find disruptions matching this specific line
         matching = []
         for d in disruptions:
             if matches_lines([line_id], d.get("lines", []), d.get("title", ""), d.get("description", "")):
@@ -332,23 +362,34 @@ async def api_get_lines_status():
                     "description": d.get("description"),
                     "source": d.get("source"),
                     "published": d.get("published"),
-                    "url": d.get("url")
+                    "url": d.get("url"),
+                    "has_delay": d.get("has_delay", False),
+                    "delay_text": d.get("delay_text"),
+                    "delay_minutes": d.get("delay_minutes"),
+                    "category": d.get("category", "notice")
                 })
         
+        has_delay = line_id in delayed_lines_summary
+        delay_info = delayed_lines_summary.get(line_id, {})
+
         result.append({
             **line,
-            "has_disruptions": len(matching) > 0,
-            "disruptions_count": len(matching),
-            "disruptions": matching
+            "has_disruptions": len(matching) > 0 or has_delay,
+            "disruptions_count": len(matching) + (1 if has_delay else 0),
+            "disruptions": matching,
+            "has_delay": has_delay,
+            "delay_text": delay_info.get("delay_text") if has_delay else None,
+            "delay_minutes": delay_info.get("delay_minutes") if has_delay else None
         })
         
     return result
 
 @app.get("/api/lines")
 async def api_get_lines(operator: Optional[str] = Query(None, description="Filter: all, skm, km")):
-    """Returns catalog of all commuter lines with disruption summary."""
+    """Returns catalog of all commuter lines with disruption summary and delays."""
     lines = get_all_lines(operator)
     disruptions = await get_all_disruptions()
+    delayed_lines_summary = {dl["line"]: dl for dl in extract_delayed_lines(disruptions)}
     
     result = []
     for line in lines:
@@ -357,11 +398,17 @@ async def api_get_lines(operator: Optional[str] = Query(None, description="Filte
             d for d in disruptions
             if matches_lines([line_id], d.get("lines", []), d.get("title", ""), d.get("description", ""))
         ]
+        has_delay = line_id in delayed_lines_summary
+        delay_info = delayed_lines_summary.get(line_id, {})
+
         result.append({
             **line,
             "has_disruptions": len(matching) > 0,
             "disruptions_count": len(matching),
-            "disruptions": matching
+            "disruptions": matching,
+            "has_delay": has_delay,
+            "delay_text": delay_info.get("delay_text") if has_delay else None,
+            "delay_minutes": delay_info.get("delay_minutes") if has_delay else None
         })
     return result
 
@@ -378,11 +425,18 @@ async def api_get_line_details(line_id: str):
         if matches_lines([line["id"]], d.get("lines", []), d.get("title", ""), d.get("description", ""))
     ]
     
+    delayed_lines_summary = {dl["line"]: dl for dl in extract_delayed_lines(disruptions)}
+    has_delay = line["id"] in delayed_lines_summary
+    delay_info = delayed_lines_summary.get(line["id"], {})
+
     return {
         **line,
         "has_disruptions": len(matching_disruptions) > 0,
         "disruptions_count": len(matching_disruptions),
-        "disruptions": matching_disruptions
+        "disruptions": matching_disruptions,
+        "has_delay": has_delay,
+        "delay_text": delay_info.get("delay_text") if has_delay else None,
+        "delay_minutes": delay_info.get("delay_minutes") if has_delay else None
     }
 
 @app.get("/api/time")

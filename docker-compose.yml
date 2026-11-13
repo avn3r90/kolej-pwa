@@ -5,15 +5,16 @@
 services:
   kolej-pwa:
     build: .
+    image: kolej-pwa:v0.99.1
     container_name: kolej-pwa
     restart: unless-stopped
     ports:
       - "8000:8000"
     environment:
-      - PYTHONUNBUFFERED=1
+      - PORT=8000
     healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8000/api/health > /dev/null 2>&1 || exit 1"]
+      test: ["CMD-SHELL", "curl -f http://127.0.0.1:8000/api/health > /dev/null 2>&1 || exit 1"]
       interval: 30s
       timeout: 5s
       retries: 3
-      start_period: 10s
+      start_period: 5s

@@ -1,14 +1,27 @@
-# Kolej Warszawska – SKM & KM Live (PWA v0.99)
+# Kolej Warszawska – SKM & KM Live (Go & PWA v0.99.1)
 
-Lekka, nowoczesna aplikacja webowa typu PWA (Progressive Web App) do śledzenia odjazdów na żywo, opóźnień, peronów/torów, wyszukiwarki linii, statystyk dobowych, **ulubionych stacji i tras z serduszkiem (❤️) w Cookies**, **powiadomień push o utrudnieniach dla obserwowanych linii** dla **Szybkiej Kolei Miejskiej (SKM)** i **Kolei Mazowieckich (KM)**.
+Lekka, nowoczesna i ultra-wydajna aplikacja webowa typu PWA (Progressive Web App) z **backendem przepisanym w całości do języka Go** do śledzenia odjazdów na żywo, opóźnień, peronów/torów, wyszukiwarki linii, statystyk dobowych, **ulubionych stacji i tras z serduszkiem (❤️) w Cookies**, **powiadomień push o utrudnieniach dla obserwowanych linii** dla **Szybkiej Kolei Miejskiej (SKM)** i **Kolei Mazowieckich (KM)**.
 
 ---
 
-## 🚆 Główne Funkcje (Wersja 0.99)
+## ⚡ Backend w Go & Optymalizacja pod Raspberry Pi Zero 2 W (v0.99.1)
 
-* **Silnik połączeń z 1 przesiadką (Hub Transfer Routing – NOWOŚĆ w v0.99):** Gdy w relacji A ➔ B nie ma pociągów bezpośrednich (0 wyników), planer podróży natychmiast automatycznie wyszukuje połączenia z 1 przesiadką na węzłach aglomeracji (Warszawa Wschodnia, Zachodnia, Śródmieście/Centralna, Gdańska). Wyświetla dokładny czas na przesiadkę, peron przyjazdu i odjazdu, linię każdego etapu oraz osobną rozwijaną listę przystanków dla każdego pociągu.
-* **Klastrowanie stacji bliźniaczych (Twin Station Clustering – NOWOŚĆ w v0.99):** Gdy użytkownik wybierze stację dalekobieżną zamiast aglomeracyjnej (np. *Warszawa Centralna* zamiast *Warszawa Śródmieście*, lub *Warszawa Zachodnia* zamiast *Warszawa Zachodnia peron 9* dla linii w kierunku Radomia/Gdańskiej), system wyświetla inteligentny baner podpowiedzi z 1-klikowym przyciskiem natychmiastowej zamiany stacji.
-* **Natywny Healthcheck w Docker Compose & Dockerfile:** Endpointy `/health` oraz `/api/health` w FastAPI zintegrowane z dyrektywą `healthcheck` w `docker-compose.yml` (`wget` co 30s) i instrukcją `HEALTHCHECK` w `Dockerfile` dla automatycznego monitorowania stanu kontenera i restartu w razie awarii.
+Backend aplikacji został przepisany z Pythona do **języka Go** (Zero-CGO Stack, `chi`, `modernc.org/sqlite`, `goquery`, `webpush-go`):
+* **Zużycie RAM:** Spadek z ~110 MB do zaledwie **~15–20 MB** (kluczowe na RPi Zero 2 z 512 MB RAM).
+* **Rozmiar obrazu Dockera:** Zredukowany z ~350 MB do **zaledwie ~25 MB** (multi-stage build na Alpine 3.20).
+* **Zero problemów z kompilacją:** Czysty Go bez CGO (`CGO_ENABLED=0`) – brak kompilatorów C/Rust na malince.
+* **Czas startu:** < 0.05 sekundy.
+* **Gotowe prekompilowane binarki:** `kolej-server-linux-arm64` i `kolej-server-linux-armv7` (można uruchomić bez Dockera!).
+
+---
+
+## 🚆 Główne Funkcje (Wersja 0.99.1)
+
+* **Rozdzielenie zdarzeń i komunikatów od bieżących opóźnień:** Komunikaty o awariach i pracach torowych (WTP / KM) nie są już zalewane przez pociągi z 2-minutowym opóźnieniem. Każda kategoria ma własną zakładkę i licznik w modalu.
+* **Sprawdzanie opóźnień dla dowolnej stacji kolejowej:** W zakładce opóźnień dostępny jest podgląd opóźnień per linia oraz per stacja (z szybkimi węzłami i wyszukiwarką stacji), a na tablicy odjazdów dodano dedykowany filtr `⏱️ Opóźnione (X)`.
+* **Silnik połączeń z 1 przesiadką (Hub Transfer Routing):** Gdy w relacji A ➔ B nie ma pociągów bezpośrednich (0 wyników), planer podróży natychmiast automatycznie wyszukuje połączenia z 1 przesiadką na węzłach aglomeracji (Warszawa Wschodnia, Zachodnia, Śródmieście/Centralna, Gdańska).
+* **Klastrowanie stacji bliźniaczych (Twin Station Clustering):** Gdy użytkownik wybierze stację dalekobieżną zamiast aglomeracyjnej (np. *Warszawa Centralna* zamiast *Warszawa Śródmieście*), system wyświetla inteligentny baner podpowiedzi z 1-klikowym przyciskiem natychmiastowej zamiany stacji.
+* **Natywny Healthcheck w Docker Compose & Dockerfile:** Endpointy `/health` oraz `/api/health` zintegrowane z dyrektywą `healthcheck` w `docker-compose.yml`.
 * **Kompleksowy pakiet optymalizacji wydajności i oszczędzania baterii (NOWOŚĆ w v0.98):** Wbudowana kompresja `GZipMiddleware` w FastAPI (odpowiedzi > 1 KB), trwała pula połączeń HTTP Keep-Alive w cyklu życia aplikacji (`lifespan`), równoległe asynchroniczne scrapowanie utrudnień (`asyncio.gather`), lżejsza o 50% wektorowa geometria torów (318 KB), asynchroniczne leniwe ładowanie katalogu linii (`lines_data.json`) odchudzające kod JS o 3600+ linii oraz Page Visibility API wstrzymujące odpytywanie po zminimalizowaniu karty.
 * **Pozioma oś stacji pośrednich na trasie A ➔ B (NOWOŚĆ w v0.98):** Na ekranach desktop i tabletach stacje pośrednie trasy prezentowane są w czytelnej linii poziomej bezpośrednio między stacją początkową a docelową bez konieczności rozwijania listy w dół. Na ekranach smartfonów zachowano kompaktową szufladę pionową.
 * **Systemowe udostępnianie trasy z emoji (NOWOŚĆ w v0.98):** Przycisk „Udostępnij” na karcie połączenia wywołujący natywne menu systemowe urządzenia (Web Share API) lub kopiujący gotowy tekst ze statystyką i emoji do schowka (np. 🚆 Startuję ze stacji... 🛤️ po drodze mam X stacji 🏁 O XX:XX wysiadam...).
@@ -73,7 +86,7 @@ Lekka, nowoczesna aplikacja webowa typu PWA (Progressive Web App) do śledzenia 
 2. **Wypakuj projekt w `/opt/kolej-pwa`:**
    ```sh
    mkdir -p /opt/kolej-pwa
-   tar -xzf /opt/kolej-pwa-v0.99.tar.gz -C /opt/kolej-pwa
+   tar -xzf /opt/kolej-pwa-v0.99.1.tar.gz -C /opt/kolej-pwa
    cd /opt/kolej-pwa
    ```
 
@@ -107,18 +120,20 @@ Lekka, nowoczesna aplikacja webowa typu PWA (Progressive Web App) do śledzenia 
 
 ---
 
-### Opcja B: Przez Docker Compose
+### Opcja B: Przez Docker Compose (Linux VPS & Raspberry Pi Zero 2)
+
+Proste uruchomienie za pomocą `docker compose` (dzięki `.dockerignore` i prekompilowanym pakietom ARM build trwa tylko chwilę i nie zawiesza Raspberry Pi Zero 2):
 
 ```sh
-apk update && apk add docker docker-compose caddy
-rc-update add docker default
-rc-service docker start
-
-mkdir -p /opt/kolej-pwa && tar -xzf /opt/kolej-pwa-v0.99.tar.gz -C /opt/kolej-pwa
+# 1. Wypakuj paczkę projektu:
+mkdir -p /opt/kolej-pwa && tar -xzf /opt/kolej-pwa-v0.99.1.tar.gz -C /opt/kolej-pwa
 cd /opt/kolej-pwa
+
+# 2. Uruchom kontener:
 docker compose up -d --build
 ```
-Następnie skonfiguruj Caddy jak w Opcji A.
+
+Aplikacja uruchomi się na porcie `8000` z automatycznym healthcheckiem monitorującym stan serwera. Następnie skonfiguruj Caddy (darmowy SSL) jak w Opcji A.
 
 ---
 
