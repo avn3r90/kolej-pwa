@@ -393,14 +393,27 @@ const elements = {
 };
 
 // 0. Changelog & System Preferences (Themes & Map Provider)
-const CURRENT_APP_VERSION = 'v0.99.1';
+const CURRENT_APP_VERSION = 'v0.99.2';
 
 const CHANGELOG = [
+  {
+    version: 'v0.99.2',
+    date: '15 listopada 2026',
+    title: 'Wydanie 0.99.2: Responsywne karty opóźnień, nawigacja stacji & integracja z Forgejo Git',
+    current: true,
+    changes: [
+      'Responsywny dwuliniowy układ opóźnień na smartfonach (<640px): linia, relacja docelowa i badge opóźnienia w pierwszym wierszu, pełna nazwa stacji pomiaru i godzina w drugim wierszu.',
+      'Dedykowany widok opóźnień wg stacji: naprawiono błąd stacji węzłowych bez opóźnień oraz dodano bezpośrednie przejście ze strony głównej do opóźnień danej stacji.',
+      'Deduplikacja numerów pociągów oraz usunięcie niejednoznacznych etykiet „undefined”.',
+      'Nowy standard wydań i synchronizacji: automatyczny push do prywatnego Forgejo Git oraz dystrybucja pakietów instalacyjnych tar.gz w wydaniach Release.',
+      'Twarde odświeżanie pamięci podręcznej Service Workera z poziomu panelu ustawień.'
+    ]
+  },
   {
     version: 'v0.99.1',
     date: '7 listopada 2026',
     title: 'Wydanie 0.99.1: Gotowy obraz Docker dla Raspberry Pi Zero 2 & aktualizacje systemowe',
-    current: true,
+    current: false,
     changes: [
       'Dedykowana sekcja opóźnień kolejowych: Wyodrębnienie z ogólnych utrudnień osobnego modułu prezentującego linie z opóźnieniami (np. S1, R1) wraz z dokładną wielkością opóźnienia (np. +15 min, do 30 min) na ekranie głównym, w banerze oraz w oknie dialogowym.',
       'Inteligentna detekcja linii i opóźnień: Parsowanie komunikatów źródłowych WTP i KM z ekstrakcją szacowanych czasów opóźnień oraz łączeniem z danymi live PKP PLK/Bilkom.',

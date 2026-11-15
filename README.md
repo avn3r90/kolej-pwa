@@ -1,10 +1,10 @@
-# Kolej Warszawska – SKM & KM Live (Go & PWA v0.99.1)
+# Kolej Warszawska – SKM & KM Live (Go & PWA v0.99.2)
 
 Lekka, nowoczesna i ultra-wydajna aplikacja webowa typu PWA (Progressive Web App) z **backendem przepisanym w całości do języka Go** do śledzenia odjazdów na żywo, opóźnień, peronów/torów, wyszukiwarki linii, statystyk dobowych, **ulubionych stacji i tras z serduszkiem (❤️) w Cookies**, **powiadomień push o utrudnieniach dla obserwowanych linii** dla **Szybkiej Kolei Miejskiej (SKM)** i **Kolei Mazowieckich (KM)**.
 
 ---
 
-## ⚡ Backend w Go & Optymalizacja pod Raspberry Pi Zero 2 W (v0.99.1)
+## ⚡ Backend w Go & Optymalizacja pod Raspberry Pi Zero 2 W (v0.99.2)
 
 Backend aplikacji został przepisany z Pythona do **języka Go** (Zero-CGO Stack, `chi`, `modernc.org/sqlite`, `goquery`, `webpush-go`):
 * **Zużycie RAM:** Spadek z ~110 MB do zaledwie **~15–20 MB** (kluczowe na RPi Zero 2 z 512 MB RAM).
@@ -15,9 +15,11 @@ Backend aplikacji został przepisany z Pythona do **języka Go** (Zero-CGO Stack
 
 ---
 
-## 🚆 Główne Funkcje (Wersja 0.99.1)
+## 🚆 Główne Funkcje (Wersja 0.99.2)
 
-* **Rozdzielenie zdarzeń i komunikatów od bieżących opóźnień:** Komunikaty o awariach i pracach torowych (WTP / KM) nie są już zalewane przez pociągi z 2-minutowym opóźnieniem. Każda kategoria ma własną zakładkę i licznik w modalu.
+* **Responsywny dwuliniowy układ opóźnień na smartfonach:** Pełna czytelność na ekranach mobilnych (<640px) – relacja docelowa, oznaczenie linii i badge opóźnienia w górnym wierszu, stacja pomiaru i godzina w dolnym.
+* **Dedykowany widok opóźnień wg stacji:** Bezpośrednie routing kliknięć z karty głównej do opóźnień danej stacji oraz odporność na puste listy opóźnień w węzłach.
+* **Rozdzielenie zdarzeń i komunikatów od bieżących opóźnień:** Komunikaty o awariach i pracach torowych (WTP / KM) nie są zalewane przez pociągi z 2-minutowym opóźnieniem. Każda kategoria ma własną zakładkę i licznik w modalu.
 * **Sprawdzanie opóźnień dla dowolnej stacji kolejowej:** W zakładce opóźnień dostępny jest podgląd opóźnień per linia oraz per stacja (z szybkimi węzłami i wyszukiwarką stacji), a na tablicy odjazdów dodano dedykowany filtr `⏱️ Opóźnione (X)`.
 * **Silnik połączeń z 1 przesiadką (Hub Transfer Routing):** Gdy w relacji A ➔ B nie ma pociągów bezpośrednich (0 wyników), planer podróży natychmiast automatycznie wyszukuje połączenia z 1 przesiadką na węzłach aglomeracji (Warszawa Wschodnia, Zachodnia, Śródmieście/Centralna, Gdańska).
 * **Klastrowanie stacji bliźniaczych (Twin Station Clustering):** Gdy użytkownik wybierze stację dalekobieżną zamiast aglomeracyjnej (np. *Warszawa Centralna* zamiast *Warszawa Śródmieście*), system wyświetla inteligentny baner podpowiedzi z 1-klikowym przyciskiem natychmiastowej zamiany stacji.
@@ -86,7 +88,7 @@ Backend aplikacji został przepisany z Pythona do **języka Go** (Zero-CGO Stack
 2. **Wypakuj projekt w `/opt/kolej-pwa`:**
    ```sh
    mkdir -p /opt/kolej-pwa
-   tar -xzf /opt/kolej-pwa-v0.99.1.tar.gz -C /opt/kolej-pwa
+   tar -xzf /opt/kolej-pwa-v0.99.2.tar.gz -C /opt/kolej-pwa
    cd /opt/kolej-pwa
    ```
 
@@ -126,7 +128,7 @@ Proste uruchomienie za pomocą `docker compose` (dzięki `.dockerignore` i preko
 
 ```sh
 # 1. Wypakuj paczkę projektu:
-mkdir -p /opt/kolej-pwa && tar -xzf /opt/kolej-pwa-v0.99.1.tar.gz -C /opt/kolej-pwa
+mkdir -p /opt/kolej-pwa && tar -xzf /opt/kolej-pwa-v0.99.2.tar.gz -C /opt/kolej-pwa
 cd /opt/kolej-pwa
 
 # 2. Uruchom kontener:
