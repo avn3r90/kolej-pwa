@@ -7,22 +7,9 @@ kolej-server*
 bin/
 dist/
 
-# Go
+# Go test binaries
 *.out
 *.test
-
-# Python & caches
-__pycache__/
-*.py[cod]
-*$py.class
-.pytest_cache/
-venv/
-.venv/
-
-# Backups & local scratch
-.backup*
-scratch/
-tmp/
 
 # SQLite databases & runtime state
 *.db
@@ -41,4 +28,3 @@ Thumbs.db
 Desktop.ini
 .vscode/
 .idea/
-

@@ -28,7 +28,7 @@ import (
 	"kolej-pwa/internal/watcher"
 )
 
-const AppVersion = "0.99.2"
+const AppVersion = "0.99.3"
 
 func writeJSON(w http.ResponseWriter, status int, data interface{}) {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
@@ -42,6 +42,21 @@ func main() {
 		port = "8000"
 	}
 
+	r := setupRouter()
+
+	// Background workers
+	push.StartPushNotificationWorker()
+	watcher.StartLineWatcherWorker()
+
+	// Parse custom port if passed
+	addr := ":" + port
+	log.Printf("Starting Kolej Live Go Server v%s on %s", AppVersion, addr)
+	if err := http.ListenAndServe(addr, r); err != nil {
+		log.Fatalf("Server failed: %v", err)
+	}
+}
+
+func setupRouter() *chi.Mux {
 	r := chi.NewRouter()
 
 	r.Use(middleware.RequestID)
@@ -478,17 +493,7 @@ func main() {
 		http.ServeFile(w, r, filepath.Join(staticDir, "sw.js"))
 	})
 	r.Handle("/static/*", http.StripPrefix("/static/", fileServer))
-
-	// Background workers
-	push.StartPushNotificationWorker()
-	watcher.StartLineWatcherWorker()
-
-	// Parse custom port if passed
-	addr := ":" + port
-	log.Printf("Starting Kolej Live Go Server v%s on %s", AppVersion, addr)
-	if err := http.ListenAndServe(addr, r); err != nil {
-		log.Fatalf("Server failed: %v", err)
-	}
+	return r
 }
 
 func init() {

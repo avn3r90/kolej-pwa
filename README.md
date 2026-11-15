@@ -1,21 +1,22 @@
-# Kolej Warszawska – SKM & KM Live (Go & PWA v0.99.2)
+# Kolej Warszawska – SKM & KM Live (Go & PWA v0.99.3)
 
 Lekka, nowoczesna i ultra-wydajna aplikacja webowa typu PWA (Progressive Web App) z **backendem przepisanym w całości do języka Go** do śledzenia odjazdów na żywo, opóźnień, peronów/torów, wyszukiwarki linii, statystyk dobowych, **ulubionych stacji i tras z serduszkiem (❤️) w Cookies**, **powiadomień push o utrudnieniach dla obserwowanych linii** dla **Szybkiej Kolei Miejskiej (SKM)** i **Kolei Mazowieckich (KM)**.
 
 ---
 
-## ⚡ Backend w Go & Optymalizacja pod Raspberry Pi Zero 2 W (v0.99.2)
+## ⚡ Backend w Go & Optymalizacja pod Raspberry Pi & Homelab (v0.99.3)
 
-Backend aplikacji został przepisany z Pythona do **języka Go** (Zero-CGO Stack, `chi`, `modernc.org/sqlite`, `goquery`, `webpush-go`):
-* **Zużycie RAM:** Spadek z ~110 MB do zaledwie **~15–20 MB** (kluczowe na RPi Zero 2 z 512 MB RAM).
-* **Rozmiar obrazu Dockera:** Zredukowany z ~350 MB do **zaledwie ~25 MB** (multi-stage build na Alpine 3.20).
-* **Zero problemów z kompilacją:** Czysty Go bez CGO (`CGO_ENABLED=0`) – brak kompilatorów C/Rust na malince.
+Backend aplikacji to w 100% czysty kod w **języku Go** (Zero-CGO Stack, `chi`, `modernc.org/sqlite`, `goquery`, `webpush-go`):
+* **Czysty Go – zero Pythona:** Cały kod, testy integracyjne (`go test ./...`) oraz narzędzia kompilacji i paczkowania (`cmd/builder`) działają w natywnym Go.
+* **Zużycie RAM:** Zaledwie **~15–20 MB** (kluczowe na RPi Zero 2 z 512 MB RAM).
+* **Rozmiar obrazu Dockera:** Zredukowany do **zaledwie ~25 MB** (multi-stage build na Alpine 3.20).
+* **Zero problemów z kompilacją:** Czysty Go bez CGO (`CGO_ENABLED=0`).
 * **Czas startu:** < 0.05 sekundy.
-* **Gotowe prekompilowane binarki:** `kolej-server-linux-arm64` i `kolej-server-linux-armv7` (można uruchomić bez Dockera!).
+* **Gotowe prekompilowane binarki:** `kolej-server-linux-amd64`, `kolej-server-linux-arm64`, `kolej-server-linux-armv7` oraz `kolej-server.exe`.
 
 ---
 
-## 🚆 Główne Funkcje (Wersja 0.99.2)
+## 🚆 Główne Funkcje (Wersja 0.99.3)
 
 * **Responsywny dwuliniowy układ opóźnień na smartfonach:** Pełna czytelność na ekranach mobilnych (<640px) – relacja docelowa, oznaczenie linii i badge opóźnienia w górnym wierszu, stacja pomiaru i godzina w dolnym.
 * **Dedykowany widok opóźnień wg stacji:** Bezpośrednie routing kliknięć z karty głównej do opóźnień danej stacji oraz odporność na puste listy opóźnień w węzłach.
@@ -77,33 +78,25 @@ Backend aplikacji został przepisany z Pythona do **języka Go** (Zero-CGO Stack
 
 ## 📦 Wdrożenie na Alpine Linux
 
-### Opcja A: Natywnie z OpenRC (Zalecana – najlżejsza)
+### Opcja A: Natywnie z binarką Linux (Zero zależności, <20 MB RAM)
 
-1. **Zainstaluj wymagane pakiety na Alpine:**
-   ```sh
-   apk update
-   apk add python3 py3-pip caddy git
-   ```
-
-2. **Wypakuj projekt w `/opt/kolej-pwa`:**
+1. **Wypakuj projekt w `/opt/kolej-pwa`:**
    ```sh
    mkdir -p /opt/kolej-pwa
-   tar -xzf /opt/kolej-pwa-v0.99.2.tar.gz -C /opt/kolej-pwa
+   tar -xzf kolej-pwa-v0.99.3.tar.gz -C /opt/kolej-pwa
    cd /opt/kolej-pwa
    ```
 
-3. **Utwórz wirtualne środowisko Pythona i zainstaluj zależności:**
+2. **Uruchom odpowiednią binarkę dla swojej platformy:**
    ```sh
-   python3 -m venv venv
-   ./venv/bin/pip install --no-cache-dir -r requirements.txt
-   ```
+   # Dla standardowego PC/VPS x86_64:
+   ./kolej-server-linux-amd64
 
-4. **Skonfiguruj usługę OpenRC (autostart po restarcie VPS):**
-   ```sh
-   cp openrc-kolej /etc/init.d/kolej
-   chmod +x /etc/init.d/kolej
-   rc-update add kolej default
-   rc-service kolej start
+   # Lub dla Raspberry Pi 3/4/5 (ARM64):
+   ./kolej-server-linux-arm64
+
+   # Lub dla Raspberry Pi Zero 2 (ARMv7):
+   ./kolej-server-linux-armv7
    ```
 
 5. **Skonfiguruj Caddy (automatyczny darmowy SSL Let's Encrypt – kluczowy dla Web Push):**
@@ -128,7 +121,7 @@ Proste uruchomienie za pomocą `docker compose` (dzięki `.dockerignore` i preko
 
 ```sh
 # 1. Wypakuj paczkę projektu:
-mkdir -p /opt/kolej-pwa && tar -xzf /opt/kolej-pwa-v0.99.2.tar.gz -C /opt/kolej-pwa
+mkdir -p /opt/kolej-pwa && tar -xzf /opt/kolej-pwa-v0.99.3.tar.gz -C /opt/kolej-pwa
 cd /opt/kolej-pwa
 
 # 2. Uruchom kontener:

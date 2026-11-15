@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 
 # 1. Multi-stage build ze źródeł (działa bezproblemowo na x86_64, ARM64 i ARMv7)
-FROM golang:1.23-alpine AS builder
+FROM golang:alpine AS builder
 
 WORKDIR /build
 

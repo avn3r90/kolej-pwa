@@ -393,14 +393,26 @@ const elements = {
 };
 
 // 0. Changelog & System Preferences (Themes & Map Provider)
-const CURRENT_APP_VERSION = 'v0.99.2';
+const CURRENT_APP_VERSION = 'v0.99.3';
 
 const CHANGELOG = [
+  {
+    version: 'v0.99.3',
+    date: '15 listopada 2026',
+    title: 'Wydanie 0.99.3: Całkowite usunięcie Pythona, natywne narzędzia w Go & wieloplatformowy Docker',
+    current: true,
+    changes: [
+      'Natywny ekosystem Go: całkowite usunięcie skryptów Pythona (backend, testy, paczkowanie) na rzecz natywnych narzędzi Go (go test, cmd/builder).',
+      'Wbudowany klient NTP: wyeliminowano zewnętrzne biblioteki czasu na rzecz czystego klienta UDP w bibliotece standardowej Go.',
+      'Wieloplatformowy Docker: oficjalny obraz multi-arch dla Linux amd64, aarch64 (ARM64) oraz armv7 bez problemów z wersjami go.mod.',
+      'Prekompilowane binaria x86_64, ARM64, ARMv7 i Windows x64 w pojedynczym archiwum kolej-pwa-v0.99.3.tar.gz.'
+    ]
+  },
   {
     version: 'v0.99.2',
     date: '15 listopada 2026',
     title: 'Wydanie 0.99.2: Responsywne karty opóźnień, nawigacja stacji & integracja z Forgejo Git',
-    current: true,
+    current: false,
     changes: [
       'Responsywny dwuliniowy układ opóźnień na smartfonach (<640px): linia, relacja docelowa i badge opóźnienia w pierwszym wierszu, pełna nazwa stacji pomiaru i godzina w drugim wierszu.',
       'Dedykowany widok opóźnień wg stacji: naprawiono błąd stacji węzłowych bez opóźnień oraz dodano bezpośrednie przejście ze strony głównej do opóźnień danej stacji.',

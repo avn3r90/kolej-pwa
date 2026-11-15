@@ -1,11 +1,12 @@
 package timesync
 
 import (
+	"encoding/binary"
+	"fmt"
 	"math"
+	"net"
 	"sync"
 	"time"
-
-	"github.com/beevik/ntp"
 )
 
 var (
@@ -14,6 +15,43 @@ var (
 	offsetSeconds float64
 	ntpSynced     bool
 )
+
+func queryNTP(server string, timeout time.Duration) (time.Duration, error) {
+	conn, err := net.DialTimeout("udp", server+":123", timeout)
+	if err != nil {
+		return 0, err
+	}
+	defer conn.Close()
+	_ = conn.SetDeadline(time.Now().Add(timeout))
+
+	req := make([]byte, 48)
+	req[0] = 0x1B // LI = 0, VN = 3, Mode = 3 (client)
+
+	t0 := time.Now()
+	if _, err := conn.Write(req); err != nil {
+		return 0, err
+	}
+
+	rsp := make([]byte, 48)
+	if _, err := conn.Read(rsp); err != nil {
+		return 0, err
+	}
+	t3 := time.Now()
+
+	sec := binary.BigEndian.Uint32(rsp[40:44])
+	frac := binary.BigEndian.Uint32(rsp[44:48])
+	if sec == 0 {
+		return 0, fmt.Errorf("invalid ntp response")
+	}
+
+	const ntpEpochOffset = 2208988800
+	unixSec := int64(sec) - ntpEpochOffset
+	unixNano := (int64(frac) * 1e9) >> 32
+	serverTime := time.Unix(unixSec, unixNano)
+
+	midpoint := t0.Add(t3.Sub(t0) / 2)
+	return serverTime.Sub(midpoint), nil
+}
 
 // Computes exact Poland CET/CEST timezone offset without external tzdata dependencies
 func getPolandLocation(utc time.Time) *time.Location {
@@ -56,14 +94,13 @@ func syncNtpOffsetIfNeeded() float64 {
 		return offsetSeconds
 	}
 
-	options := ntp.QueryOptions{Timeout: 600 * time.Millisecond}
-	resp, err := ntp.QueryWithOptions("tempus1.gum.gov.pl", options)
+	offset, err := queryNTP("tempus1.gum.gov.pl", 600*time.Millisecond)
 	if err != nil {
-		resp, err = ntp.QueryWithOptions("pool.ntp.org", options)
+		offset, err = queryNTP("pool.ntp.org", 600*time.Millisecond)
 	}
 
-	if err == nil && resp != nil {
-		offsetSeconds = resp.ClockOffset.Seconds()
+	if err == nil {
+		offsetSeconds = offset.Seconds()
 		ntpSynced = true
 	} else if lastNtpSync.IsZero() {
 		offsetSeconds = 0.0
