@@ -36,11 +36,14 @@ type DepartureTrain struct {
 
 type TrainStop struct {
 	ID            string   `json:"id"`
+	StationID     string   `json:"station_id,omitempty"`
 	StationName   string   `json:"station_name"`
-	ArrivalTime   *string  `json:"arrival_time"`
-	DepartureTime *string  `json:"departure_time"`
-	Platform      *string  `json:"platform"`
-	Track         *string  `json:"track"`
+	Name          string   `json:"name"`
+	ArrivalTime   *string  `json:"arrival_time,omitempty"`
+	DepartureTime *string  `json:"departure_time,omitempty"`
+	Time          string   `json:"time"`
+	Platform      *string  `json:"platform,omitempty"`
+	Track         *string  `json:"track,omitempty"`
 	DelayMinutes  int      `json:"delay_minutes"`
 	Lat           *float64 `json:"lat,omitempty"`
 	Lon           *float64 `json:"lon,omitempty"`
@@ -67,6 +70,7 @@ var (
 	reTrack       = regexp.MustCompile(`(?s)<div class="track">\s*([^<]+)\s*</div>`)
 	reDetailsLink = regexp.MustCompile(`href=['"](/podroz/szczegoly[^'"]+)['"]`)
 	reLineBadge   = regexp.MustCompile(`title=['"]([A-Z0-9]+)\s*&lt;hr/&gt;`)
+	reHHMM        = regexp.MustCompile(`\b([0-9]{1,2}:[0-9]{2})\b`)
 
 	romanMap = map[string]string{
 		"I": "1", "II": "2", "III": "3", "IV": "4", "V": "5",
@@ -555,16 +559,66 @@ func FetchTrainStops(detailsURL string) ([]TrainStop, error) {
 			return
 		}
 
-		timeText := strings.TrimSpace(s.Find(".time").Text())
 		var arrTime, depTime *string
-		if strings.Contains(timeText, "-") {
-			parts := strings.Split(timeText, "-")
-			a := strings.TrimSpace(parts[0])
-			d := strings.TrimSpace(parts[1])
-			arrTime = &a
-			depTime = &d
-		} else if timeText != "" {
-			depTime = &timeText
+		stopDelay := 0
+
+		// Bilkom stop HTML structure: .connection-info .date-time elements
+		// First .date-time = Arrival, Second .date-time = Departure
+		dateTimes := s.Find(".connection-info .date-time")
+		if dateTimes.Length() >= 2 {
+			arrSel := dateTimes.Eq(0).Find(".time")
+			depSel := dateTimes.Eq(1).Find(".time")
+
+			arrMatch := reHHMM.FindString(arrSel.Text())
+			depMatch := reHHMM.FindString(depSel.Text())
+
+			if arrMatch != "" {
+				arrTime = &arrMatch
+			}
+			if depMatch != "" {
+				depTime = &depMatch
+			}
+
+			for _, sel := range []*goquery.Selection{depSel, arrSel} {
+				if dAttr, exists := sel.Attr("data-difference"); exists {
+					if diffM := reDiffNum.FindStringSubmatch(dAttr); len(diffM) > 1 {
+						stopDelay, _ = strconv.Atoi(diffM[1])
+						break
+					}
+				}
+			}
+		}
+
+		// Fallback: collect all .time elements individually (never concatenate!)
+		if arrTime == nil && depTime == nil {
+			var times []string
+			s.Find(".time").Each(func(_ int, sel *goquery.Selection) {
+				txt := strings.TrimSpace(sel.Text())
+				if m := reHHMM.FindString(txt); m != "" {
+					times = append(times, m)
+				}
+				if stopDelay == 0 {
+					if dAttr, exists := sel.Attr("data-difference"); exists {
+						if diffM := reDiffNum.FindStringSubmatch(dAttr); len(diffM) > 1 {
+							stopDelay, _ = strconv.Atoi(diffM[1])
+						}
+					}
+				}
+			})
+
+			if len(times) == 2 {
+				arrTime = &times[0]
+				depTime = &times[1]
+			} else if len(times) == 1 {
+				depTime = &times[0]
+			}
+		}
+
+		displayTime := "--:--"
+		if depTime != nil {
+			displayTime = *depTime
+		} else if arrTime != nil {
+			displayTime = *arrTime
 		}
 
 		trackText := strings.TrimSpace(s.Find(".track").Text())
@@ -578,11 +632,15 @@ func FetchTrainStops(detailsURL string) ([]TrainStop, error) {
 
 		stops = append(stops, TrainStop{
 			ID:            id,
+			StationID:     id,
 			StationName:   stName,
+			Name:          stName,
 			ArrivalTime:   arrTime,
 			DepartureTime: depTime,
+			Time:          displayTime,
 			Platform:      pStr,
 			Track:         tStr,
+			DelayMinutes:  stopDelay,
 			Lat:           lat,
 			Lon:           lon,
 		})

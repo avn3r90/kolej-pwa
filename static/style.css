@@ -8111,6 +8111,45 @@ input:checked + .slider:before {
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 8px;
   font-size: 0.78rem;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-x: hidden;
+}
+
+.train-stops-accordion-header {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #cbd5e1;
+  margin-bottom: 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px;
+}
+
+.train-stops-accordion-header-col {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1;
+  min-width: 0;
+}
+
+.train-stops-accordion-header-col-timing {
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-size: 0.70rem;
+  color: #94a3b8;
+  text-align: right;
+}
+
+.train-stops-timeline-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .train-stops-accordion-toggle {
@@ -8137,11 +8176,162 @@ input:checked + .slider:before {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
   padding: 4px 6px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .train-stops-timeline-row:last-child {
   border-bottom: none;
+}
+
+.train-stops-timeline-row.measured {
+  background: rgba(245, 158, 11, 0.15);
+  border-radius: 6px;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+}
+
+.train-stop-station-col {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.train-stop-dot {
+  font-size: 0.75rem;
+  color: #64748b;
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+.train-stop-dot.measured {
+  color: #fbbf24;
+}
+
+.train-stop-name {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #f1f5f9;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  flex-shrink: 1;
+}
+
+.train-stops-timeline-row.measured .train-stop-name {
+  color: #fbbf24;
+}
+
+.train-stop-plat {
+  font-size: 0.68rem;
+  color: #94a3b8;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.train-stop-measured-badge {
+  font-size: 0.64rem;
+  background: rgba(245, 158, 11, 0.25);
+  color: #fbbf24;
+  padding: 1px 4px;
+  border-radius: 4px;
+  font-weight: 700;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.train-stop-time-col {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  font-size: 0.74rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+  margin-left: auto;
+}
+
+.train-stop-time-plan {
+  color: #94a3b8;
+}
+
+.train-stop-time-plan.delayed {
+  text-decoration: line-through;
+  opacity: 0.8;
+}
+
+.train-stop-time-arrow {
+  color: #fbbf24;
+  font-size: 0.7rem;
+}
+
+.train-stop-time-est {
+  color: #fbbf24;
+  font-weight: 700;
+}
+
+/* Mobile responsive optimizations for delays modal & stops accordion */
+@media (max-width: 640px) {
+  #disruptionsModal .modal-body {
+    padding: 12px 8px !important;
+  }
+
+  .delayed-line-card {
+    padding: 10px 8px;
+    border-left-width: 3px;
+  }
+
+  .delayed-trains-sublist {
+    padding: 6px 6px;
+  }
+
+  .delayed-train-pill {
+    padding: 5px 6px;
+  }
+
+  .train-stops-accordion {
+    padding: 6px 4px;
+  }
+
+  .train-stops-timeline-row {
+    padding: 4px 3px;
+    gap: 4px;
+  }
+
+  .train-stop-station-col {
+    gap: 4px;
+  }
+
+  .train-stop-name {
+    font-size: 0.75rem;
+  }
+
+  .train-stop-time-col {
+    font-size: 0.72rem;
+    gap: 3px;
+  }
+}
+
+@media (max-width: 400px) {
+  .train-stops-accordion-header-col-timing {
+    font-size: 0.65rem;
+  }
+
+  .train-stop-plat {
+    display: none;
+  }
+
+  .train-stop-measured-badge {
+    font-size: 0.6rem;
+    padding: 1px 3px;
+  }
 }
 

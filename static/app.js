@@ -393,14 +393,26 @@ const elements = {
 };
 
 // 0. Changelog & System Preferences (Themes & Map Provider)
-const CURRENT_APP_VERSION = 'v0.99.3';
+const CURRENT_APP_VERSION = 'v0.99.4';
 
 const CHANGELOG = [
+  {
+    version: 'v0.99.4',
+    date: '15 listopada 2026',
+    title: 'Wydanie 0.99.4: Naprawa widoku mobilnego trasy stacji i rozdzielenie czasów przyjazdów/odjazdów',
+    current: true,
+    changes: [
+      'Naprawiono błąd nakładania się i sklejania czasów w widoku trasy pociągu (rozdzielono godziny przyjazdu i odjazdu w parserze Bilkom).',
+      'Wprowadzono responsywny układ osi czasu stacji w modalu opóźnień z automatycznym skracaniem długich nazw i zabezpieczeniem kolumny czasu.',
+      'Poprawiono obliczanie szacowanego czasu dotarcia (est) przy opóźnieniach na poszczególnych przystankach pośrednich.',
+      'Zoptymalizowano marginesy i paddingi dla wąskich ekranów smartfonów (poniżej 400px).'
+    ]
+  },
   {
     version: 'v0.99.3',
     date: '15 listopada 2026',
     title: 'Wydanie 0.99.3: Całkowite usunięcie Pythona, natywne narzędzia w Go & wieloplatformowy Docker',
-    current: true,
+    current: false,
     changes: [
       'Natywny ekosystem Go: całkowite usunięcie skryptów Pythona (backend, testy, paczkowanie) na rzecz natywnych narzędzi Go (go test, cmd/builder).',
       'Wbudowany klient NTP: wyeliminowano zewnętrzne biblioteki czasu na rzecz czystego klienta UDP w bibliotece standardowej Go.',
@@ -4731,18 +4743,24 @@ function attachDelaysModalHandlers() {
         }
 
         let stopsHtml = `
-          <div style="font-size: 0.72rem; font-weight: 700; color: #cbd5e1; margin-bottom: 6px; display: flex; justify-content: space-between;">
-            <span>Stacja pośrednia</span>
-            <span>Plan ➔ Szacowany czas (${delayMin > 0 ? `+${delayMin} min` : 'brak opóźnienia'})</span>
+          <div class="train-stops-accordion-header">
+            <span class="train-stops-accordion-header-col">Stacja pośrednia</span>
+            <span class="train-stops-accordion-header-col-timing">Plan ➔ Na żywo (${delayMin > 0 ? `+${delayMin} min` : 'o czasie'})</span>
           </div>
-          <div style="display: flex; flex-direction: column; gap: 4px;">
+          <div class="train-stops-timeline-list">
         `;
 
         stops.forEach(st => {
-          const isMeasured = measuredStation && st.station_name.toLowerCase().includes(measuredStation.toLowerCase());
-          const timePlan = st.departure_time || st.arrival_time || '--:--';
+          const stName = st.station_name || st.name || '';
+          const isMeasured = measuredStation && stName.toLowerCase().includes(measuredStation.toLowerCase());
+          
+          // Robust parsing: extract clean single HH:MM time
+          const rawTime = st.departure_time || st.arrival_time || st.time || '';
+          const mTime = String(rawTime).match(/\b\d{1,2}:\d{2}\b/);
+          const timePlan = mTime ? mTime[0] : (rawTime || '--:--');
+
           let timeEst = timePlan;
-          if (delayMin > 0 && timePlan.includes(':')) {
+          if (delayMin > 0 && mTime) {
             const [hh, mm] = timePlan.split(':').map(Number);
             if (!isNaN(hh) && !isNaN(mm)) {
               const totalM = hh * 60 + mm + delayMin;
@@ -4753,18 +4771,19 @@ function attachDelaysModalHandlers() {
           }
 
           const platTrack = (st.platform || st.track) ? `[peron ${st.platform || '-'}${st.track ? `, tor ${st.track}` : ''}]` : '';
+          const stTitle = escapeHtml(stName);
 
           stopsHtml += `
-            <div class="train-stops-timeline-row" style="${isMeasured ? 'background: rgba(245, 158, 11, 0.15); border-radius: 6px; border: 1px solid rgba(245, 158, 11, 0.3);' : ''}">
-              <div style="display: flex; align-items: center; gap: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
-                <span style="color: ${isMeasured ? '#fbbf24' : '#64748b'}; font-size: 0.75rem;">${isMeasured ? '📍' : '•'}</span>
-                <strong style="color: ${isMeasured ? '#fbbf24' : '#f1f5f9'}; font-size: 0.78rem;">${escapeHtml(st.station_name)}</strong>
-                ${platTrack ? `<span style="font-size: 0.68rem; color: #94a3b8;">${platTrack}</span>` : ''}
-                ${isMeasured ? `<span style="font-size: 0.65rem; background: rgba(245, 158, 11, 0.25); color: #fbbf24; padding: 1px 4px; border-radius: 4px; font-weight: 700;">Tu zmierzono</span>` : ''}
+            <div class="train-stops-timeline-row ${isMeasured ? 'measured' : ''}">
+              <div class="train-stop-station-col">
+                <span class="train-stop-dot ${isMeasured ? 'measured' : ''}">${isMeasured ? '📍' : '•'}</span>
+                <span class="train-stop-name" title="${stTitle}">${stTitle}</span>
+                ${platTrack ? `<span class="train-stop-plat">${platTrack}</span>` : ''}
+                ${isMeasured ? `<span class="train-stop-measured-badge">Tu zmierzono</span>` : ''}
               </div>
-              <div style="display: flex; align-items: center; gap: 6px; font-size: 0.74rem; white-space: nowrap;">
-                <span style="color: #94a3b8; text-decoration: ${delayMin > 0 ? 'line-through' : 'none'};">${timePlan}</span>
-                ${delayMin > 0 ? `<strong style="color: #fbbf24;">➔ ${timeEst}</strong>` : ''}
+              <div class="train-stop-time-col">
+                <span class="train-stop-time-plan ${delayMin > 0 ? 'delayed' : ''}">${timePlan}</span>
+                ${delayMin > 0 ? `<span class="train-stop-time-arrow">➔</span><span class="train-stop-time-est">${timeEst}</span>` : ''}
               </div>
             </div>
           `;
