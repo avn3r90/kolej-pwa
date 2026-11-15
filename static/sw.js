@@ -19,13 +19,13 @@
  * SPDX-License-Identifier: GPL-2.0-or-later
  */
 
-const CACHE_NAME = 'kolej-live-v099'; // upgraded from kolej-live-v096 to force clean refresh
+const CACHE_NAME = 'kolej-live-v0991-b3'; // upgraded from kolej-live-v096 to force clean refresh of mobile 2-line layout
 const STATIC_ASSETS = [
   '/',
   '/index.html',
   '/manifest.json',
-  '/static/style.css?v=0.99',
-  '/static/app.js?v=0.99',
+  '/static/style.css?v=0.99.1&build=2',
+  '/static/app.js?v=0.99.1&build=2',
   '/static/leaflet.css',
   '/static/leaflet.js',
   '/static/icons/icon.svg',

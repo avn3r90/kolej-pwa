@@ -160,6 +160,13 @@ const state = {
   refreshTimer: null,
   countdownInterval: null,
   disruptions: [],
+  delaysData: null,
+  delayedLines: [],
+  disruptionsActiveTab: 'notices',
+  delaysSubView: 'lines',
+  delaysLineFilterQuery: '',
+  delaysSelectedStation: 'all',
+  delaysStationData: null,
   departures: [],
   connections: [],
   popularStationsList: [],
@@ -243,9 +250,16 @@ const elements = {
   routeFavBtn: document.getElementById('routeFavBtn'),
   routeMapAllBtn: document.getElementById('routeMapAllBtn'),
   homeDisruptionsNotice: document.getElementById('homeDisruptionsNotice'),
+  homeDelaysRow: document.getElementById('homeDelaysRow'),
   homeDisruptionsText: document.getElementById('homeDisruptionsText'),
   homeDisruptionsIcon: document.getElementById('homeDisruptionsIcon'),
   homeDisruptionsBtnLabel: document.getElementById('homeDisruptionsBtnLabel'),
+  homeDelaysCard: document.getElementById('homeDelaysCard'),
+  homeDelaysCardIcon: document.getElementById('homeDelaysCardIcon'),
+  homeDelaysCardTitle: document.getElementById('homeDelaysCardTitle'),
+  homeDelaysCardBadge: document.getElementById('homeDelaysCardBadge'),
+  homeDelaysCardBtnLabel: document.getElementById('homeDelaysCardBtnLabel'),
+  homeDelaysCardBody: document.getElementById('homeDelaysCardBody'),
   stationBackHomeBtn: document.getElementById('stationBackHomeBtn'),
   stationSwitchToRouteBtn: document.getElementById('stationSwitchToRouteBtn'),
   stationSwitchToLinesBtn: document.getElementById('stationSwitchToLinesBtn'),
@@ -287,6 +301,9 @@ const elements = {
   departuresList: document.getElementById('departuresList'),
   currentStationName: document.getElementById('currentStationName'),
   filterButtons: document.querySelectorAll('.filter-bar .filter-btn'),
+  stationFilterDelayedBtn: document.getElementById('stationFilterDelayedBtn'),
+  stationDelayedCount: document.getElementById('stationDelayedCount'),
+  stationDelaysBanner: document.getElementById('stationDelaysBanner'),
   refreshBtn: document.getElementById('refreshBtn'),
   refreshBar: document.getElementById('refreshBar'),
   disruptionCard: document.getElementById('disruptionCard'),
@@ -304,7 +321,13 @@ const elements = {
   saveLinesBtn: document.getElementById('saveLinesBtn'),
   testPushBtn: document.getElementById('testPushBtn'),
   disruptionsModal: document.getElementById('disruptionsModal'),
+  disruptionsModalTitleText: document.getElementById('disruptionsModalTitleText'),
   closeDisruptionsModalBtn: document.getElementById('closeDisruptionsModalBtn'),
+  disruptionsModalTabs: document.getElementById('disruptionsModalTabs'),
+  tabBtnNotices: document.getElementById('tabBtnNotices'),
+  tabBtnDelays: document.getElementById('tabBtnDelays'),
+  disruptionsNoticesTabBadge: document.getElementById('disruptionsNoticesTabBadge'),
+  disruptionsDelaysTabBadge: document.getElementById('disruptionsDelaysTabBadge'),
   disruptionsModalList: document.getElementById('disruptionsModalList'),
   // Disruption Detail Modal
   disruptionDetailModal: document.getElementById('disruptionDetailModal'),
@@ -370,14 +393,26 @@ const elements = {
 };
 
 // 0. Changelog & System Preferences (Themes & Map Provider)
-const CURRENT_APP_VERSION = 'v0.99';
+const CURRENT_APP_VERSION = 'v0.99.1';
 
 const CHANGELOG = [
+  {
+    version: 'v0.99.1',
+    date: '7 listopada 2026',
+    title: 'Wydanie 0.99.1: Gotowy obraz Docker dla Raspberry Pi Zero 2 & aktualizacje systemowe',
+    current: true,
+    changes: [
+      'Dedykowana sekcja opóźnień kolejowych: Wyodrębnienie z ogólnych utrudnień osobnego modułu prezentującego linie z opóźnieniami (np. S1, R1) wraz z dokładną wielkością opóźnienia (np. +15 min, do 30 min) na ekranie głównym, w banerze oraz w oknie dialogowym.',
+      'Inteligentna detekcja linii i opóźnień: Parsowanie komunikatów źródłowych WTP i KM z ekstrakcją szacowanych czasów opóźnień oraz łączeniem z danymi live PKP PLK/Bilkom.',
+      'Oficjalny obraz Docker dla Raspberry Pi Zero 2 (ARM64 / ARMv7) na Alpine Linux 3.20 z prekompilowanymi pakietami bez obciążania pamięci RAM przy docker compose up -d --build.',
+      'Wskaźniki opóźnień w katalogu linii: Bezpośredni podgląd statusu linii kolejowych (S1-S40, R1-R91) z wyróżnioną etykietą czasu opóźnienia.'
+    ]
+  },
   {
     version: 'v0.99',
     date: '31 października 2026',
     title: 'Wydanie 0.99: Inteligentne połączenia z 1 przesiadką (Hub Routing) i stacje bliźniacze',
-    current: true,
+    current: false,
     changes: [
       'Inteligentna wyszukiwarka połączeń z 1 przesiadką (Hub-based Routing): Gdy na wybranej trasie brak bezpośredniego pociągu (np. Legionowo ➔ Otwock), aplikacja automatycznie wyszukuje i prezentuje optymalne połączenia przesiadkowe przez warszawskie węzły kolejowe (Wschodnia, Zachodnia, Śródmieście, Gdańska). Prezentowane są oba odcinki trasy, czasy oczekiwania na przesiadkę oraz perony przyjazdu i odjazdu.',
       'Klasteryzacja stacji bliźniaczych (Station Clustering): Inteligentne podpowiedzi dla stacji powiązanych w węźle warszawskim (np. Warszawa Centralna ↔ Warszawa Śródmieście, Warszawa Zachodnia ↔ Warszawa Zachodnia peron 9). Pasażer otrzymuje natychmiastową sugestię 1-klikowego przejścia do stacji o większej liczbie połączeń podmiejskich.',
@@ -1587,6 +1622,14 @@ function closeTopModal() {
   return false;
 }
 
+function closeAllModals() {
+  let safety = 15;
+  while (isAnyModalOpen() && safety-- > 0) {
+    closeTopModal();
+  }
+  document.body.style.overflow = '';
+}
+
 function openSettingsModal() {
   if (elements.settingsModal) {
     if (elements.settingsAppVer) {
@@ -1761,6 +1804,8 @@ function bootstrap() {
   fetchLines().catch(() => {});
   initPushSystem().catch(() => {});
   fetchDisruptions().catch(() => {});
+  fetchDelays().catch(() => {});
+  startDelaysPolling();
   syncServerTime().catch(() => {});
   fetchDailyTrainsStats().catch(() => {});
 }
@@ -1775,6 +1820,9 @@ async function registerServiceWorker() {
       if (swRegistration) {
         swRegistration.update().catch(() => {});
       }
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        window.location.reload();
+      });
     } catch (err) {
       console.log('SW registration note:', err);
     }
@@ -2104,10 +2152,6 @@ function closeFavoritesModal(syncHistory = true) {
 // 2. View Switcher (Home Choice vs Station View vs Route View)
 function switchView(viewName, pushHistory = true) {
   if (pushHistory && viewName !== state.activeView) {
-    if (viewName === 'home' && history.state && history.state.type === 'view' && history.state.view !== 'home') {
-      history.back();
-      return;
-    }
     navHistory.pushView(viewName, state.currentStation?.name);
   }
   state.activeView = viewName;
@@ -2753,8 +2797,9 @@ async function fetchDepartures(isBackground = false) {
     const mo = String(now.getMonth() + 1).padStart(2, '0');
     const y = now.getFullYear();
     const dateParam = `${d}${mo}${y}${h}${m}`;
+    const filterParam = state.operatorFilter === 'delayed' ? 'all' : state.operatorFilter;
 
-    const url = `/api/departures?id=${encodeURIComponent(state.currentStation.id)}&name=${encodeURIComponent(state.currentStation.name)}&operator_filter=${state.operatorFilter}&time=${timeParam}&date=${dateParam}`;
+    const url = `/api/departures?id=${encodeURIComponent(state.currentStation.id)}&name=${encodeURIComponent(state.currentStation.name)}&operator_filter=${filterParam}&time=${timeParam}&date=${dateParam}`;
     const res = await fetch(url);
     if (!res.ok) throw new Error('Błąd pobierania danych');
 
@@ -2783,6 +2828,12 @@ async function fetchDepartures(isBackground = false) {
 
     state.departures = newDepartures;
     renderDepartures(state.departures);
+
+    // If departures contain any delayed trains, update delayed lines & disruptions banner
+    if (newDepartures.some(dep => (dep.delay_minutes > 0 || dep.is_late))) {
+      state.delayedLines = extractDelayedLinesFromDisruptions(state.disruptions, state.departures);
+      renderDisruptions(state.disruptions);
+    }
 
     // Restore any drawers that were open
     if (openDrawers.length > 0 && elements.departuresList) {
@@ -2830,6 +2881,50 @@ function renderDepartures(departures) {
   // Strictly KM and SKM only - exclude IC, TLK, PR
   const kmSkmOnly = (departures || []).filter((dep) => dep.operator === 'SKM' || dep.operator === 'KM');
 
+  // Update delayed trains counter & quick filter banner for current station
+  const delayedKmSkm = kmSkmOnly.filter(dep => (dep.delay_minutes > 0 || dep.is_late));
+  if (elements.stationFilterDelayedBtn && elements.stationDelayedCount) {
+    if (delayedKmSkm.length > 0) {
+      elements.stationDelayedCount.textContent = delayedKmSkm.length;
+      elements.stationFilterDelayedBtn.style.display = 'inline-flex';
+      elements.stationFilterDelayedBtn.classList.toggle('active', state.operatorFilter === 'delayed');
+    } else {
+      elements.stationFilterDelayedBtn.style.display = 'none';
+      if (state.operatorFilter === 'delayed') {
+        state.operatorFilter = 'all';
+        if (elements.filterButtons) elements.filterButtons.forEach(b => b.classList.toggle('active', b.dataset.filter === 'all'));
+      }
+    }
+  }
+
+  if (elements.stationDelaysBanner) {
+    if (delayedKmSkm.length > 0) {
+      const maxD = Math.max(...delayedKmSkm.map(d => d.delay_minutes || 0));
+      elements.stationDelaysBanner.innerHTML = `
+        <div class="station-delays-banner-content" style="display: flex; align-items: center; gap: 8px;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.2">
+            <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+          </svg>
+          <span>Na tej stacji występują opóźnienia: <strong>${delayedKmSkm.length} ${delayedKmSkm.length === 1 ? 'pociąg' : (delayedKmSkm.length < 5 ? 'pociągi' : 'pociągów')}</strong> (maks. <strong>+${maxD} min</strong>)</span>
+        </div>
+        <button type="button" class="station-delays-banner-btn" id="stationFilterDelayedQuickBtn">
+          ${state.operatorFilter === 'delayed' ? 'Pokaż wszystkie odjazdy' : 'Filtruj tylko opóźnione'}
+        </button>
+      `;
+      elements.stationDelaysBanner.style.display = 'flex';
+      const qBtn = elements.stationDelaysBanner.querySelector('#stationFilterDelayedQuickBtn');
+      if (qBtn) {
+        qBtn.onclick = () => {
+          state.operatorFilter = state.operatorFilter === 'delayed' ? 'all' : 'delayed';
+          if (elements.filterButtons) elements.filterButtons.forEach(b => b.classList.toggle('active', b.dataset.filter === state.operatorFilter));
+          renderDepartures(state.departures);
+        };
+      }
+    } else {
+      elements.stationDelaysBanner.style.display = 'none';
+    }
+  }
+
   if (!kmSkmOnly || kmSkmOnly.length === 0) {
     elements.departuresList.innerHTML = `
       <div class="state-container">
@@ -2862,6 +2957,22 @@ function renderDepartures(departures) {
       return diff >= -4;
     });
     listToRender = activeDepartures.length > 0 ? activeDepartures : kmSkmOnly;
+  }
+
+  // If operatorFilter is 'delayed', filter to only delayed trains
+  if (state.operatorFilter === 'delayed') {
+    listToRender = listToRender.filter(dep => (dep.delay_minutes > 0 || dep.is_late));
+    if (listToRender.length === 0) {
+      elements.departuresList.innerHTML = `
+        <div class="state-container">
+          <div class="delays-all-clear-box" style="justify-content: center; padding: 20px;">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            <span>Brak opóźnień na stacji ${escapeHtml(state.currentStation.name)} — wszystkie pociągi kursują punktualnie!</span>
+          </div>
+        </div>
+      `;
+      return;
+    }
   }
 
   elements.departuresList.innerHTML = '';
@@ -3374,12 +3485,40 @@ function showPushStatus(message, type) {
   }
 }
 
-// 7. Disruptions
-function openDisruptionsModal() {
+// 7. Disruptions & Delays Modal Controller
+function openDisruptionsModal(targetTab = null) {
+  if (targetTab) {
+    state.disruptionsActiveTab = targetTab;
+  } else if (!state.disruptionsActiveTab) {
+    state.disruptionsActiveTab = (state.disruptions && state.disruptions.length > 0) ? 'notices' : 'delays';
+  }
+  if (elements.disruptionsModalTitleText) {
+    elements.disruptionsModalTitleText.textContent = state.disruptionsActiveTab === 'delays'
+      ? 'Bieżące opóźnienia pociągów'
+      : 'Komunikaty i utrudnienia w ruchu';
+  }
+  if (elements.disruptionsModalTabs) {
+    elements.disruptionsModalTabs.style.display = 'none';
+  }
+  updateDisruptionsTabsUI();
+  renderDisruptionsModalContent();
   if (elements.disruptionsModal) {
     navHistory.pushModal('disruptions');
     elements.disruptionsModal.classList.add('open');
     document.body.style.overflow = 'hidden';
+  }
+}
+
+function updateDisruptionsTabsUI() {
+  const isNotices = state.disruptionsActiveTab === 'notices';
+  if (elements.tabBtnNotices) elements.tabBtnNotices.classList.toggle('active', isNotices);
+  if (elements.tabBtnDelays) elements.tabBtnDelays.classList.toggle('active', !isNotices);
+  if (elements.disruptionsNoticesTabBadge) {
+    elements.disruptionsNoticesTabBadge.textContent = (state.disruptions || []).length;
+  }
+  if (elements.disruptionsDelaysTabBadge) {
+    const totalDelays = state.delaysData ? (state.delaysData.total_delayed_trains || state.delayedLines.length) : state.delayedLines.length;
+    elements.disruptionsDelaysTabBadge.textContent = totalDelays;
   }
 }
 
@@ -3398,6 +3537,204 @@ function closeDisruptionsModal(syncHistory = true) {
 // Polish Plural Formatter for Alerts (1 alert, 2-4 alerty, 5+ alertów)
 
 // Polish Plural Formatter for Home Disruptions Banner
+
+// Helper to extract lines affected by delays from disruptions array
+function extractDelayedLinesFromDisruptions(disruptions, departures) {
+  if (!disruptions && !departures && typeof state === 'undefined') return [];
+  const lineMap = new Map();
+
+  function addDelayedTrain(line, op, trainData) {
+    if (!line || line === 'KM' || line === 'SKM' || line === 'ALL') return;
+    const dm = trainData.delay_minutes || 0;
+    const dt = trainData.delay_text || (dm > 0 ? `+${dm} min` : 'opóźnienie');
+    const operator = op || (line.startsWith('S') ? 'skm' : (line.startsWith('R') || line === 'RL' ? 'km' : 'other'));
+
+    if (!lineMap.has(line)) {
+      lineMap.set(line, {
+        line: line,
+        operator: operator,
+        delay_text: dt,
+        delay_minutes: dm,
+        trains_count: 0,
+        trains: [],
+        title: trainData.title || `Utrudnienia na linii ${line}`,
+        description: trainData.description || '',
+        source: trainData.source || 'Live PKP PLK',
+        time_ago: trainData.time_ago || 'na żywo',
+        url: trainData.url || '',
+        published_formatted: trainData.published_formatted || ''
+      });
+    }
+
+    const entry = lineMap.get(line);
+    if (dm > (entry.delay_minutes || 0)) {
+      entry.delay_minutes = dm;
+      entry.delay_text = dt;
+    }
+    if (trainData.title && !entry.title.includes(trainData.title)) {
+      if (!entry.title || entry.title.startsWith('Utrudnienia na linii')) {
+        entry.title = trainData.title;
+      }
+    }
+    if (trainData.description && !entry.description.includes(trainData.description)) {
+      entry.description = entry.description ? `${entry.description}\n${trainData.description}` : trainData.description;
+    }
+
+    // Add individual train if it has train info
+    if (trainData.train_number || trainData.direction || trainData.scheduled_time) {
+      const trainKey = `${trainData.train_number || ''}_${trainData.scheduled_time || ''}_${trainData.direction || ''}`;
+      const existingIdx = entry.trains.findIndex(t => `${t.train_number || ''}_${t.scheduled_time || ''}_${t.direction || ''}` === trainKey);
+      const trainObj = {
+        train_number: trainData.train_number || '',
+        carrier: trainData.carrier || (operator === 'skm' ? 'SKM' : 'KM'),
+        direction: trainData.direction || '',
+        scheduled_time: trainData.scheduled_time || '',
+        estimated_time: trainData.estimated_time || trainData.scheduled_time || '',
+        delay_minutes: dm,
+        delay_text: dt,
+        station_name: trainData.station_name || '',
+        platform: trainData.platform || '',
+        track: trainData.track || ''
+      };
+      if (existingIdx >= 0) {
+        if (dm > (entry.trains[existingIdx].delay_minutes || 0)) {
+          entry.trains[existingIdx] = trainObj;
+        }
+      } else {
+        entry.trains.push(trainObj);
+      }
+      entry.trains_count = entry.trains.length;
+    }
+  }
+
+  // 1. Process disruptions array
+  if (disruptions && Array.isArray(disruptions)) {
+    disruptions.forEach(d => {
+      if (!d.has_delay) return;
+      const lines = d.lines || [];
+      const delayMin = d.delay_minutes || 0;
+      const delayText = d.delay_text || (delayMin > 0 ? `+${delayMin} min` : 'opóźnienie');
+
+      lines.forEach(l => {
+        if (l === 'KM' || l === 'SKM' || l === 'ALL') return;
+        const op = l.startsWith('S') ? 'skm' : (l.startsWith('R') || l === 'RL' ? 'km' : 'other');
+        addDelayedTrain(l, op, {
+          title: d.title,
+          description: d.description,
+          source: d.source,
+          time_ago: d.time_ago,
+          url: d.url,
+          published_formatted: d.published_formatted || d.published,
+          delay_minutes: delayMin,
+          delay_text: delayText,
+          train_number: d.train_number,
+          carrier: d.carrier,
+          direction: d.direction,
+          scheduled_time: d.scheduled_time,
+          estimated_time: d.estimated_time,
+          station_name: d.station_name,
+          platform: d.platform
+        });
+      });
+    });
+  }
+
+  // 2. Also process current station departures if available
+  const deps = departures || (typeof state !== 'undefined' ? state.departures : null);
+  if (deps && Array.isArray(deps)) {
+    deps.forEach(dep => {
+      if (dep.operator !== 'KM' && dep.operator !== 'SKM') return;
+      const dm = dep.delay_minutes || 0;
+      const isLate = dep.is_late || (dm > 0);
+      if (!isLate || dm <= 0) return;
+
+      const l = dep.line || dep.operator;
+      const op = dep.operator.toLowerCase();
+      const currentStName = (typeof state !== 'undefined' && state.currentStation) ? state.currentStation.name : 'Stacja';
+      addDelayedTrain(l, op, {
+        title: `Pociąg ${dep.carrier || dep.operator} ${dep.train_number || ''} – opóźnienie +${dm} min`.trim(),
+        description: `Pociąg do stacji ${dep.direction} opóźniony o +${dm} min (plan: ${dep.scheduled_time}, szac.: ${dep.estimated_time}).`,
+        source: `Live • ${currentStName}`,
+        time_ago: 'na żywo',
+        delay_minutes: dm,
+        delay_text: `+${dm} min`,
+        train_number: dep.train_number,
+        carrier: dep.carrier || dep.operator,
+        direction: dep.direction,
+        scheduled_time: dep.scheduled_time,
+        estimated_time: dep.estimated_time,
+        station_name: currentStName,
+        platform: dep.platform,
+        track: dep.track
+      });
+    });
+  }
+
+  // Sort trains inside each line by delay_minutes descending
+  lineMap.forEach(item => {
+    if (item.trains && item.trains.length > 1) {
+      item.trains.sort((a, b) => (b.delay_minutes || 0) - (a.delay_minutes || 0));
+    }
+  });
+
+  // Handle network-wide SKM/KM alerts if no specific line was found
+  const hasSpecificSkm = Array.from(lineMap.keys()).some(k => k.startsWith('S'));
+  const hasSpecificKm = Array.from(lineMap.keys()).some(k => k.startsWith('R') || k === 'RL');
+
+  if (disruptions && Array.isArray(disruptions)) {
+    disruptions.forEach(d => {
+      if (!d.has_delay) return;
+      const lines = d.lines || [];
+      const delayText = d.delay_text || 'opóźnienie';
+      const delayMin = d.delay_minutes || 0;
+
+      if (lines.includes('SKM') && !hasSpecificSkm && !lineMap.has('SKM')) {
+        lineMap.set('SKM', {
+          line: 'SKM (sieć)',
+          operator: 'skm',
+          delay_text: delayText,
+          delay_minutes: delayMin,
+          trains_count: 0,
+          trains: [],
+          title: d.title,
+          description: d.description,
+          source: d.source,
+          time_ago: d.time_ago,
+          url: d.url,
+          published_formatted: d.published_formatted || d.published || ''
+        });
+      }
+      if (lines.includes('KM') && !hasSpecificKm && !lineMap.has('KM')) {
+        lineMap.set('KM', {
+          line: 'KM (sieć)',
+          operator: 'km',
+          delay_text: delayText,
+          delay_minutes: delayMin,
+          trains_count: 0,
+          trains: [],
+          title: d.title,
+          description: d.description,
+          source: d.source,
+          time_ago: d.time_ago,
+          url: d.url,
+          published_formatted: d.published_formatted || d.published || ''
+        });
+      }
+    });
+  }
+
+  const list = Array.from(lineMap.values());
+  list.sort((a, b) => {
+    const aS = a.line.startsWith('S') ? 0 : 1;
+    const bS = b.line.startsWith('S') ? 0 : 1;
+    if (aS !== bS) return aS - bS;
+    const aNum = parseInt((a.line.match(/\d+/) || [99])[0], 10);
+    const bNum = parseInt((b.line.match(/\d+/) || [99])[0], 10);
+    return aNum - bNum;
+  });
+  return list;
+}
+
 function formatDisruptionsNotice(count) {
   const n = Math.abs(parseInt(count, 10)) || 0;
   if (n === 1) return '1 aktywne utrudnienie w ruchu';
@@ -3550,14 +3887,54 @@ async function fetchDisruptions() {
     if (!res.ok) return;
     const disruptions = await res.json();
     state.disruptions = disruptions || [];
-    renderDisruptions(state.disruptions);
+    renderDisruptions();
   } catch (err) {
     console.log('Disruptions fetch note:', err);
   }
 }
 
-function renderDisruptions(disruptions) {
-  const count = disruptions ? disruptions.length : 0;
+async function fetchDelays(stationFilter = null) {
+  try {
+    const url = stationFilter ? `/api/delays?station=${encodeURIComponent(stationFilter)}` : '/api/delays';
+    const res = await fetch(url);
+    if (!res.ok) return null;
+    const data = await res.json();
+    if (!stationFilter) {
+      state.delaysData = data;
+      state.delayedLines = data.delayed_lines || [];
+      renderDisruptions();
+    }
+    return data;
+  } catch (err) {
+    console.log('Delays fetch note:', err);
+    return null;
+  }
+}
+
+let delaysPollInterval = null;
+function startDelaysPolling() {
+  if (delaysPollInterval) clearInterval(delaysPollInterval);
+  delaysPollInterval = setInterval(() => {
+    if (document.visibilityState === 'visible') {
+      fetchDelays().catch(() => {});
+    }
+  }, 60000); // 60s live interval (1 minute)
+}
+
+function renderDisruptions(disruptions = null) {
+  if (disruptions && Array.isArray(disruptions)) {
+    state.disruptions = disruptions;
+  }
+  const count = (state.disruptions || []).length;
+  // If delayed lines not yet populated from /api/delays, extract fallback from disruptions or departures
+  if (!state.delayedLines || state.delayedLines.length === 0) {
+    state.delayedLines = extractDelayedLinesFromDisruptions(state.disruptions, state.departures);
+  }
+  const delayedLines = state.delayedLines || [];
+  const delaysData = state.delaysData || {};
+  const generalNotices = (state.disruptions || []).filter(d => !d.has_delay || d.category === 'notice');
+
+  updateDisruptionsTabsUI();
 
   if (elements.statsOpBtns) {
     elements.statsOpBtns.forEach(btn => {
@@ -3568,6 +3945,7 @@ function renderDisruptions(disruptions) {
     });
   }
 
+  // 1. Render Home Screen Disruption Pill & Delayed Lines Badges
   if (elements.homeDisruptionsNotice) {
     elements.homeDisruptionsNotice.style.display = 'flex';
     if (count > 0) {
@@ -3585,7 +3963,7 @@ function renderDisruptions(disruptions) {
         elements.homeDisruptionsText.textContent = formatDisruptionsNotice(count);
       }
       if (elements.homeDisruptionsBtnLabel) {
-        elements.homeDisruptionsBtnLabel.textContent = 'Sprawdź szczegóły ▾';
+        elements.homeDisruptionsBtnLabel.textContent = 'Sprawdź komunikaty ▾';
       }
     } else {
       elements.homeDisruptionsNotice.classList.add('all-clear');
@@ -3601,39 +3979,373 @@ function renderDisruptions(disruptions) {
         elements.homeDisruptionsText.textContent = 'Brak utrudnień w ruchu – pociągi KM i SKM kursują płynnie';
       }
       if (elements.homeDisruptionsBtnLabel) {
-        elements.homeDisruptionsBtnLabel.textContent = 'Sprawdź status ▾';
+        elements.homeDisruptionsBtnLabel.textContent = 'Szczegóły ▾';
       }
+    }
+
+    if (elements.homeDelaysRow) {
+      elements.homeDelaysRow.style.display = 'none';
+      elements.homeDelaysRow.innerHTML = '';
     }
   }
 
-  // Populate Disruptions Modal
-  if (elements.disruptionsModalList) {
-    if (count === 0) {
+  // 1b. Render Dedicated Delays Card on Home Screen
+  renderHomeDelays();
+
+  // 2. Render Modal Content
+  renderDisruptionsModalContent();
+
+  // 3. Populate Disruption Banner (Station view / Route search)
+  if (!elements.disruptionCard) return;
+
+  if (count === 0 && delayedLines.length === 0) {
+    elements.disruptionCard.style.display = 'none';
+    return;
+  }
+
+  if (state.activeView !== 'home') {
+    elements.disruptionCard.style.display = 'block';
+  } else {
+    elements.disruptionCard.style.display = 'none';
+  }
+
+  if (elements.disruptionBadge) {
+    elements.disruptionBadge.textContent = count > 0 ? formatAlertCount(count) : (delayedLines.length > 0 ? `${delayedLines.length} opóźnień` : '0 alertów');
+  }
+
+  if (elements.disruptionList) {
+    let bannerHtml = '';
+    if (delayedLines.length > 0) {
+      bannerHtml += `
+        <div class="disruption-banner-delays-row">
+          <span class="disruption-banner-delays-label">⏱️ Opóźnienia na liniach:</span>
+          ${delayedLines.map(dl => `
+            <span class="banner-delay-pill">
+              <span class="line-badge ${dl.operator}">${dl.line}</span>
+              <span class="banner-delay-val">${dl.delay_text}</span>
+            </span>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    generalNotices.forEach((d) => {
+      const isYesterday = !!d.is_yesterday;
+      const dayTag = `<span class="disruptions-day-tag ${isYesterday ? 'tag-yesterday' : 'tag-today'}" style="margin-left: 4px; font-size: 0.65rem;">${d.day_label || (isYesterday ? 'Wczoraj' : 'Dzisiaj')}</span>`;
+      const timeAgoHtml = d.time_ago ? `<span class="disruptions-time-ago" style="margin-left: 5px; font-size: 0.65rem;">⏱ ${d.time_ago}</span>` : '';
+      const pubDate = d.published_formatted || d.published || '';
+
+      bannerHtml += `
+        <div class="disruption-item ${isYesterday ? 'yesterday' : ''}">
+          <div class="disruption-item-source">
+            <span>${d.source}</span>
+            ${timeAgoHtml}
+            ${dayTag}
+            ${pubDate ? `<span style="margin-left: auto; font-size: 0.72rem; opacity: 0.75;">${pubDate}</span>` : ''}
+          </div>
+          <div class="disruption-item-heading">${d.title}</div>
+          <div class="disruption-item-text">${d.description}</div>
+        </div>
+      `;
+    });
+    elements.disruptionList.innerHTML = bannerHtml;
+  }
+}
+
+// In-memory cache for train stops to prevent redundant network requests
+const trainStopsCache = new Map();
+
+// Helper to safely format train carrier + number without duplication (e.g. avoid "KM 91410 91410")
+function formatTrainName(carrier, trainNumber, fallbackOperator = 'KM') {
+  const num = (trainNumber || '').toString().trim();
+  let c = (carrier || '').toString().trim();
+  const fb = (fallbackOperator || 'KM').toString().trim().toUpperCase();
+
+  if (!c && !num) return fb;
+  if (!c) return `${fb} ${num}`.trim();
+  if (!num) return c;
+
+  if (c.includes(num)) {
+    // Strip duplicate occurrences of the same word (e.g. "KM 91410 91410")
+    const words = c.split(/\s+/);
+    const seen = new Set();
+    const clean = [];
+    for (const w of words) {
+      if (!seen.has(w)) {
+        seen.add(w);
+        clean.push(w);
+      }
+    }
+    return clean.join(' ');
+  }
+
+  return `${c} ${num}`.trim();
+}
+
+function renderHomeDelays() {
+  if (!elements.homeDelaysCard || !elements.homeDelaysCardBody) return;
+
+  const delaysData = state.delaysData || {};
+  let delayedTrains = delaysData.delayed_trains || [];
+  const stationsList = delaysData.stations || [];
+  const delayedLines = delaysData.delayed_lines || state.delayedLines || [];
+
+  // Fallback: if delayed_trains is empty, gather from delayed_lines
+  if (delayedTrains.length === 0 && delayedLines.length > 0) {
+    delayedLines.forEach(dl => {
+      if (dl.trains && dl.trains.length > 0) {
+        dl.trains.forEach(t => delayedTrains.push(t));
+      }
+    });
+  }
+
+  // Sort by delay_minutes descending
+  delayedTrains.sort((a, b) => (b.delay_minutes || 0) - (a.delay_minutes || 0));
+
+  const totalDelayedTrains = delaysData.total_delayed_trains || delayedTrains.length;
+  const updatedAt = delaysData.updated_at || '';
+  const top3Trains = delayedTrains.slice(0, 3);
+  const top3Stations = stationsList.slice(0, 3);
+
+  if (totalDelayedTrains > 0) {
+    elements.homeDelaysCard.classList.remove('all-clear');
+    if (elements.homeDelaysCardIcon) {
+      elements.homeDelaysCardIcon.innerHTML = `
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.2">
+          <circle cx="12" cy="12" r="10"/>
+          <polyline points="12 6 12 12 16 14"/>
+        </svg>
+      `;
+    }
+    if (elements.homeDelaysCardTitle) {
+      elements.homeDelaysCardTitle.textContent = 'Bieżące opóźnienia';
+    }
+    if (elements.homeDelaysCardBadge) {
+      const trainWord = totalDelayedTrains === 1 ? 'opóźniony' : (totalDelayedTrains < 5 ? 'opóźnione' : 'opóźnionych');
+      elements.homeDelaysCardBadge.innerHTML = `<span class="badge-num">${totalDelayedTrains}</span><span class="badge-text"> ${trainWord}</span>`;
+    }
+    if (elements.homeDelaysCardBtnLabel) {
+      elements.homeDelaysCardBtnLabel.textContent = 'Szczegóły ▾';
+    }
+
+    let bodyHtml = `<div class="home-delays-grid">`;
+
+    // Kolumna 1: Top 3 opóźnione pociągi
+    bodyHtml += `
+      <div class="home-delays-col">
+        <div class="home-delays-col-header">
+          <span>⏱️ Największe opóźnienia (${top3Trains.length})</span>
+        </div>
+    `;
+    if (top3Trains.length > 0) {
+      top3Trains.forEach(tr => {
+        const line = tr.line || 'KM';
+        const op = tr.operator || (line.startsWith('S') ? 'skm' : (line.startsWith('R') || line === 'RL' ? 'km' : 'other'));
+        const trainDisplayNum = tr.train_number ? tr.train_number : formatTrainName(tr.carrier, '', op);
+        const dest = escapeHtml(tr.direction || 'stacja docelowa');
+        const stName = tr.station ? escapeHtml(tr.station) : '';
+        const schedTime = tr.scheduled_time || '';
+        const delayBadge = escapeHtml(tr.delay_text || `+${tr.delay_minutes || 0} min`);
+
+        bodyHtml += `
+          <div class="home-delays-train-item">
+            <div class="home-delays-train-row1">
+              <div class="home-delays-train-primary">
+                <span class="line-badge ${op.toLowerCase()}">${escapeHtml(line)}</span>
+                <span class="home-delays-train-name">${escapeHtml(trainDisplayNum)}</span>
+                <span class="home-delays-train-arrow">➔</span>
+                <span class="home-delays-train-dest" title="${dest}">${dest}</span>
+              </div>
+              <span class="home-delays-time-badge">${delayBadge}</span>
+            </div>
+            ${(stName || schedTime) ? `
+              <div class="home-delays-train-row2">
+                ${stName ? `<span class="home-delays-st-tag">stacja: ${stName}</span>` : ''}
+                ${(stName && schedTime) ? `<span class="home-delays-sub-dot">•</span>` : ''}
+                ${schedTime ? `<span class="home-delays-sched-tag">planowo: ${schedTime}</span>` : ''}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      });
+    } else {
+      bodyHtml += `<div style="font-size: 0.75rem; color: #94a3b8; padding: 4px 0;">Brak opóźnionych pociągów</div>`;
+    }
+    bodyHtml += `</div>`;
+
+    // Kolumna 2: Top 3 stacje z opóźnieniami
+    bodyHtml += `
+      <div class="home-delays-col home-delays-col-stations" role="button" title="Kliknij, aby otworzyć opóźnienia wg stacji">
+        <div class="home-delays-col-header">
+          <span>🚉 Stacje z opóźnieniami (${top3Stations.length})</span>
+          <span style="font-size: 0.68rem; color: #93c5fd; font-weight: 700; text-transform: none;">zobacz stacje ➔</span>
+        </div>
+    `;
+    if (top3Stations.length > 0) {
+      top3Stations.forEach(st => {
+        const countWord = st.trains_count === 1 ? 'pociąg' : (st.trains_count < 5 ? 'pociągi' : 'pociągów');
+        bodyHtml += `
+          <div class="home-delays-station-item" data-station="${escapeHtml(st.station_name)}" title="Sprawdź opóźnienia na stacji ${escapeHtml(st.station_name)}">
+            <div class="home-delays-station-left">
+              <span class="home-delays-station-icon">🚉</span>
+              <span class="home-delays-station-name" title="${escapeHtml(st.station_name)}">${escapeHtml(st.station_name)}</span>
+            </div>
+            <div class="home-delays-station-meta">
+              <span class="home-delays-station-count">${st.trains_count} ${countWord}</span>
+              <span class="home-delays-time-badge">maks. ${escapeHtml(st.max_delay_text || '')}</span>
+            </div>
+          </div>
+        `;
+      });
+    } else {
+      bodyHtml += `<div style="font-size: 0.75rem; color: #94a3b8; padding: 4px 0;">Wszystkie stacje na bieżąco</div>`;
+    }
+    bodyHtml += `</div></div>`;
+
+    bodyHtml += `
+      <div class="home-delays-footer-info">
+        <div class="home-delays-footer-left">
+          <span class="home-delays-footer-dot"></span>
+          <span>${updatedAt ? `Pomiar: <strong>${updatedAt}</strong> • ` : ''}odświeżanie co 60 s</span>
+        </div>
+        <div class="home-delays-footer-right">
+          <span>Wszystkie linie i stacje ➔</span>
+        </div>
+      </div>
+    `;
+    elements.homeDelaysCardBody.innerHTML = bodyHtml;
+  } else {
+    // All clear state
+    elements.homeDelaysCard.classList.add('all-clear');
+    if (elements.homeDelaysCardIcon) {
+      elements.homeDelaysCardIcon.innerHTML = `
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+          <polyline points="22 4 12 14.01 9 11.01"/>
+        </svg>
+      `;
+    }
+    if (elements.homeDelaysCardTitle) {
+      elements.homeDelaysCardTitle.textContent = 'Bieżące opóźnienia pociągów';
+    }
+    if (elements.homeDelaysCardBadge) {
+      elements.homeDelaysCardBadge.textContent = 'Punktualnie';
+    }
+    if (elements.homeDelaysCardBtnLabel) {
+      elements.homeDelaysCardBtnLabel.textContent = 'Szczegóły ▾';
+    }
+    elements.homeDelaysCardBody.innerHTML = `
+      <div style="display: flex; align-items: center; gap: 8px; font-size: 0.82rem; color: #a7f3d0; font-weight: 600;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        <span>Wszystkie monitorowane pociągi KM i SKM kursują punktualnie</span>
+      </div>
+      <div class="home-delays-footer-info" style="margin-top: 6px;">
+        <span>${updatedAt ? `Pomiar na żywo z: ${updatedAt} • ` : ''}Monitoring 4 głównych węzłów (co 60 s)</span>
+      </div>
+    `;
+  }
+}
+
+function renderDelayedTrainPillWithStops(tr, key, opFallback = 'km') {
+  const dest = escapeHtml(tr.direction || 'stacja docelowa');
+  const line = tr.line || 'KM';
+  const op = (tr.operator || (line.startsWith('S') ? 'skm' : (line.startsWith('R') || line === 'RL' ? 'km' : opFallback))).toLowerCase();
+  const trainLabel = formatTrainName(tr.carrier, tr.train_number, op);
+  const platLabel = tr.platform ? `<span class="delayed-train-plat">peron ${escapeHtml(tr.platform)}</span>` : '';
+  const stationName = tr.station || tr.station_name || '';
+  const stLabel = stationName ? `<span class="delayed-train-station">(${escapeHtml(stationName)})</span>` : '';
+  const detailsUrl = tr.details_link || '';
+  const delayMin = tr.delay_minutes || 0;
+
+  return `
+    <div class="delayed-train-pill" style="display: flex; flex-direction: column; align-items: stretch; gap: 6px;">
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+        <div class="delayed-train-pill-info">
+          <span class="line-badge ${op}">${escapeHtml(line)}</span>
+          <span class="delayed-train-name">${escapeHtml(trainLabel)}</span>
+          <span class="delayed-train-arrow">➔</span>
+          <span class="delayed-train-dest" title="${dest}">${dest}</span>
+          ${platLabel}
+          ${stLabel}
+        </div>
+        <div class="delayed-train-pill-timing">
+          <span class="delayed-train-sched">${tr.scheduled_time || ''}</span>
+          ${tr.estimated_time && tr.estimated_time !== tr.scheduled_time ? `<span class="delayed-train-est">➔ ${tr.estimated_time}</span>` : ''}
+          <span class="delayed-train-badge">⏱️ ${tr.delay_text}</span>
+        </div>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 2px;">
+        ${detailsUrl ? `
+          <button type="button" class="train-stops-accordion-toggle" data-key="${key}" data-url="${escapeHtml(detailsUrl)}" data-delay="${delayMin}" data-station="${escapeHtml(stationName)}">
+            🗺️ Trasa i stacje na żywo ▾
+          </button>
+        ` : `
+          <span style="font-size: 0.7rem; color: #94a3b8;">${stationName ? `Stacja pomiaru: ${escapeHtml(stationName)} • ` : ''}opóźnienie ${tr.delay_text}</span>
+        `}
+      </div>
+
+      ${detailsUrl ? `
+        <div class="train-stops-accordion" id="accordion-${key}" style="display: none;"></div>
+      ` : ''}
+    </div>
+  `;
+}
+
+function renderDisruptionsModalContent() {
+  if (!elements.disruptionsModalList) return;
+
+  updateDisruptionsTabsUI();
+
+  if (state.disruptionsActiveTab === 'notices') {
+    // TAB 1: Zdarzenia i komunikaty (Official WTP & KM alerts)
+    const notices = state.disruptions || [];
+    if (notices.length === 0) {
       elements.disruptionsModalList.innerHTML = `
-        <div class="state-container" style="padding: 24px 0;">
-          <div class="state-title" style="color: var(--status-ontime); font-size: 1.1rem; font-weight: 700;">Brak aktywnych utrudnień</div>
-          <div class="state-desc" style="font-size: 0.85rem; color: var(--text-muted); margin-top: 6px;">
-            Pociągi SKM i Kolei Mazowieckich kursują zgodnie z bieżącym rozkładem.
+        <div class="state-container" style="padding: 28px 0; text-align: center;">
+          <div style="color: var(--status-ontime); margin-bottom: 10px;">
+            <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+              <polyline points="22 4 12 14.01 9 11.01"/>
+            </svg>
+          </div>
+          <div class="state-title" style="color: var(--status-ontime); font-size: 1.15rem; font-weight: 700;">Brak aktywnych zdarzeń i awarii</div>
+          <div class="state-desc" style="font-size: 0.85rem; color: var(--text-muted); margin-top: 6px; max-width: 440px; margin-left: auto; margin-right: auto;">
+            Pociągi SKM i Kolei Mazowieckich kursują bez zgłoszonych awarii infrastrukturalnych, uszkodzeń sieci trakcyjnej czy zmian organizacji ruchu.
           </div>
         </div>
       `;
-    } else {
-      elements.disruptionsModalList.innerHTML = '';
-      disruptions.forEach((d) => {
-        const item = document.createElement('div');
-        const isYesterday = !!d.is_yesterday;
-        item.className = `disruptions-modal-item ${isYesterday ? 'yesterday' : ''}`;
+      return;
+    }
 
-        const linesHtml = (d.lines && d.lines.length > 0)
-          ? d.lines.map((l) => `<span class="line-badge ${l.startsWith('S') ? 'skm' : (l.startsWith('R') || l === 'KM' || l === 'RL' ? 'km' : 'other')}">${l}</span>`).join(' ')
-          : '';
+    let html = `
+      <div class="disruptions-category-section notices-section">
+        <div class="disruptions-category-header">
+          <div class="disruptions-category-title-wrap">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
+              <line x1="12" y1="9" x2="12" y2="13"/>
+              <line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+            <span class="disruptions-category-title">Pozostałe utrudnienia i komunikaty</span>
+            <span class="disruptions-badge-pill notice-badge">${notices.length}</span>
+          </div>
+          <span class="disruptions-category-sub">Oficjalne komunikaty WTP i KM: awarie, honorowanie biletów i prace torowe</span>
+        </div>
+        <div class="notices-container" style="display: flex; flex-direction: column; gap: 10px;">
+    `;
 
-        const dayTagHtml = `<span class="disruptions-day-tag ${isYesterday ? 'tag-yesterday' : 'tag-today'}">${d.day_label || (isYesterday ? 'Wczoraj' : 'Dzisiaj')}</span>`;
+    notices.forEach(d => {
+      const isYesterday = !!d.is_yesterday;
+      const linesHtml = (d.lines && d.lines.length > 0)
+        ? d.lines.map((l) => `<span class="line-badge ${l.startsWith('S') ? 'skm' : (l.startsWith('R') || l === 'KM' || l === 'RL' ? 'km' : 'other')}">${l}</span>`).join(' ')
+        : '';
+      const dayTagHtml = `<span class="disruptions-day-tag ${isYesterday ? 'tag-yesterday' : 'tag-today'}">${d.day_label || (isYesterday ? 'Wczoraj' : 'Dzisiaj')}</span>`;
+      const timeAgoHtml = d.time_ago ? `<span class="disruptions-time-ago">⏱ ${d.time_ago}</span>` : '';
+      const pubDateText = d.published_formatted || d.published || '';
 
-        const timeAgoHtml = d.time_ago ? `<span class="disruptions-time-ago">⏱ ${d.time_ago}</span>` : '';
-        const pubDateText = d.published_formatted || d.published || '';
-
-        item.innerHTML = `
+      html += `
+        <div class="disruptions-modal-item ${isYesterday ? 'yesterday' : ''}">
           <div class="disruptions-modal-meta">
             <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
               <span class="disruptions-modal-source">${d.source}</span>
@@ -3652,52 +4364,395 @@ function renderDisruptions(disruptions) {
               </a>
             </div>
           ` : ''}
-        `;
-        elements.disruptionsModalList.appendChild(item);
-      });
-    }
-  }
+        </div>
+      `;
+    });
 
-  if (!elements.disruptionCard) return;
-
-  if (count === 0) {
-    elements.disruptionCard.style.display = 'none';
+    html += `</div></div>`;
+    elements.disruptionsModalList.innerHTML = html;
     return;
   }
 
-  if (state.activeView !== 'home') {
-    elements.disruptionCard.style.display = 'block';
-  } else {
-    elements.disruptionCard.style.display = 'none';
-  }
+  // TAB 2: Bieżące opóźnienia (Live Delays)
+  const delayedLines = state.delayedLines || [];
+  const delaysData = state.delaysData || {};
+  const stationsList = delaysData.stations || [];
+  const totalDelayedTrains = delaysData.total_delayed_trains || delayedLines.reduce((acc, l) => acc + (l.trains_count || 1), 0);
 
-  if (elements.disruptionBadge) {
-    elements.disruptionBadge.textContent = `${formatAlertCount(count)}`;
-  }
+  let html = `
+    <div class="delays-view-controls">
+      <div class="delays-subview-toggle">
+        <button type="button" class="delays-subview-btn ${state.delaysSubView === 'lines' ? 'active' : ''}" id="delaysSubViewLinesBtn">
+          🚊 Opóźnienie linii (${delayedLines.length})
+        </button>
+        <button type="button" class="delays-subview-btn ${state.delaysSubView === 'stations' ? 'active' : ''}" id="delaysSubViewStationsBtn">
+          🚉 Opóźnienia wg stacji
+        </button>
+      </div>
+    </div>
+  `;
 
-  if (elements.disruptionList) {
-    elements.disruptionList.innerHTML = '';
-    disruptions.forEach((d) => {
-      const item = document.createElement('div');
-      const isYesterday = !!d.is_yesterday;
-      item.className = `disruption-item ${isYesterday ? 'yesterday' : ''}`;
-      const dayTag = `<span class="disruptions-day-tag ${isYesterday ? 'tag-yesterday' : 'tag-today'}" style="margin-left: 4px; font-size: 0.65rem;">${d.day_label || (isYesterday ? 'Wczoraj' : 'Dzisiaj')}</span>`;
-      const timeAgoHtml = d.time_ago ? `<span class="disruptions-time-ago" style="margin-left: 5px; font-size: 0.65rem;">⏱ ${d.time_ago}</span>` : '';
-      const pubDate = d.published_formatted || d.published || '';
+  if (state.delaysSubView === 'lines') {
+    // Subview: Według linii (Opóźnienia na liniach)
+    const lineQuery = (state.delaysLineFilterQuery || '').trim().toUpperCase();
+    let displayedLines = delayedLines;
+    if (lineQuery) {
+      displayedLines = delayedLines.filter(dl => {
+        const lCode = (dl.line || '').toUpperCase();
+        const lTitle = (dl.title || '').toUpperCase();
+        const trMatch = (dl.trains || []).some(t =>
+          (t.train_number && t.train_number.toUpperCase().includes(lineQuery)) ||
+          (t.direction && t.direction.toUpperCase().includes(lineQuery)) ||
+          (t.carrier && t.carrier.toUpperCase().includes(lineQuery))
+        );
+        return lCode.includes(lineQuery) || lTitle.includes(lineQuery) || trMatch;
+      });
+    }
 
-      item.innerHTML = `
-        <div class="disruption-item-source">
-          <span>${d.source}</span>
-          ${timeAgoHtml}
-          ${dayTag}
-          ${pubDate ? `<span style="margin-left: auto; font-size: 0.72rem; opacity: 0.75;">${pubDate}</span>` : ''}
+    html += `
+      <div class="disruptions-category-section delays-section">
+        <div class="disruptions-category-header">
+          <div class="disruptions-category-title-wrap">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.2">
+              <circle cx="12" cy="12" r="10"/>
+              <polyline points="12 6 12 12 16 14"/>
+            </svg>
+            <span class="disruptions-category-title">Opóźnienie linii</span>
+            <span class="disruptions-badge-pill delay-badge ${delayedLines.length > 0 ? 'active' : 'zero'}">
+              ${delayedLines.length > 0 ? `${delayedLines.length} ${delayedLines.length === 1 ? 'linia' : (delayedLines.length < 5 ? 'linie' : 'linii')}` : 'Brak'}
+            </span>
+          </div>
+          <span class="disruptions-category-sub">Zestawienie pociągów z opóźnieniami na poszczególnych liniach</span>
         </div>
-        <div class="disruption-item-heading">${d.title}</div>
-        <div class="disruption-item-text">${d.description}</div>
+
+        <!-- Line search input -->
+        <div class="delays-station-search-box" style="margin-bottom: 14px;">
+          <input type="text" id="delaysLineSearchInput" class="delays-station-search-input" placeholder="Wpisz lub wyszukaj linię (np. R1, S1, RL, R8)..." autocomplete="off" value="${escapeHtml(state.delaysLineFilterQuery || '')}">
+        </div>
+    `;
+
+    if (displayedLines.length > 0) {
+      html += `<div class="delayed-lines-container">`;
+      displayedLines.forEach((dl) => {
+        let trainsHtml = '';
+        if (dl.trains && dl.trains.length > 0) {
+          trainsHtml = `
+            <div class="delayed-trains-sublist">
+              <div class="delayed-trains-sublist-header">
+                <span class="delayed-trains-sublist-title">Opóźnione pociągi na linii (${dl.trains.length}):</span>
+              </div>
+              <div class="delayed-trains-sublist-items">
+                ${dl.trains.map((tr, trIdx) => renderDelayedTrainPillWithStops(tr, `line_${dl.line}_${trIdx}`, dl.operator)).join('')}
+              </div>
+            </div>
+          `;
+        }
+
+        html += `
+          <div class="delayed-line-card">
+            <div class="delayed-line-card-header">
+              <div class="delayed-line-badge-group">
+                <span class="line-badge ${dl.operator}">${dl.line}</span>
+                <span class="delayed-line-val">⏱️ ${dl.delay_text}</span>
+                ${dl.trains_count > 0 ? `<span class="delayed-trains-count-badge">${dl.trains_count} ${dl.trains_count === 1 ? 'pociąg' : (dl.trains_count < 5 ? 'pociągi' : 'pociągów')}</span>` : ''}
+              </div>
+              ${dl.time_ago ? `<span class="delayed-line-time">⏱ ${dl.time_ago}</span>` : ''}
+            </div>
+            <div class="delayed-line-title">${dl.title}</div>
+            ${dl.description ? `<div class="delayed-line-desc">${dl.description}</div>` : ''}
+            ${trainsHtml}
+            ${dl.url ? `
+              <div class="delayed-line-footer">
+                <a href="${dl.url}" target="_blank" rel="noopener noreferrer" class="disruptions-modal-link">Szczegóły komunikatu ↗</a>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      });
+      html += `</div>`;
+    } else if (lineQuery) {
+      html += `
+        <div class="delays-all-clear-box" style="margin-top: 8px;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          <span>Linia <strong>${escapeHtml(lineQuery)}</strong>: pociągi kursują punktualnie – brak zarejestrowanych opóźnień</span>
+        </div>
       `;
-      elements.disruptionList.appendChild(item);
+    } else {
+      html += `
+        <div class="delays-all-clear-box">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          <span>Brak zgłoszonych opóźnień na liniach — pociągi kursują punktualnie</span>
+        </div>
+      `;
+    }
+    html += `</div>`;
+  } else {
+    // Subview: Według stacji
+    const curStName = state.currentStation ? state.currentStation.name : 'Warszawa Zachodnia';
+    const selStation = state.delaysSelectedStation || 'all';
+
+    html += `
+      <div class="disruptions-category-section delays-section">
+        <div class="disruptions-category-header">
+          <div class="disruptions-category-title-wrap">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.2">
+              <circle cx="12" cy="12" r="10"/>
+              <polyline points="12 6 12 12 16 14"/>
+            </svg>
+            <span class="disruptions-category-title">Opóźnienia na stacji kolejowej</span>
+          </div>
+          <span class="disruptions-category-sub">Wybierz lub wyszukaj dowolną stację, aby sprawdzić jej opóźnione odjazdy</span>
+        </div>
+
+        <!-- Quick Station Selector Pills -->
+        <div class="delays-stations-pills">
+          <button type="button" class="delays-station-pill ${selStation === 'all' ? 'active' : ''}" data-station="all">
+            Wszystkie węzły (${totalDelayedTrains})
+          </button>
+          <button type="button" class="delays-station-pill ${selStation === curStName ? 'active' : ''}" data-station="${escapeHtml(curStName)}">
+            📍 ${escapeHtml(curStName)}
+          </button>
+          ${stationsList.map(st => `
+            <button type="button" class="delays-station-pill ${selStation === st.station_name ? 'active' : ''}" data-station="${escapeHtml(st.station_name)}">
+              ${escapeHtml(st.station_name)} (${st.trains_count})
+            </button>
+          `).join('')}
+        </div>
+
+        <!-- Search input for any other station -->
+        <div class="delays-station-search-box">
+          <input type="text" id="delaysStationSearchInput" class="delays-station-search-input" placeholder="Wpisz dowolną stację KM / SKM (np. Pruszków, Otwock, Grodzisk)..." autocomplete="off" value="${selStation !== 'all' ? escapeHtml(selStation) : ''}">
+          <div id="delaysStationDropdown" class="autocomplete-dropdown"></div>
+        </div>
+    `;
+
+    // Render station delayed trains
+    if (selStation === 'all') {
+      const delayedHubs = stationsList.filter(st => (st.trains_count > 0) || (st.trains && st.trains.length > 0));
+      if (delayedHubs.length > 0) {
+        html += `<div style="display: flex; flex-direction: column; gap: 12px; margin-top: 12px;">`;
+        delayedHubs.forEach(st => {
+          const trList = Array.isArray(st.trains) ? st.trains : [];
+          html += `
+            <div class="delayed-line-card">
+              <div class="delayed-line-card-header">
+                <div class="delayed-line-badge-group">
+                  <span style="font-weight: 800; font-size: 0.95rem; color: #ffffff;">🚉 ${escapeHtml(st.station_name)}</span>
+                  <span class="delayed-line-val">maks. ${escapeHtml(st.max_delay_text || '')}</span>
+                  <span class="delayed-trains-count-badge">${st.trains_count} ${st.trains_count === 1 ? 'pociąg' : (st.trains_count < 5 ? 'pociągi' : 'pociągów')}</span>
+                </div>
+              </div>
+              ${trList.length > 0 ? `
+                <div class="delayed-trains-sublist" style="margin-top: 4px;">
+                  <div class="delayed-trains-sublist-items">
+                    ${trList.map((tr, trIdx) => renderDelayedTrainPillWithStops(tr, `hub_${st.station_name}_${trIdx}`, tr.operator || 'km')).join('')}
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        });
+        html += `</div>`;
+      } else {
+        html += `
+          <div class="delays-all-clear-box" style="margin-top: 12px;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            <span>Brak zgłoszonych opóźnień na stacjach aglomeracji warszawskiej.</span>
+          </div>
+        `;
+      }
+    } else {
+      // Specific station selected
+      const stData = state.delaysStationData || (delaysData.by_station ? delaysData.by_station[selStation] : null);
+      const selTrains = (stData && Array.isArray(stData.trains)) ? stData.trains : [];
+      if (stData && selTrains.length > 0) {
+        html += `
+          <div style="margin-top: 12px;">
+            <div class="delayed-line-card">
+              <div class="delayed-line-card-header">
+                <div class="delayed-line-badge-group">
+                  <span style="font-weight: 800; font-size: 1rem; color: #ffffff;">🚉 Stacja ${escapeHtml(selStation)}</span>
+                  <span class="delayed-line-val">maks. ${escapeHtml(stData.max_delay_text || '')}</span>
+                  <span class="delayed-trains-count-badge">${selTrains.length} ${selTrains.length === 1 ? 'pociąg' : (selTrains.length < 5 ? 'pociągi' : 'pociągów')}</span>
+                </div>
+              </div>
+              <div class="delayed-trains-sublist" style="margin-top: 8px;">
+                <div class="delayed-trains-sublist-items">
+                  ${selTrains.map((tr, trIdx) => renderDelayedTrainPillWithStops(tr, `selst_${selStation}_${trIdx}`, tr.operator || 'km')).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        html += `
+          <div class="delays-all-clear-box" style="margin-top: 12px;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            <span>Stacja <strong>${escapeHtml(selStation)}</strong>: brak opóźnień — pociągi KM i SKM odjeżdżają punktualnie!</span>
+          </div>
+        `;
+      }
+    }
+
+    html += `</div>`; // end delays section
+  }
+
+  elements.disruptionsModalList.innerHTML = html;
+  attachDelaysModalHandlers();
+}
+
+function attachDelaysModalHandlers() {
+  const linesBtn = document.getElementById('delaysSubViewLinesBtn');
+  const stationsBtn = document.getElementById('delaysSubViewStationsBtn');
+  if (linesBtn) {
+    linesBtn.onclick = () => {
+      state.delaysSubView = 'lines';
+      renderDisruptionsModalContent();
+    };
+  }
+  if (stationsBtn) {
+    stationsBtn.onclick = () => {
+      state.delaysSubView = 'stations';
+      renderDisruptionsModalContent();
+    };
+  }
+
+  // Line search filter input
+  const lineInputEl = document.getElementById('delaysLineSearchInput');
+  if (lineInputEl) {
+    lineInputEl.addEventListener('input', (e) => {
+      state.delaysLineFilterQuery = e.target.value;
+      renderDisruptionsModalContent();
+      const updatedInput = document.getElementById('delaysLineSearchInput');
+      if (updatedInput) {
+        updatedInput.focus();
+        updatedInput.setSelectionRange(updatedInput.value.length, updatedInput.value.length);
+      }
     });
   }
+
+  // Station pills
+  document.querySelectorAll('.delays-station-pill').forEach(btn => {
+    btn.onclick = async () => {
+      const stName = btn.dataset.station;
+      state.delaysSelectedStation = stName;
+      if (stName !== 'all') {
+        const data = await fetchDelays(stName);
+        state.delaysStationData = data;
+      }
+      renderDisruptionsModalContent();
+    };
+  });
+
+  // Autocomplete for search input in delays modal
+  const inputEl = document.getElementById('delaysStationSearchInput');
+  const dropdownEl = document.getElementById('delaysStationDropdown');
+  if (inputEl && dropdownEl) {
+    setupAutocomplete(inputEl, dropdownEl, async (s) => {
+      state.delaysSelectedStation = s.name;
+      const data = await fetchDelays(s.name);
+      state.delaysStationData = data;
+      renderDisruptionsModalContent();
+    });
+  }
+
+  // Interactive Train Stops Accordion (Full Route Station by Station)
+  document.querySelectorAll('.train-stops-accordion-toggle').forEach(btn => {
+    btn.onclick = async (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const key = btn.dataset.key;
+      const url = btn.dataset.url;
+      const delayMin = parseInt(btn.dataset.delay || '0', 10);
+      const measuredStation = btn.dataset.station || '';
+      const accordion = document.getElementById(`accordion-${key}`);
+      if (!accordion) return;
+
+      const isHidden = accordion.style.display === 'none' || accordion.style.display === '';
+      if (!isHidden) {
+        accordion.style.display = 'none';
+        btn.textContent = '🗺️ Trasa i stacje na żywo ▾';
+        return;
+      }
+
+      accordion.style.display = 'block';
+      btn.textContent = '🗺️ Zwiń trasę ▴';
+
+      if (accordion.getAttribute('data-loaded') === 'true') {
+        return;
+      }
+
+      accordion.innerHTML = `
+        <div style="display: flex; align-items: center; gap: 6px; padding: 6px; color: #94a3b8; font-size: 0.75rem;">
+          <svg class="spin-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+          <span>Pobieranie stacji na trasie pociągu...</span>
+        </div>
+      `;
+
+      try {
+        let stops = trainStopsCache.get(url);
+        if (!stops) {
+          const res = await fetch(`/api/train-stops?url=${encodeURIComponent(url)}`);
+          if (!res.ok) throw new Error('Błąd pobierania stacji');
+          stops = await res.json();
+          if (stops && stops.length > 0) {
+            trainStopsCache.set(url, stops);
+          }
+        }
+
+        if (!stops || stops.length === 0) {
+          accordion.innerHTML = `<div style="padding: 6px; color: #94a3b8; font-size: 0.75rem;">Brak szczegółowego rozkładu stacji pośrednich dla tego pociągu.</div>`;
+          return;
+        }
+
+        let stopsHtml = `
+          <div style="font-size: 0.72rem; font-weight: 700; color: #cbd5e1; margin-bottom: 6px; display: flex; justify-content: space-between;">
+            <span>Stacja pośrednia</span>
+            <span>Plan ➔ Szacowany czas (${delayMin > 0 ? `+${delayMin} min` : 'brak opóźnienia'})</span>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 4px;">
+        `;
+
+        stops.forEach(st => {
+          const isMeasured = measuredStation && st.station_name.toLowerCase().includes(measuredStation.toLowerCase());
+          const timePlan = st.departure_time || st.arrival_time || '--:--';
+          let timeEst = timePlan;
+          if (delayMin > 0 && timePlan.includes(':')) {
+            const [hh, mm] = timePlan.split(':').map(Number);
+            if (!isNaN(hh) && !isNaN(mm)) {
+              const totalM = hh * 60 + mm + delayMin;
+              const estH = Math.floor(totalM / 60) % 24;
+              const estM = totalM % 60;
+              timeEst = `${String(estH).padStart(2, '0')}:${String(estM).padStart(2, '0')}`;
+            }
+          }
+
+          const platTrack = (st.platform || st.track) ? `[peron ${st.platform || '-'}${st.track ? `, tor ${st.track}` : ''}]` : '';
+
+          stopsHtml += `
+            <div class="train-stops-timeline-row" style="${isMeasured ? 'background: rgba(245, 158, 11, 0.15); border-radius: 6px; border: 1px solid rgba(245, 158, 11, 0.3);' : ''}">
+              <div style="display: flex; align-items: center; gap: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                <span style="color: ${isMeasured ? '#fbbf24' : '#64748b'}; font-size: 0.75rem;">${isMeasured ? '📍' : '•'}</span>
+                <strong style="color: ${isMeasured ? '#fbbf24' : '#f1f5f9'}; font-size: 0.78rem;">${escapeHtml(st.station_name)}</strong>
+                ${platTrack ? `<span style="font-size: 0.68rem; color: #94a3b8;">${platTrack}</span>` : ''}
+                ${isMeasured ? `<span style="font-size: 0.65rem; background: rgba(245, 158, 11, 0.25); color: #fbbf24; padding: 1px 4px; border-radius: 4px; font-weight: 700;">Tu zmierzono</span>` : ''}
+              </div>
+              <div style="display: flex; align-items: center; gap: 6px; font-size: 0.74rem; white-space: nowrap;">
+                <span style="color: #94a3b8; text-decoration: ${delayMin > 0 ? 'line-through' : 'none'};">${timePlan}</span>
+                ${delayMin > 0 ? `<strong style="color: #fbbf24;">➔ ${timeEst}</strong>` : ''}
+              </div>
+            </div>
+          `;
+        });
+
+        stopsHtml += `</div>`;
+        accordion.innerHTML = stopsHtml;
+        accordion.setAttribute('data-loaded', 'true');
+      } catch (err) {
+        accordion.innerHTML = `<div style="padding: 6px; color: #f87171; font-size: 0.75rem;">Nie udało się pobrać stacji: ${escapeHtml(err.message)}</div>`;
+      }
+    };
+  });
 }
 
 // 8. Autocomplete System (for Station Search & Route A/B Inputs)
@@ -3807,6 +4862,7 @@ function startAutoRefresh() {
       resetRefreshTimer();
       fetchDepartures(true); // background silent refresh without wiping DOM
       fetchDisruptions();
+      fetchDelays();
     fetchDailyTrainsStats();
     }
   }, 1000);
@@ -3990,9 +5046,13 @@ function renderLinesListStep() {
     const opTitle = isSkm ? 'SKM Warszawa' : (isRe ? 'KM • Pociąg przyspieszony' : (isRl ? 'KM • Linia lotniskowa' : 'Koleje Mazowieckie'));
     const fastTag = isRe ? '<span class="line-fast-pill">Przyspieszony</span>' : '';
 
-    // Disruption status chip
+    // Disruption and delay status chip
     let disHtml = '';
-    if (line.has_disruptions && line.disruptions_count > 0) {
+    const dlInfo = (state.delayedLines || []).find(dl => dl.line === line.id);
+    if (dlInfo || line.has_delay) {
+      const dVal = (dlInfo && dlInfo.delay_text) || line.delay_text || 'opóźnienie';
+      disHtml = `<span class="line-disruption-chip has-delay">⏱️ ${dVal}</span>`;
+    } else if (line.has_disruptions && line.disruptions_count > 0) {
       disHtml = `<span class="line-disruption-chip has-alert">⚠️ ${formatAlertCount(line.disruptions_count)}</span>`;
     } else {
       disHtml = `<span class="line-disruption-chip ok">✓ Bez zakłóceń</span>`;
@@ -4273,6 +5333,7 @@ function setupEventListeners() {
   if (elements.brandBtn) {
     elements.brandBtn.addEventListener('click', (e) => {
       e.preventDefault();
+      closeAllModals();
       switchView('home');
       triggerHalloweenSpook();
     });
@@ -4330,6 +5391,8 @@ function setupEventListeners() {
 
         // Odśwież dane utrudnień i statystyk w tle
         fetchDisruptions().catch(() => {});
+  fetchDelays().catch(() => {});
+  startDelaysPolling();
         syncServerTime().catch(() => {});
   fetchDailyTrainsStats().catch(() => {});
       }
@@ -4362,6 +5425,8 @@ function setupEventListeners() {
       resetRefreshTimer();
     } else if (state.activeView === 'home') {
       fetchDisruptions().catch(() => {});
+  fetchDelays().catch(() => {});
+  startDelaysPolling();
       fetchDailyTrainsStats().catch(() => {});
     }
   }
@@ -4401,11 +5466,65 @@ function setupEventListeners() {
     });
   }
 
-  // Home disruption notice pill (opens modal directly in-place)
+  // Home disruption notice banner (Komunikaty i zdarzenia w ruchu)
   if (elements.homeDisruptionsNotice) {
     elements.homeDisruptionsNotice.addEventListener('click', (e) => {
       e.preventDefault();
-      openDisruptionsModal();
+      openDisruptionsModal('notices');
+    });
+  }
+
+  // Home delays card (Bieżące opóźnienia pociągów)
+  if (elements.homeDelaysCard) {
+    elements.homeDelaysCard.addEventListener('click', (e) => {
+      e.preventDefault();
+
+      // If user clicked on a specific station item
+      const stItem = e.target.closest('.home-delays-station-item');
+      if (stItem && stItem.dataset.station) {
+        state.delaysSubView = 'stations';
+        state.delaysSelectedStation = stItem.dataset.station;
+        openDisruptionsModal('delays');
+        return;
+      }
+
+      // If user clicked on the station column
+      const stCol = e.target.closest('.home-delays-col-stations');
+      if (stCol) {
+        state.delaysSubView = 'stations';
+        state.delaysSelectedStation = 'all';
+        openDisruptionsModal('delays');
+        return;
+      }
+
+      // If user clicked on a train item
+      const trItem = e.target.closest('.home-delays-train-item');
+      if (trItem) {
+        state.delaysSubView = 'lines';
+        openDisruptionsModal('delays');
+        return;
+      }
+
+      state.delaysSubView = state.delaysSubView || 'lines';
+      openDisruptionsModal('delays');
+    });
+  }
+
+  // Modal tab button click listeners
+  if (elements.tabBtnNotices) {
+    elements.tabBtnNotices.addEventListener('click', (e) => {
+      e.preventDefault();
+      state.disruptionsActiveTab = 'notices';
+      updateDisruptionsTabsUI();
+      renderDisruptionsModalContent();
+    });
+  }
+  if (elements.tabBtnDelays) {
+    elements.tabBtnDelays.addEventListener('click', (e) => {
+      e.preventDefault();
+      state.disruptionsActiveTab = 'delays';
+      updateDisruptionsTabsUI();
+      renderDisruptionsModalContent();
     });
   }
 
@@ -4626,6 +5745,7 @@ function setupEventListeners() {
         fetchRouteConnections();
       }
       fetchDisruptions();
+      fetchDelays();
     });
   }
 
@@ -4722,6 +5842,7 @@ function setupEventListeners() {
   if (elements.versionBadge) {
     elements.versionBadge.addEventListener('click', (e) => {
       e.preventDefault();
+      e.stopPropagation();
       openChangelogModal();
     });
   }
@@ -4753,6 +5874,33 @@ function setupEventListeners() {
       e.preventDefault();
       closeSettingsModal(false);
       openTechSpecModal();
+    });
+  }
+
+  const btnForceAppUpdate = document.getElementById('btnForceAppUpdate');
+  if (btnForceAppUpdate) {
+    btnForceAppUpdate.addEventListener('click', async (e) => {
+      e.preventDefault();
+      btnForceAppUpdate.disabled = true;
+      btnForceAppUpdate.textContent = '⏳ Czyszczenie pamięci...';
+      try {
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k => caches.delete(k)));
+        }
+        if ('serviceWorker' in navigator) {
+          const registrations = await navigator.serviceWorker.getRegistrations();
+          for (let r of registrations) {
+            await r.unregister();
+          }
+        }
+      } catch (err) {
+        console.error('Błąd czyszczenia cache:', err);
+      }
+      showToast('Pamięć podręczna wyczyszczona. Przeładowywanie...', 'info');
+      setTimeout(() => {
+        window.location.href = window.location.pathname + '?reload=' + Date.now();
+      }, 500);
     });
   }
 
