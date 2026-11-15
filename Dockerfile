@@ -2,22 +2,27 @@
 # Copyright (C) 2026 Kolej Live Contributors
 # SPDX-License-Identifier: GPL-2.0-or-later
 
+# 1. Multi-stage build ze źródeł (działa bezproblemowo na x86_64, ARM64 i ARMv7)
+FROM golang:1.23-alpine AS builder
+
+WORKDIR /build
+
+COPY go.mod go.sum ./
+RUN go mod download
+
+COPY . .
+
+# Kompilacja CGO_ENABLED=0 dla architektury hosta Docker
+RUN CGO_ENABLED=0 go build -ldflags="-s -w" -o kolej-server .
+
+# 2. Obraz produkcyjny (lekki Alpine Linux ~25MB)
 FROM alpine:3.20
 
 RUN apk add --no-cache ca-certificates tzdata curl
 
 WORKDIR /app
 
-# Użycie gotowej, wstępnie skompilowanej binarki ARM (ZERO kompilacji na Raspberry Pi!)
-COPY kolej-server-linux-* ./
-RUN if [ "$(uname -m)" = "aarch64" ] || [ "$(uname -m)" = "arm64" ]; then \
-        cp kolej-server-linux-arm64 kolej-server; \
-    else \
-        cp kolej-server-linux-armv7 kolej-server; \
-    fi && \
-    chmod +x kolej-server && \
-    rm -f kolej-server-linux-*
-
+COPY --from=builder /build/kolej-server ./kolej-server
 COPY static/ ./static/
 COPY data/ ./data/
 
