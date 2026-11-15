@@ -1,5 +1,4 @@
-# Binaries & builds
-kolej-server*
+# Windows local binary & archives
 *.exe
 *.exe~
 *.tar.gz

@@ -2,27 +2,28 @@
 # Copyright (C) 2026 Kolej Live Contributors
 # SPDX-License-Identifier: GPL-2.0-or-later
 
-# 1. Multi-stage build ze źródeł (działa bezproblemowo na x86_64, ARM64 i ARMv7)
-FROM golang:alpine AS builder
-
-WORKDIR /build
-
-COPY go.mod go.sum ./
-RUN go mod download
-
-COPY . .
-
-# Kompilacja CGO_ENABLED=0 dla architektury hosta Docker
-RUN CGO_ENABLED=0 go build -ldflags="-s -w" -o kolej-server .
-
-# 2. Obraz produkcyjny (lekki Alpine Linux ~25MB)
+# Gotowy obraz produkcyjny bazujący na prekompilowanych binariach (Zero kompilacji, budowa w <1s!)
 FROM alpine:latest
 
 RUN apk add --no-cache ca-certificates tzdata curl
 
 WORKDIR /app
 
-COPY --from=builder /build/kolej-server ./kolej-server
+# Użycie gotowej binarki w zależności od architektury maszyny docelowej
+COPY kolej-server-linux-* ./
+RUN arch="$(uname -m)" && \
+    if [ "$arch" = "x86_64" ] || [ "$arch" = "amd64" ]; then \
+        cp kolej-server-linux-amd64 kolej-server; \
+    elif [ "$arch" = "aarch64" ] || [ "$arch" = "arm64" ]; then \
+        cp kolej-server-linux-arm64 kolej-server; \
+    elif [ "$arch" = "armv7l" ] || [ "$arch" = "armv7" ] || [ "$arch" = "arm" ]; then \
+        cp kolej-server-linux-armv7 kolej-server; \
+    else \
+        echo "Nieobsługiwana architektura: $arch" && exit 1; \
+    fi && \
+    chmod +x kolej-server && \
+    rm -f kolej-server-linux-*
+
 COPY static/ ./static/
 COPY data/ ./data/
 

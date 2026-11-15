@@ -36,7 +36,7 @@ var itemsToPack = []string{
 	"data",
 	"static",
 	"Dockerfile",
-	"Dockerfile.prebuilt",
+	"Dockerfile.source",
 	"docker-compose.yml",
 	".dockerignore",
 	".gitignore",
