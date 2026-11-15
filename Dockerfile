@@ -16,7 +16,7 @@ COPY . .
 RUN CGO_ENABLED=0 go build -ldflags="-s -w" -o kolej-server .
 
 # 2. Obraz produkcyjny (lekki Alpine Linux ~25MB)
-FROM alpine:3.20
+FROM alpine:latest
 
 RUN apk add --no-cache ca-certificates tzdata curl
 
