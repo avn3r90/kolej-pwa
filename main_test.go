@@ -6,6 +6,8 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	"kolej-pwa/internal/geofilter"
 )
 
 func TestHealth(t *testing.T) {
@@ -259,5 +261,51 @@ func TestPanelAuthAndRoutes(t *testing.T) {
 	r.ServeHTTP(rr5, req5)
 	if rr5.Code != http.StatusOK {
 		t.Errorf("expected 200 for /api/telemetry/event, got %d", rr5.Code)
+	}
+}
+
+func TestGeofilterMiddlewareIntegration(t *testing.T) {
+	_ = geofilter.Init("data/GeoLite2-Country.mmdb")
+	defer geofilter.Close()
+
+	r := setupRouter()
+
+	// 1. Foreign client (Germany: Hetzner 88.198.0.1) accessing home page -> 403 Forbidden
+	reqDE, _ := http.NewRequest("GET", "/", nil)
+	reqDE.Header.Set("X-Forwarded-For", "88.198.0.1")
+	rrDE := httptest.NewRecorder()
+	r.ServeHTTP(rrDE, reqDE)
+	if rrDE.Code != http.StatusForbidden {
+		t.Fatalf("expected 403 Forbidden for German IP on /, got %d", rrDE.Code)
+	}
+	if !strings.Contains(rrDE.Body.String(), "Dostęp ograniczony") {
+		t.Errorf("expected blocked HTML page body")
+	}
+
+	// 2. Foreign client accessing /health -> 200 OK (exempt)
+	reqHealth, _ := http.NewRequest("GET", "/health", nil)
+	reqHealth.Header.Set("X-Forwarded-For", "88.198.0.1")
+	rrHealth := httptest.NewRecorder()
+	r.ServeHTTP(rrHealth, reqHealth)
+	if rrHealth.Code != http.StatusOK {
+		t.Fatalf("expected 200 OK for /health exemption, got %d", rrHealth.Code)
+	}
+
+	// 3. Foreign client accessing /panel -> 200 OK (exempt for admin)
+	reqPanel, _ := http.NewRequest("GET", "/panel", nil)
+	reqPanel.Header.Set("X-Forwarded-For", "88.198.0.1")
+	rrPanel := httptest.NewRecorder()
+	r.ServeHTTP(rrPanel, reqPanel)
+	if rrPanel.Code != http.StatusOK {
+		t.Fatalf("expected 200 OK for /panel exemption, got %d", rrPanel.Code)
+	}
+
+	// 4. Polish client (Orange: 89.64.22.1) accessing home page -> 200 OK
+	reqPL, _ := http.NewRequest("GET", "/", nil)
+	reqPL.Header.Set("X-Forwarded-For", "89.64.22.1")
+	rrPL := httptest.NewRecorder()
+	r.ServeHTTP(rrPL, reqPL)
+	if rrPL.Code != http.StatusOK {
+		t.Fatalf("expected 200 OK for Polish IP on /, got %d", rrPL.Code)
 	}
 }

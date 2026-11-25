@@ -20,6 +20,7 @@ import (
 	"kolej-pwa/internal/connections"
 	"kolej-pwa/internal/delays"
 	"kolej-pwa/internal/disruptions"
+	"kolej-pwa/internal/geofilter"
 	"kolej-pwa/internal/lines"
 	"kolej-pwa/internal/push"
 	"kolej-pwa/internal/stations"
@@ -42,6 +43,12 @@ func main() {
 	if port == "" {
 		port = "8000"
 	}
+
+	// Initialize Geofilter (GeoLite2-Country offline database)
+	if err := geofilter.Init(); err != nil {
+		log.Printf("Geofilter init note: %v", err)
+	}
+	defer geofilter.Close()
 
 	r := setupRouter()
 
@@ -72,6 +79,7 @@ func setupRouter() *chi.Mux {
 		AllowCredentials: true,
 		MaxAge:           300,
 	}))
+	r.Use(geofilter.Middleware)
 
 	// Healthcheck
 	healthHandler := func(w http.ResponseWriter, r *http.Request) {

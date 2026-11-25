@@ -15,6 +15,8 @@ import (
 	"sync"
 	"time"
 
+	"kolej-pwa/internal/geofilter"
+
 	_ "modernc.org/sqlite"
 )
 
@@ -204,6 +206,9 @@ func ResolveGeo(r *http.Request, rawIP string) GeoInfo {
 
 	// Default placeholder while background lookup proceeds
 	geo := GeoInfo{Country: "Polska", City: "Mazowieckie", ISP: "Internet"}
+	if iso, cName, err := geofilter.LookupCountry(rawIP); err == nil && iso != "" && iso != "UNKNOWN" && iso != "LAN" {
+		geo.Country = cName
+	}
 	geoCache.Store(masked, geo)
 
 	// 4. Background non-blocking IP resolution
