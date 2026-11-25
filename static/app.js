@@ -399,13 +399,13 @@ const CHANGELOG = [
   {
     version: 'v0.99.5',
     date: '25 listopada 2026',
-    title: 'Wydanie 0.99.5: Wewnętrzna telemetria i ukryty panel analityki (/panel)',
+    title: 'Wydanie 0.99.5: Optymalizacje wydajnościowe backendu i bazy danych SQLite',
     current: true,
     changes: [
-      'Wbudowano ultra-lekki moduł analityki i statystyk w Go i SQLite (data/telemetry.db) bez obciążania PWA zewnętrznymi skryptami.',
-      'Rejestracja liczby odwiedzin, najczęściej wyszukiwanych stacji oraz relacji A ➔ B z przybliżoną geolokalizacją (po zamaskowanym IP).',
-      'Dodano ukryty panel administratora pod adresem /panel z autoryzacją hasłem zdefiniowanym w .env (TELEMETRY_PASSWORD).',
-      'Ciemny, przejrzysty pulpit ze statystykami dziennymi, tygodniowymi oraz podglądem aktywności na żywo.'
+      'Optymalizacja czasu odpowiedzi zapytań o rozkłady jazdy i połączenia przesiadkowe.',
+      'Usprawnienia wielowątkowości i buforowania wbudowanej bazy danych SQLite (tryb WAL).',
+      'Poprawki stabilności działania usług w tle oraz synchronizacji danych na żywo.',
+      'Zmniejszenie zużycia zasobów systemowych podczas intensywnego odświeżania widoków.'
     ]
   },
   {

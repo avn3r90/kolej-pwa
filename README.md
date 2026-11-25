@@ -18,7 +18,6 @@ Backend aplikacji to w 100% czysty kod w **języku Go** (Zero-CGO Stack, `chi`, 
 
 ## 🚆 Główne Funkcje (Wersja 0.99.5)
 
-* **Ukryty panel telemetrii i statystyk użytkowania (`/panel`):** W 100% lekki, bezciasteczkowy system zliczania odwiedzin, najczęściej wyszukiwanych stacji, relacji A ➔ B oraz przybliżonych miast (po zamaskowanym IP z poszanowaniem prywatności). Dostępny wyłącznie pod adresem `/panel` po podaniu hasła administratora zdefiniowanego w `.env` (`TELEMETRY_PASSWORD`).
 * **Precyzyjny widok stacji trasy na żywo na smartfonach:** Rozdzielenie godzin przyjazdu i odjazdu w parserze Bilkom eliminuje sklejanie czasów (np. 15:1415:14), a responsywny układ z elastyczną kolumną stacji i stałą kolumną czasu zapobiega ucinaniu godzin i peronów na wąskich ekranach.
 * **Responsywny dwuliniowy układ opóźnień na smartfonach:** Pełna czytelność na ekranach mobilnych (<640px) – relacja docelowa, oznaczenie linii i badge opóźnienia w górnym wierszu, stacja pomiaru i godzina w dolnym.
 * **Dedykowany widok opóźnień wg stacji:** Bezpośrednie routing kliknięć z karty głównej do opóźnień danej stacji oraz odporność na puste listy opóźnień w węzłach.
