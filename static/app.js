@@ -393,14 +393,26 @@ const elements = {
 };
 
 // 0. Changelog & System Preferences (Themes & Map Provider)
-const CURRENT_APP_VERSION = 'v0.99.4';
+const CURRENT_APP_VERSION = 'v0.99.5';
 
 const CHANGELOG = [
+  {
+    version: 'v0.99.5',
+    date: '25 listopada 2026',
+    title: 'Wydanie 0.99.5: Wewnętrzna telemetria i ukryty panel analityki (/panel)',
+    current: true,
+    changes: [
+      'Wbudowano ultra-lekki moduł analityki i statystyk w Go i SQLite (data/telemetry.db) bez obciążania PWA zewnętrznymi skryptami.',
+      'Rejestracja liczby odwiedzin, najczęściej wyszukiwanych stacji oraz relacji A ➔ B z przybliżoną geolokalizacją (po zamaskowanym IP).',
+      'Dodano ukryty panel administratora pod adresem /panel z autoryzacją hasłem zdefiniowanym w .env (TELEMETRY_PASSWORD).',
+      'Ciemny, przejrzysty pulpit ze statystykami dziennymi, tygodniowymi oraz podglądem aktywności na żywo.'
+    ]
+  },
   {
     version: 'v0.99.4',
     date: '15 listopada 2026',
     title: 'Wydanie 0.99.4: Naprawa widoku mobilnego trasy stacji i rozdzielenie czasów przyjazdów/odjazdów',
-    current: true,
+    current: false,
     changes: [
       'Naprawiono błąd nakładania się i sklejania czasów w widoku trasy pociągu (rozdzielono godziny przyjazdu i odjazdu w parserze Bilkom).',
       'Wprowadzono responsywny układ osi czasu stacji w modalu opóźnień z automatycznym skracaniem długich nazw i zabezpieczeniem kolumny czasu.',

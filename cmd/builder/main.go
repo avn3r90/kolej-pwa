@@ -40,6 +40,7 @@ var itemsToPack = []string{
 	"docker-compose.yml",
 	".dockerignore",
 	".gitignore",
+	".env.example",
 	"Caddyfile",
 	"README.md",
 	"LICENSE",
@@ -171,7 +172,7 @@ func main() {
 		}
 	}
 
-	outTar := "kolej-pwa-v0.99.4.tar.gz"
+	outTar := "kolej-pwa-v0.99.5.tar.gz"
 	if err := packTarGz(outTar); err != nil {
 		log.Fatalf("Pack error: %v", err)
 	}

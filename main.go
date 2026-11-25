@@ -24,11 +24,12 @@ import (
 	"kolej-pwa/internal/push"
 	"kolej-pwa/internal/stations"
 	"kolej-pwa/internal/stats"
+	"kolej-pwa/internal/telemetry"
 	"kolej-pwa/internal/timesync"
 	"kolej-pwa/internal/watcher"
 )
 
-const AppVersion = "0.99.4"
+const AppVersion = "0.99.5"
 
 func writeJSON(w http.ResponseWriter, status int, data interface{}) {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
@@ -130,6 +131,10 @@ func setupRouter() *chi.Mux {
 			return
 		}
 
+		if stName != "" {
+			telemetry.RecordEvent(r, "stacja", stName, opFilter)
+		}
+
 		cacheKey := fmt.Sprintf("departures:%s:%s:%s:%s", stID, stName, qTime, qDate)
 		var trains []bilkom.DepartureTrain
 		if cached, ok := cache.DefaultCache.Get(cacheKey); ok {
@@ -210,6 +215,8 @@ func setupRouter() *chi.Mux {
 			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "from_name and to_name required"})
 			return
 		}
+
+		telemetry.RecordEvent(r, "trasa", fmt.Sprintf("%s ➔ %s", fromName, toName), "")
 
 		cacheKey := fmt.Sprintf("conn:%s:%s:%s:%s:%v", fromName, toName, qTime, qDate, directOnly)
 		if cached, ok := cache.DefaultCache.Get(cacheKey); ok {
@@ -356,6 +363,8 @@ func setupRouter() *chi.Mux {
 			return
 		}
 
+		telemetry.RecordEvent(r, "linia", l.ID, l.Name)
+
 		allDisruptions := disruptions.GetAllDisruptions()
 		netDelays := delays.GetComprehensiveDelaysSummary()
 
@@ -472,15 +481,35 @@ func setupRouter() *chi.Mux {
 		writeJSON(w, http.StatusOK, map[string]interface{}{"status": "ok", "sent": ok})
 	})
 
+	// Hidden Telemetry & Admin Panel
+	r.Get("/panel", telemetry.HandlePanelPage)
+	r.Post("/panel/login", telemetry.HandlePanelLogin)
+	r.Get("/panel/logout", telemetry.HandlePanelLogout)
+	r.Post("/panel/clean", telemetry.HandlePanelClean)
+	r.Get("/api/panel/stats", telemetry.HandlePanelStatsAPI)
+	r.Post("/api/telemetry/event", func(w http.ResponseWriter, r *http.Request) {
+		var p struct {
+			Type    string `json:"type"`
+			Query   string `json:"query"`
+			Details string `json:"details"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&p); err == nil && p.Query != "" {
+			telemetry.RecordEvent(r, p.Type, p.Query, p.Details)
+		}
+		writeJSON(w, http.StatusOK, map[string]string{"status": "ok"})
+	})
+
 	// Static files & PWA routes
 	staticDir := filepath.Join(".", "static")
 	fileServer := http.FileServer(http.Dir(staticDir))
 
 	r.Get("/", func(w http.ResponseWriter, r *http.Request) {
+		telemetry.RecordVisit(r, r.URL.Query().Get("pwa") == "1")
 		w.Header().Set("Cache-Control", "no-cache, no-store, must-revalidate")
 		http.ServeFile(w, r, filepath.Join(staticDir, "index.html"))
 	})
 	r.Get("/index.html", func(w http.ResponseWriter, r *http.Request) {
+		telemetry.RecordVisit(r, r.URL.Query().Get("pwa") == "1")
 		w.Header().Set("Cache-Control", "no-cache, no-store, must-revalidate")
 		http.ServeFile(w, r, filepath.Join(staticDir, "index.html"))
 	})

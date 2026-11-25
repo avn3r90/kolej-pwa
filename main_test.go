@@ -29,8 +29,8 @@ func TestHealth(t *testing.T) {
 	if data["app"] != "Kolej Live" {
 		t.Errorf("expected app 'Kolej Live', got '%v'", data["app"])
 	}
-	if data["version"] != "v0.99.4" {
-		t.Errorf("expected version 'v0.99.4', got '%v'", data["version"])
+	if data["version"] != "v0.99.5" {
+		t.Errorf("expected version 'v0.99.5', got '%v'", data["version"])
 	}
 }
 
@@ -188,5 +188,76 @@ func TestStaticRoutes(t *testing.T) {
 		if rr.Code != http.StatusOK {
 			t.Errorf("expected 200 for route %s, got %d", route, rr.Code)
 		}
+	}
+}
+
+func TestPanelAuthAndRoutes(t *testing.T) {
+	r := setupRouter()
+
+	// 1. Unauthenticated /panel returns login page
+	req1, _ := http.NewRequest("GET", "/panel", nil)
+	rr1 := httptest.NewRecorder()
+	r.ServeHTTP(rr1, req1)
+	if rr1.Code != http.StatusOK {
+		t.Fatalf("expected 200 for /panel login page, got %d", rr1.Code)
+	}
+	if !strings.Contains(rr1.Body.String(), "Hasło administratora") {
+		t.Errorf("expected login form in body")
+	}
+
+	// 2. Wrong password redirects to /panel?err=1
+	bodyWrong := strings.NewReader("password=zlehaslo")
+	req2, _ := http.NewRequest("POST", "/panel/login", bodyWrong)
+	req2.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	rr2 := httptest.NewRecorder()
+	r.ServeHTTP(rr2, req2)
+	if rr2.Code != http.StatusSeeOther {
+		t.Errorf("expected 303 redirect on wrong login, got %d", rr2.Code)
+	}
+	if loc := rr2.Header().Get("Location"); loc != "/panel?err=1" {
+		t.Errorf("expected redirect to /panel?err=1, got %s", loc)
+	}
+
+	// 3. Correct password sets cookie and redirects to /panel
+	bodyOk := strings.NewReader("password=kolej2026")
+	req3, _ := http.NewRequest("POST", "/panel/login", bodyOk)
+	req3.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	rr3 := httptest.NewRecorder()
+	r.ServeHTTP(rr3, req3)
+	if rr3.Code != http.StatusSeeOther {
+		t.Errorf("expected 303 redirect on success login, got %d", rr3.Code)
+	}
+	cookie := rr3.Result().Cookies()
+	var authCookie *http.Cookie
+	for _, c := range cookie {
+		if c.Name == "telemetry_session" {
+			authCookie = c
+			break
+		}
+	}
+	if authCookie == nil || authCookie.Value == "" {
+		t.Fatalf("expected telemetry_session cookie to be set")
+	}
+
+	// 4. Authenticated /panel returns dashboard HTML
+	req4, _ := http.NewRequest("GET", "/panel", nil)
+	req4.AddCookie(authCookie)
+	rr4 := httptest.NewRecorder()
+	r.ServeHTTP(rr4, req4)
+	if rr4.Code != http.StatusOK {
+		t.Fatalf("expected 200 on authenticated /panel, got %d", rr4.Code)
+	}
+	if !strings.Contains(rr4.Body.String(), "Panel Analityki") {
+		t.Errorf("expected dashboard title in body")
+	}
+
+	// 5. Client event beacon endpoint
+	eventBody := strings.NewReader(`{"type":"stacja","query":"Warszawa Ochota","details":"test"}`)
+	req5, _ := http.NewRequest("POST", "/api/telemetry/event", eventBody)
+	req5.Header.Set("Content-Type", "application/json")
+	rr5 := httptest.NewRecorder()
+	r.ServeHTTP(rr5, req5)
+	if rr5.Code != http.StatusOK {
+		t.Errorf("expected 200 for /api/telemetry/event, got %d", rr5.Code)
 	}
 }
