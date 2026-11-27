@@ -19,7 +19,7 @@
  * SPDX-License-Identifier: GPL-2.0-or-later
  */
 
-const CACHE_NAME = 'kolej-live-v0.9.9999-r2';
+const CACHE_NAME = 'kolej-live-v0.9.9999-r3';
 const STATIC_ASSETS = [
   '/',
   '/index.html',

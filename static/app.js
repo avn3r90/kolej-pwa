@@ -4100,7 +4100,7 @@ function showDisruptionDetail(d) {
       d.lines.forEach((l) => {
         const badge = document.createElement('span');
         const isSkm = l.startsWith('S');
-        badge.className = `line-badge ${isSkm ? 'skm' : 'km'}`;
+        badge.className = `sip-line-plate line-badge ${isSkm ? 'skm' : 'km'}`;
         badge.textContent = l;
         elements.disruptionDetailLines.appendChild(badge);
       });
@@ -4327,7 +4327,7 @@ function renderDisruptions(disruptions = null) {
           <span class="disruption-banner-delays-label">Opóźnienia na liniach:</span>
           ${delayedLines.map(dl => `
             <span class="banner-delay-pill">
-              <span class="line-badge ${dl.operator}">${dl.line}</span>
+              <span class="sip-line-plate line-badge ${dl.operator}">${dl.line}</span>
               <span class="banner-delay-val">${dl.delay_text}</span>
             </span>
           `).join('')}
@@ -4642,52 +4642,50 @@ function renderDisruptionsModalContent() {
     }
 
     let html = `
-      <div class="disruptions-category-section notices-section">
+      <div class="disruptions-category-section notices-section sip-notices-section">
         <div class="disruptions-category-header">
           <div class="disruptions-category-title-wrap">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-              <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
-              <line x1="12" y1="9" x2="12" y2="13"/>
-              <line x1="12" y1="17" x2="12.01" y2="17"/>
-            </svg>
-            <span class="disruptions-category-title">Pozostałe utrudnienia i komunikaty</span>
-            <span class="disruptions-badge-pill notice-badge">${notices.length}</span>
+            <span class="disruptions-category-title">Komunikaty dyspozytorskie WTP / KM</span>
+            <span class="disruptions-badge-pill notice-badge tabular-num">${notices.length}</span>
           </div>
-          <span class="disruptions-category-sub">Oficjalne komunikaty WTP i KM: awarie, honorowanie biletów i prace torowe</span>
+          <span class="disruptions-category-sub">Oficjalne komunikaty przewoźników: awarie, honorowanie biletów i prace torowe</span>
         </div>
-        <div class="notices-container" style="display: flex; flex-direction: column; gap: 10px;">
+        <div class="notices-container">
     `;
 
     notices.forEach(d => {
       const isYesterday = !!d.is_yesterday;
       const linesHtml = (d.lines && d.lines.length > 0)
-        ? d.lines.map((l) => `<span class="line-badge ${l.startsWith('S') ? 'skm' : (l.startsWith('R') || l === 'KM' || l === 'RL' ? 'km' : 'other')}">${l}</span>`).join(' ')
+        ? d.lines.map((l) => `<span class="sip-line-plate line-badge ${l.startsWith('S') ? 'skm' : (l.startsWith('R') || l === 'KM' || l === 'RL' ? 'km' : 'other')}">${l}</span>`).join(' ')
         : '';
-      const dayTagHtml = `<span class="disruptions-day-tag ${isYesterday ? 'tag-yesterday' : 'tag-today'}">${d.day_label || (isYesterday ? 'Wczoraj' : 'Dzisiaj')}</span>`;
-      const timeAgoHtml = d.time_ago ? `<span class="disruptions-time-ago">${d.time_ago}</span>` : '';
+      const dayLabel = d.day_label || (isYesterday ? 'Wczoraj' : 'Dzisiaj');
+      const timeAgoText = d.time_ago ? `${escapeHtml(d.time_ago)}` : '';
       const pubDateText = d.published_formatted || d.published || '';
+      const timeMetaParts = [];
+      if (pubDateText) timeMetaParts.push(`<span class="sip-notice-clock">${escapeHtml(pubDateText)}</span>`);
+      if (timeAgoText) timeMetaParts.push(`<span class="sip-notice-ago">${timeAgoText}</span>`);
 
       html += `
-        <div class="disruptions-modal-item ${isYesterday ? 'yesterday' : ''}">
+        <article class="disruptions-modal-item sip-notice-item ${isYesterday ? 'yesterday' : ''}">
           <div class="disruptions-modal-meta">
-            <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
-              <span class="disruptions-modal-source">${d.source}</span>
-              ${timeAgoHtml}
-              ${dayTagHtml}
+            <div class="sip-notice-source-group">
+              <span class="disruptions-modal-source">${escapeHtml(d.source)}</span>
+              <span class="disruptions-day-tag ${isYesterday ? 'tag-yesterday' : 'tag-today'}">${escapeHtml(dayLabel)}</span>
             </div>
-            ${pubDateText ? `<span class="disruptions-modal-date">${pubDateText}</span>` : ''}
+            ${timeMetaParts.length > 0 ? `<div class="disruptions-modal-date tabular-num">${timeMetaParts.join('<span class="sip-meta-sep">•</span>')}</div>` : ''}
           </div>
-          <div class="disruptions-modal-title">${d.title}</div>
-          ${linesHtml ? `<div style="display: flex; gap: 5px; flex-wrap: wrap; margin-top: 3px;">${linesHtml}</div>` : ''}
-          <div class="disruptions-modal-desc">${d.description}</div>
+          <h4 class="disruptions-modal-title">${escapeHtml(d.title)}</h4>
+          ${linesHtml ? `<div class="sip-notice-lines">${linesHtml}</div>` : ''}
+          <div class="disruptions-modal-desc">${escapeHtml(d.description)}</div>
           ${d.url ? `
             <div class="disruptions-modal-footer">
-              <a href="${d.url}" target="_blank" rel="noopener noreferrer" class="disruptions-modal-link">
-                Otwórz oficjalny komunikat źródłowy ↗
+              <a href="${escapeHtml(d.url)}" target="_blank" rel="noopener noreferrer" class="disruptions-modal-link">
+                <span>Otwórz oficjalny komunikat źródłowy</span>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M7 17L17 7M7 7h10v10"/></svg>
               </a>
             </div>
           ` : ''}
-        </div>
+        </article>
       `;
     });
 

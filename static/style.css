@@ -1597,38 +1597,51 @@ main {
   align-items: center;
   justify-content: center;
   font-size: 0.88rem;
-  font-weight: 900;
-  padding: 2px 8px;
-  border-radius: 6px;
-  min-width: 36px;
-  letter-spacing: 0.04em;
-  text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  padding: 4px 8px 3px;
+  border-radius: 2px;
+  min-width: 42px;
+  letter-spacing: 0.4px;
+  text-shadow: none;
+  border: 1px solid var(--border-color);
+  border-top-width: 3px;
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  box-shadow: none;
 }
 
 .line-badge.skm {
-  background: linear-gradient(135deg, #eab308 0%, #ca8a04 100%);
-  color: #000;
-  border: 1px solid #fef08a;
-  box-shadow: 0 0 8px rgba(234, 179, 8, 0.35);
+  background: var(--bg-tertiary);
+  color: #facc15;
+  border-color: var(--border-color);
+  border-top-color: var(--skm-color);
+  box-shadow: none;
 }
 
 .line-badge.km {
-  background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
-  color: #fff;
-  border: 1px solid #86efac;
-  box-shadow: 0 0 8px rgba(34, 197, 94, 0.35);
+  background: var(--bg-tertiary);
+  color: #4ade80;
+  border-color: var(--border-color);
+  border-top-color: var(--km-color);
+  box-shadow: none;
 }
 
 .line-badge.ic {
-  background: linear-gradient(135deg, #ea580c 0%, #c2410c 100%);
-  color: #fff;
-  border: 1px solid #fdba74;
+  background: var(--bg-tertiary);
+  color: #fb923c;
+  border-color: var(--border-color);
+  border-top-color: var(--ic-color);
+  box-shadow: none;
 }
 
 .line-badge.other {
   background: var(--bg-tertiary);
   color: var(--text-primary);
   border: 1px solid var(--border-color);
+  border-top-width: 3px;
+  box-shadow: none;
 }
 
 .train-number-text {
@@ -9592,13 +9605,15 @@ input:checked + .slider:before {
   color: #0f172a;
 }
 
-[data-theme="light-clean"] .sip-line-plate.line-badge.skm {
+[data-theme="light-clean"] .sip-line-plate.line-badge.skm,
+[data-theme="light-clean"] .line-badge.skm {
   background: #fef08a;
   color: #0f172a;
   border-color: #0f172a;
 }
 
-[data-theme="light-clean"] .sip-line-plate.line-badge.km {
+[data-theme="light-clean"] .sip-line-plate.line-badge.km,
+[data-theme="light-clean"] .line-badge.km {
   background: #dcfce7;
   color: #14532d;
   border-color: #15803d;
@@ -9843,6 +9858,289 @@ html, body {
     line-height: 1.25;
   }
 }
+
+/* ==========================================================================
+   9. MODAL KOMUNIKATÓW I UTRUDNIEŃ (SPÓJNY JĘZYK PERONOWEGO SIP)
+   Brak pudełek w pudełkach, brak neonowych pigułek, czysta metryka dyspozytorska
+   ========================================================================== */
+
+#disruptionsModal .modal-content,
+#disruptionDetailModal .modal-content {
+  border-radius: var(--radius-sm) !important;
+  border: 1px solid var(--border-color) !important;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55) !important;
+}
+
+#disruptionsModal .modal-header,
+#disruptionDetailModal .modal-header {
+  border-bottom: 1px solid var(--border-color) !important;
+  background: var(--bg-tertiary) !important;
+  padding: 14px 18px !important;
+}
+
+#disruptionsModal .modal-body {
+  padding: 14px 18px 20px !important;
+}
+
+/* Zakładki modala jako płaska listwa z aktywną linią dolną */
+.disruptions-modal-tabs {
+  display: flex !important;
+  gap: 0 !important;
+  padding: 0 18px !important;
+  margin-bottom: 0 !important;
+  background: var(--bg-secondary) !important;
+  border-bottom: 1px solid var(--border-color) !important;
+}
+
+.disruptions-modal-tab-btn {
+  flex: 1;
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 2.5px solid transparent !important;
+  border-radius: 0 !important;
+  padding: 12px 10px !important;
+  min-height: 44px;
+  font-size: 0.875rem !important;
+  font-weight: 700 !important;
+  color: var(--text-secondary) !important;
+  box-shadow: none !important;
+}
+
+.disruptions-modal-tab-btn.active {
+  color: var(--text-primary) !important;
+  border-bottom-color: var(--sip-amber) !important;
+  background: transparent !important;
+}
+
+/* Usunięcie zewnętrznego pudełka wokół sekcji w modalu (koniec z pudełkiem w pudełku) */
+.disruptions-category-section,
+.disruptions-category-section.notices-section,
+.disruptions-category-section.delays-section {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+.disruptions-category-header {
+  padding-bottom: 12px !important;
+  margin-bottom: 12px !important;
+  border-bottom: 1px solid var(--border-color) !important;
+}
+
+.disruptions-category-title {
+  font-size: 1.02rem !important;
+  font-weight: 800 !important;
+  color: var(--text-primary) !important;
+}
+
+.disruptions-category-sub {
+  font-size: 0.8125rem !important; /* 13px WCAG AA */
+  color: var(--text-secondary) !important;
+}
+
+.disruptions-badge-pill.notice-badge {
+  font-family: var(--font-mono);
+  background: var(--bg-tertiary) !important;
+  color: var(--sip-amber) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: var(--radius-sm) !important;
+}
+
+/* Lista komunikatów: płaskie kasetony z lewym paskiem priorytetu */
+.notices-container {
+  display: flex;
+  flex-direction: column;
+  gap: 10px !important;
+}
+
+.disruptions-modal-item.sip-notice-item {
+  background: var(--bg-secondary) !important;
+  border: 1px solid var(--border-subtle) !important;
+  border-left: 3px solid var(--sip-amber) !important;
+  border-radius: var(--radius-sm) !important;
+  padding: 14px 16px !important;
+  margin-bottom: 0 !important;
+  gap: 10px !important;
+  box-shadow: none !important;
+}
+
+.disruptions-modal-item.sip-notice-item.yesterday {
+  border-left-color: var(--text-muted) !important;
+  opacity: 0.78;
+  filter: none !important;
+}
+
+.disruptions-modal-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.sip-notice-source-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.disruptions-modal-source {
+  font-family: var(--font-mono) !important;
+  font-size: 0.78rem !important; /* 12.5px */
+  font-weight: 800 !important;
+  letter-spacing: 0.04em !important;
+  text-transform: uppercase;
+  padding: 2px 7px !important;
+  border-radius: var(--radius-sm) !important;
+  background: var(--bg-tertiary) !important;
+  color: var(--sip-amber) !important;
+  border: 1px solid var(--border-color) !important;
+}
+
+.disruptions-day-tag {
+  font-family: var(--font-mono) !important;
+  font-size: 0.75rem !important;
+  font-weight: 700 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: none !important;
+}
+
+.disruptions-day-tag.tag-today {
+  color: var(--status-delayed) !important;
+}
+
+.disruptions-day-tag.tag-yesterday {
+  color: var(--text-secondary) !important;
+}
+
+.disruptions-modal-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem !important; /* 13px WCAG AA */
+  font-weight: 700;
+  color: var(--text-primary) !important;
+}
+
+.sip-notice-ago {
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.sip-meta-sep {
+  color: var(--text-muted);
+}
+
+.disruptions-modal-title {
+  font-size: 1.02rem !important;
+  font-weight: 800 !important;
+  color: var(--text-primary) !important;
+  line-height: 1.35;
+  margin: 0;
+}
+
+.sip-notice-lines {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Wyeliminowanie poświaty ze starych odznak linii w komunikatach */
+.sip-notice-lines .sip-line-plate.line-badge,
+#disruptionDetailLines .sip-line-plate.line-badge {
+  box-shadow: none !important;
+}
+
+.disruptions-modal-desc {
+  font-size: 0.9rem !important; /* 14.4px */
+  line-height: 1.5 !important;
+  color: var(--text-secondary) !important;
+}
+
+.disruptions-modal-footer {
+  padding-top: 8px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.disruptions-modal-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.84rem !important;
+  font-weight: 700 !important;
+  color: var(--sip-cyan) !important;
+  min-height: 36px;
+}
+
+/* Warianty motywów dla Modala Komunikatów */
+[data-theme="rail-classic"] #disruptionsModal .modal-header {
+  border-top: 3px solid #fbbf24;
+}
+
+[data-theme="rail-classic"] .disruptions-modal-item.sip-notice-item {
+  background: #0a1936 !important;
+  border-color: #213d70 !important;
+  border-left: 3px solid #fbbf24 !important;
+}
+
+[data-theme="light-clean"] #disruptionsModal .modal-header {
+  background: #facc15 !important;
+  color: #0f172a !important;
+  border-bottom: 2px solid #0f172a !important;
+}
+
+[data-theme="light-clean"] #disruptionsModal .modal-header .modal-title,
+[data-theme="light-clean"] #disruptionsModal .modal-close-btn {
+  color: #0f172a !important;
+}
+
+[data-theme="light-clean"] .disruptions-modal-tabs {
+  background: #f4f2eb !important;
+  border-bottom: 1.5px solid #0f172a !important;
+}
+
+[data-theme="light-clean"] .disruptions-modal-tab-btn.active {
+  color: #0f172a !important;
+  border-bottom: 3px solid #0f172a !important;
+}
+
+[data-theme="light-clean"] .disruptions-category-section,
+[data-theme="light-clean"] .disruptions-category-section.delays-section {
+  background: transparent !important;
+  border: none !important;
+}
+
+[data-theme="light-clean"] .disruptions-modal-item.sip-notice-item {
+  background: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  border-left: 4px solid #ca8a04 !important;
+}
+
+[data-theme="light-clean"] .disruptions-modal-source {
+  background: #fef08a !important;
+  color: #0f172a !important;
+  border-color: #0f172a !important;
+}
+
+[data-theme="light-clean"] .disruptions-modal-date,
+[data-theme="light-clean"] .disruptions-modal-title {
+  color: #0f172a !important;
+}
+
+[data-theme="light-clean"] .sip-notice-ago {
+  color: #475569 !important;
+}
+
+[data-theme="light-clean"] .disruptions-modal-desc {
+  color: #1e293b !important;
+}
+
 
 
 
