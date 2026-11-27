@@ -19,13 +19,13 @@
  * SPDX-License-Identifier: GPL-2.0-or-later
  */
 
-const CACHE_NAME = 'kolej-live-v0.9.9999-r3';
+const CACHE_NAME = 'kolej-live-v1.0.0';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
   '/manifest.json',
-  '/static/style.css?v=0.9.9999',
-  '/static/app.js?v=0.9.9999',
+  '/static/style.css?v=1.0.0',
+  '/static/app.js?v=1.0.0',
   '/static/leaflet.css',
   '/static/leaflet.js',
   '/static/icons/icon.svg',
@@ -139,13 +139,14 @@ self.addEventListener('push', (event) => {
   }
 
   const title = data.title || 'Alert kolejowy (SKM / KM)';
+  const targetUrl = data.url || (data.data && data.data.url) || '/';
   const options = {
     body: data.body || 'Nowe utrudnienia na Twojej obserwowanej trasie.',
     icon: '/static/icons/icon-192.png',
     badge: '/static/icons/icon-192.png',
     vibrate: [200, 100, 200],
     data: {
-      url: data.url || '/'
+      url: targetUrl
     },
     tag: data.tag || 'disruption-alert',
     renotify: true

@@ -5,7 +5,7 @@
 services:
   kolej-pwa:
     build: .
-    image: kolej-pwa:v0.9.9999
+    image: kolej-pwa:v1.0.0
     container_name: kolej-pwa
     restart: unless-stopped
     ports:

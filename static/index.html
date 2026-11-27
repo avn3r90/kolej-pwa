@@ -21,7 +21,7 @@
   <link rel="icon" type="image/svg+xml" href="/static/icons/icon.svg">
 
   <link rel="stylesheet" href="/static/leaflet.css">
-  <link rel="stylesheet" href="/static/style.css?v=0.9.9999">
+  <link rel="stylesheet" href="/static/style.css?v=1.0.0">
 </head>
 <body>
 
@@ -61,7 +61,7 @@
           <span class="brand-title">KOLEJ <span class="brand-accent">LIVE</span></span>
           <span class="brand-sub">SIP WARSZAWA</span>
         </div>
-        <span class="version-badge" id="versionBadge" role="button" tabindex="0" title="Historia wersji (v0.9.9999)">v0.9.9999</span>
+        <span class="version-badge" id="versionBadge" role="button" tabindex="0" title="Historia wersji (v1.0.0)">v1.0.0</span>
       </div>
 
       <div class="header-actions">
@@ -236,6 +236,31 @@
                 </div>
                 <div class="choice-card-desc">
                   Schematy tras, kierunki jazdy oraz komunikaty przypisane do linii.
+                </div>
+              </div>
+              <div class="choice-card-arrow" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                  <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+              </div>
+            </button>
+
+            <!-- 4. Radar Trasy A -> B (Jednorazowe alerty o opóźnieniach) -->
+            <button type="button" class="choice-card" id="btnChooseRouteWatch" aria-label="Ustaw jednorazowy alert opóźnień na wybranej trasie">
+              <div class="choice-card-leading" aria-hidden="true">
+                <svg class="choice-card-svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                  <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                  <path d="M2 8c0-3 2-5 4-6M22 8c0-3-2-5-4-6"/>
+                </svg>
+              </div>
+              <div class="choice-card-body">
+                <div class="choice-card-title-row">
+                  <span class="choice-card-title">Radar trasy A ➔ B</span>
+                  <span class="choice-card-meta" id="routeWatchHomeMeta">Alerty opóźnień • Jednorazowe</span>
+                </div>
+                <div class="choice-card-desc">
+                  Powiadomienia o opóźnionych pociągach dla wybranej daty i przedziału godzin.
                 </div>
               </div>
               <div class="choice-card-arrow" aria-hidden="true">
@@ -579,6 +604,13 @@
             </svg>
             <span>Zapisz trasę</span>
           </button>
+          <button type="button" id="routeWatchFromPlannerBtn" class="route-fav-btn" title="Powiadamiaj o opóźnieniach na tej trasie" aria-label="Śledź opóźnienia tej trasy">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+            </svg>
+            <span>Śledź</span>
+          </button>
         </div>
       </div>
 
@@ -695,7 +727,7 @@
   <footer class="app-footer">
     <div class="footer-inner">
       <span class="footer-brand">Kolej Live SIP</span>
-      <button id="footerVersionBtn" class="footer-version-btn tabular-num" type="button" title="Historia wersji">v0.9.9999</button>
+      <button id="footerVersionBtn" class="footer-version-btn tabular-num" type="button" title="Historia wersji">v1.0.0</button>
       <span class="footer-sep">•</span>
       <button id="openChangelogBtn" class="footer-text-btn" type="button">Historia zmian</button>
       <span class="footer-sep">•</span>
@@ -871,6 +903,134 @@
     </div>
   </div>
 
+  <!-- MODAL: Radar Trasy A -> B (Jednorazowe śledzenie opóźnień) -->
+  <div id="routeWatchModal" class="modal-overlay">
+    <div class="modal-content rw-modal-content" style="max-width: 560px;">
+      <div class="modal-header">
+        <div class="modal-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+          </svg>
+          <span>Radar trasy A ➔ B</span>
+        </div>
+        <button id="closeRouteWatchModalBtn" class="modal-close-btn" aria-label="Zamknij">&times;</button>
+      </div>
+
+      <div class="modal-body rw-modal-body">
+        <!-- 1. Kontrola dostępu do powiadomień Push -->
+        <div id="rwPermBanner" class="rw-perm-banner state-checking">
+          <div class="rw-perm-info">
+            <div class="rw-perm-title" id="rwPermTitle">Sprawdzanie dostępu do powiadomień...</div>
+            <div class="rw-perm-desc" id="rwPermDesc">Weryfikacja uprawnień przeglądarki i usługi Web Push.</div>
+          </div>
+          <div class="rw-perm-actions">
+            <button type="button" id="rwEnablePushBtn" class="rw-perm-btn" style="display: none;">Włącz powiadomienia</button>
+            <button type="button" id="rwRecheckPushBtn" class="rw-perm-btn rw-perm-btn-secondary" style="display: none;">Sprawdź ponownie</button>
+          </div>
+        </div>
+
+        <!-- 2. Szybkie skróty ulubionych / ostatnich tras -->
+        <div id="rwQuickRoutesWrap" class="rw-quick-routes" style="display: none;">
+          <span class="rw-section-label">Szybki wybór trasy:</span>
+          <div id="rwQuickRoutesList" class="rw-quick-routes-list"></div>
+        </div>
+
+        <!-- 3. Formularz trasy, daty i przedziału godzin -->
+        <form id="rwForm" class="rw-form" novalidate>
+          <div class="rw-route-row">
+            <div class="rw-field-wrap">
+              <label for="rwFromInput" class="rw-label">Stacja początkowa (Skąd)</label>
+              <input type="text" id="rwFromInput" class="rw-input" placeholder="np. Warszawa Młynów" autocomplete="off" required>
+              <div id="rwFromDropdown" class="autocomplete-dropdown"></div>
+            </div>
+
+            <button type="button" id="rwSwapBtn" class="rw-swap-btn" title="Zamień stacje A ⇄ B" aria-label="Zamień stacje">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                <path d="M7 16V4m0 0L3 8m4-4l4 4m6 4v12m0 0l4-4m-4 4l-4-4"/>
+              </svg>
+            </button>
+
+            <div class="rw-field-wrap">
+              <label for="rwToInput" class="rw-label">Stacja docelowa (Dokąd)</label>
+              <input type="text" id="rwToInput" class="rw-input" placeholder="np. Legionowo" autocomplete="off" required>
+              <div id="rwToDropdown" class="autocomplete-dropdown"></div>
+            </div>
+          </div>
+
+          <div class="rw-datetime-grid">
+            <div class="rw-field-wrap">
+              <div class="rw-label-row">
+                <label for="rwDateInput" class="rw-label">Data</label>
+                <div class="rw-mini-pills">
+                  <button type="button" id="rwDateTodayBtn" class="rw-mini-pill active">Dziś</button>
+                  <button type="button" id="rwDateTomorrowBtn" class="rw-mini-pill">Jutro</button>
+                </div>
+              </div>
+              <input type="date" id="rwDateInput" class="rw-input rw-mono-input" required>
+            </div>
+
+            <div class="rw-field-wrap">
+              <div class="rw-label-row">
+                <span class="rw-label">Przedział godzin</span>
+                <div class="rw-mini-pills">
+                  <button type="button" class="rw-mini-pill rw-preset-btn" data-preset="2h">+2h</button>
+                  <button type="button" class="rw-mini-pill rw-preset-btn" data-preset="3h">+3h</button>
+                </div>
+              </div>
+              <div class="rw-time-range-row">
+                <div class="rw-time-pair">
+                  <span class="rw-time-prefix">Od</span>
+                  <select id="rwStartHour" class="rw-select" aria-label="Godzina rozpoczęcia"></select>
+                  <span>:</span>
+                  <select id="rwStartMin" class="rw-select" aria-label="Minuta rozpoczęcia"></select>
+                </div>
+                <span class="rw-range-arrow">➔</span>
+                <div class="rw-time-pair">
+                  <span class="rw-time-prefix">Do</span>
+                  <select id="rwEndHour" class="rw-select" aria-label="Godzina zakończenia"></select>
+                  <span>:</span>
+                  <select id="rwEndMin" class="rw-select" aria-label="Minuta zakończenia"></select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="rw-threshold-row">
+            <span class="rw-label">Powiadamiaj przy opóźnieniu:</span>
+            <div class="rw-threshold-toggle" role="radiogroup" aria-label="Próg opóźnienia">
+              <button type="button" class="rw-threshold-btn" data-delay="1">Każde (&gt;0')</button>
+              <button type="button" class="rw-threshold-btn active" data-delay="5">od +5 min</button>
+              <button type="button" class="rw-threshold-btn" data-delay="10">od +10 min</button>
+            </div>
+          </div>
+
+          <div class="rw-autoexpiry-note">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+            </svg>
+            <span>Po minięciu wybranego przedziału sesja wygasa i jest automatycznie usuwana.</span>
+          </div>
+
+          <div id="rwFormStatus" class="rw-form-status" style="display: none;"></div>
+
+          <button type="submit" id="rwSubmitBtn" class="rw-submit-btn">
+            Uruchom jednorazowe śledzenie
+          </button>
+        </form>
+
+        <!-- 4. Aktywne jednorazowe sesje na tym urządzeniu -->
+        <div id="rwActiveSection" class="rw-active-section" style="display: none;">
+          <div class="rw-active-header">
+            <span class="rw-section-label">Aktywne sesje śledzenia</span>
+            <span id="rwActiveCountBadge" class="rw-active-badge tabular-num">0</span>
+          </div>
+          <div id="rwActiveList" class="rw-active-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL: Ustawienia Aplikacji & Motywy -->
   <div id="settingsModal" class="modal-overlay">
     <div class="modal-content" style="max-width: 520px;">
@@ -1021,7 +1181,7 @@
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
             <div>
               <div style="font-weight: 700;">Kolej Live SIP</div>
-              <div style="font-size: 0.8rem; color: var(--text-muted);" id="settingsAppVer">Wersja v0.9.9999</div>
+              <div style="font-size: 0.8rem; color: var(--text-muted);" id="settingsAppVer">Wersja v1.0.0</div>
             </div>
             <button type="button" id="openChangelogFromSettingsBtn" class="btn-secondary" style="font-size: 0.82rem; padding: 6px 12px;">
               Rejestr zmian
@@ -1311,6 +1471,6 @@
 
   <!-- Skrypty Aplikacji -->
   <script src="/static/leaflet.js"></script>
-  <script src="/static/app.js?v=0.9.9999"></script>
+  <script src="/static/app.js?v=1.0.0"></script>
 </body>
 </html>

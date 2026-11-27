@@ -220,6 +220,11 @@ const elements = {
   btnChooseLine: document.getElementById('btnChooseLine'),
   btnChooseStation: document.getElementById('btnChooseStation'),
   btnChooseRoute: document.getElementById('btnChooseRoute'),
+  btnChooseRouteWatch: document.getElementById('btnChooseRouteWatch'),
+  routeWatchHomeMeta: document.getElementById('routeWatchHomeMeta'),
+  routeWatchFromPlannerBtn: document.getElementById('routeWatchFromPlannerBtn'),
+  routeWatchModal: document.getElementById('routeWatchModal'),
+  closeRouteWatchModalBtn: document.getElementById('closeRouteWatchModalBtn'),
   homeFavoritesSection: document.getElementById('homeFavoritesSection'),
   homeFavoritesList: document.getElementById('homeFavoritesList'),
   homeFavManageBtn: document.getElementById('homeFavManageBtn'),
@@ -396,14 +401,27 @@ const elements = {
 };
 
 // 0. Changelog & System Preferences (Themes & Map Provider)
-const CURRENT_APP_VERSION = 'v0.9.9999';
+const CURRENT_APP_VERSION = 'v1.0.0';
 
 const CHANGELOG = [
+  {
+    version: 'v1.0.0',
+    date: '27 listopada 2026',
+    title: 'Wydanie 1.0.0: Nowy interfejs „Peronowy SIP” oraz Radar trasy A ➔ B',
+    current: true,
+    changes: [
+      'Całkowity redesign warstwy wizualnej w stylu Systemu Informacji Pasażerskiej (Peronowy SIP): lokalne kroje pisma Albert Sans i Red Hat Mono (cyfry tabelaryczne), zero emoji, spójne ikony SVG oraz stacyjny zegar sekundowy.',
+      'Mini-tablice ulubionych stacji na górze ekranu głównego pokazujące 3 najbliższe odjazdy na żywo bez konieczności przechodzenia dalej.',
+      'Nowa funkcja „Radar trasy A ➔ B”: jednorazowe powiadomienia Push o opóźnieniach pociągów dla wybranej daty i przedziału godzin z kontrolą uprawnień i automatycznym wygaszaniem po czasie.',
+      '3-progowa skala opóźnień (~ drobne, ▲ odczuwalne, ‼ poważne), deduplikacja powielonych kursów w liście opóźnień oraz zintegrowana oś doby zamiast osobnych kafelków.',
+      'Odświeżone motywy (m.in. PKP Klasyk Kolejowy i papierowy żółto-biały plakat Jasny Czysty) oraz spójna plansza komunikatów dyspozytorskich WTP / KM.'
+    ]
+  },
   {
     version: 'v0.99.5',
     date: '25 listopada 2026',
     title: 'Wydanie 0.99.5: Optymalizacje wydajnościowe backendu i bazy danych SQLite',
-    current: true,
+    current: false,
     changes: [
       'Optymalizacja czasu odpowiedzi zapytań o rozkłady jazdy i połączenia przesiadkowe.',
       'Usprawnienia wielowątkowości i buforowania wbudowanej bazy danych SQLite (tryb WAL).',
@@ -1608,6 +1626,7 @@ function isAnyModalOpen() {
     (elements.settingsModal && elements.settingsModal.classList.contains('open')) ||
     (elements.favoritesModal && elements.favoritesModal.classList.contains('open')) ||
     (elements.disruptionsModal && elements.disruptionsModal.classList.contains('open')) ||
+    (elements.routeWatchModal && elements.routeWatchModal.classList.contains('open')) ||
     (elements.notifyModal && elements.notifyModal.classList.contains('open')) ||
     (elements.dtInputsPanel && elements.dtInputsPanel.style.display !== 'none')
   );
@@ -1658,6 +1677,11 @@ function closeTopModal() {
   }
   if (elements.disruptionsModal && elements.disruptionsModal.classList.contains('open')) {
     elements.disruptionsModal.classList.remove('open');
+    if (!isAnyModalOpen()) document.body.style.overflow = '';
+    return true;
+  }
+  if (elements.routeWatchModal && elements.routeWatchModal.classList.contains('open')) {
+    elements.routeWatchModal.classList.remove('open');
     if (!isAnyModalOpen()) document.body.style.overflow = '';
     return true;
   }
@@ -1850,6 +1874,15 @@ function bootstrap() {
   if (urlParams.get('station')) {
     setStation(urlParams.get('station'));
   }
+  if (targetView === 'route' && urlParams.get('from') && urlParams.get('to')) {
+    const qFrom = urlParams.get('from');
+    const qTo = urlParams.get('to');
+    if (elements.routeFromInput) elements.routeFromInput.value = qFrom;
+    if (elements.routeToInput) elements.routeToInput.value = qTo;
+    state.routeFrom.name = qFrom;
+    state.routeTo.name = qTo;
+    fetchRouteConnections();
+  }
   if (urlParams.get('dt_tomorrow') === '1') {
     setTimeout(() => {
       if (elements.dtBtnTomorrow) elements.dtBtnTomorrow.click();
@@ -1870,7 +1903,8 @@ function bootstrap() {
   registerServiceWorker().catch(() => {});
   loadPopularStations().catch(() => {});
   fetchLines().catch(() => {});
-  initPushSystem().catch(() => {});
+  initPushSystem().then(() => loadRouteWatchesSummary()).catch(() => {});
+  initRouteWatchUI();
   fetchDisruptions().catch(() => {});
   fetchDelays().catch(() => {});
   startDelaysPolling();
@@ -5694,6 +5728,24 @@ function setupEventListeners() {
     });
   }
 
+  // Home Choice Card 4: Radar trasy A -> B
+  if (elements.btnChooseRouteWatch) {
+    elements.btnChooseRouteWatch.addEventListener('click', (e) => {
+      e.preventDefault();
+      openRouteWatchModal();
+    });
+  }
+
+  // Przycisk "Śledź" w widoku Planera A -> B
+  if (elements.routeWatchFromPlannerBtn) {
+    elements.routeWatchFromPlannerBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      const fromVal = elements.routeFromInput ? elements.routeFromInput.value.trim() : '';
+      const toVal = elements.routeToInput ? elements.routeToInput.value.trim() : '';
+      openRouteWatchModal(fromVal, toVal, state.routeFrom?.id || '', state.routeTo?.id || '');
+    });
+  }
+
   // Manage favorites button on Home dominant board
   if (elements.homeFavManageBtn) {
     elements.homeFavManageBtn.addEventListener('click', (e) => {
@@ -7184,6 +7236,550 @@ function checkOnboardingWizard() {
     localStorage.setItem("kolej_last_seen_version", CURRENT_APP_VERSION);
     setCookie("kolej_last_seen_version", CURRENT_APP_VERSION, 365);
     openOnboardingWizard(1);
+  }
+}
+
+// =========================================================================
+// RADAR TRASY A -> B (JEDNORAZOWE ŚLEDZENIE OPÓŹNIEŃ + KONTROLA PUSH)
+// =========================================================================
+let rwMinDelaySelected = 5;
+let rwInitialized = false;
+
+function formatDateYMD(dateObj) {
+  const y = dateObj.getFullYear();
+  const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+  const d = String(dateObj.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function populateRouteWatchTimeSelects() {
+  const sH = document.getElementById('rwStartHour');
+  const sM = document.getElementById('rwStartMin');
+  const eH = document.getElementById('rwEndHour');
+  const eM = document.getElementById('rwEndMin');
+  if (!sH || !sM || !eH || !eM || sH.options.length > 0) return;
+
+  for (let h = 0; h < 24; h++) {
+    const val = String(h).padStart(2, '0');
+    sH.add(new Option(val, val));
+    eH.add(new Option(val, val));
+  }
+  for (let m = 0; m < 60; m += 5) {
+    const val = String(m).padStart(2, '0');
+    sM.add(new Option(val, val));
+    eM.add(new Option(val, val));
+  }
+}
+
+function setRouteWatchDefaultWindow(durationHours = 2) {
+  const dateInput = document.getElementById('rwDateInput');
+  const sH = document.getElementById('rwStartHour');
+  const sM = document.getElementById('rwStartMin');
+  const eH = document.getElementById('rwEndHour');
+  const eM = document.getElementById('rwEndMin');
+  const todayBtn = document.getElementById('rwDateTodayBtn');
+  const tomorrowBtn = document.getElementById('rwDateTomorrowBtn');
+  if (!dateInput || !sH || !sM || !eH || !eM) return;
+
+  const now = new Date();
+  const roundedMin = Math.floor(now.getMinutes() / 5) * 5;
+  const startDt = new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours(), roundedMin);
+  const endDt = new Date(startDt.getTime() + durationHours * 60 * 60 * 1000);
+
+  dateInput.value = formatDateYMD(startDt);
+  dateInput.min = formatDateYMD(now);
+  if (todayBtn) todayBtn.classList.add('active');
+  if (tomorrowBtn) tomorrowBtn.classList.remove('active');
+
+  sH.value = String(startDt.getHours()).padStart(2, '0');
+  sM.value = String(startDt.getMinutes()).padStart(2, '0');
+  eH.value = String(endDt.getHours()).padStart(2, '0');
+  eM.value = String(endDt.getMinutes()).padStart(2, '0');
+}
+
+function applyRouteWatchPresetHours(hoursAdd) {
+  const sH = document.getElementById('rwStartHour');
+  const sM = document.getElementById('rwStartMin');
+  const eH = document.getElementById('rwEndHour');
+  const eM = document.getElementById('rwEndMin');
+  if (!sH || !sM || !eH || !eM) return;
+
+  const startHour = parseInt(sH.value || '0', 10);
+  const startMin = parseInt(sM.value || '0', 10);
+  const totalEndMin = (startHour * 60 + startMin + hoursAdd * 60) % 1440;
+  eH.value = String(Math.floor(totalEndMin / 60)).padStart(2, '0');
+  eM.value = String(totalEndMin % 60).padStart(2, '0');
+}
+
+async function checkRouteWatchPushAccess() {
+  const banner = document.getElementById('rwPermBanner');
+  const titleEl = document.getElementById('rwPermTitle');
+  const descEl = document.getElementById('rwPermDesc');
+  const enableBtn = document.getElementById('rwEnablePushBtn');
+  const recheckBtn = document.getElementById('rwRecheckPushBtn');
+  const submitBtn = document.getElementById('rwSubmitBtn');
+  if (!banner || !titleEl || !descEl) return false;
+
+  const setBannerState = (cls, title, desc, showEnable, showRecheck, canSubmit) => {
+    banner.className = `rw-perm-banner ${cls}`;
+    titleEl.textContent = title;
+    descEl.textContent = desc;
+    if (enableBtn) enableBtn.style.display = showEnable ? 'inline-flex' : 'none';
+    if (recheckBtn) recheckBtn.style.display = showRecheck ? 'inline-flex' : 'none';
+    if (submitBtn) submitBtn.disabled = !canSubmit;
+  };
+
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent || '');
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+  if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+    if (isIOS && !isStandalone) {
+      setBannerState(
+        'state-unsupported',
+        'Wymagane dodanie aplikacji do ekranu (iOS)',
+        'Na iPhonie/iPadzie powiadomienia Push działają dopiero po dodaniu Kolej Live do Ekranu początkowego (Udostępnij ➔ Do ekranu początkowego).',
+        false,
+        true,
+        false
+      );
+    } else {
+      setBannerState(
+        'state-unsupported',
+        'Brak dostępu do powiadomień Web Push',
+        'Twoja przeglądarka nie obsługuje powiadomień Push lub połączenie nie używa szyfrowanego protokołu HTTPS.',
+        false,
+        true,
+        false
+      );
+    }
+    return false;
+  }
+
+  const perm = Notification.permission;
+  if (perm === 'denied') {
+    setBannerState(
+      'state-denied',
+      'Powiadomienia są zablokowane w przeglądarce',
+      'Odblokuj powiadomienia w ustawieniach witryny (ikona kłódki obok paska adresu URL) i kliknij „Sprawdź ponownie”.',
+      false,
+      true,
+      false
+    );
+    return false;
+  }
+
+  if (swRegistration && !state.pushSubscription) {
+    try {
+      state.pushSubscription = await swRegistration.pushManager.getSubscription();
+    } catch (e) {}
+  }
+
+  if (perm === 'granted' && state.pushSubscription) {
+    setBannerState(
+      'state-granted',
+      'Dostęp do powiadomień Push aktywny',
+      'Urządzenie jest gotowe – otrzymasz alert, gdy pociąg na wybranej trasie złapie opóźnienie.',
+      false,
+      false,
+      true
+    );
+    return true;
+  }
+
+  setBannerState(
+    'state-prompt',
+    'Wymagane włączenie powiadomień Push',
+    'Aby otrzymywać alerty o opóźnieniach w wybranym przedziale godzin, udziel zgody na powiadomienia dla tej aplikacji.',
+    true,
+    false,
+    true
+  );
+  return false;
+}
+
+async function enablePushForRouteWatch() {
+  if (!('Notification' in window) || !('serviceWorker' in navigator)) {
+    await checkRouteWatchPushAccess();
+    return false;
+  }
+
+  if (!swRegistration) {
+    try {
+      swRegistration = await navigator.serviceWorker.ready;
+    } catch (e) {}
+  }
+  if (!state.vapidPublicKey) {
+    try {
+      const res = await fetch('/api/push/vapid-public-key');
+      if (res.ok) {
+        const kd = await res.json();
+        state.vapidPublicKey = kd.publicKey;
+      }
+    } catch (e) {}
+  }
+
+  if (!swRegistration || !state.vapidPublicKey) {
+    await checkRouteWatchPushAccess();
+    return false;
+  }
+
+  const perm = await Notification.requestPermission();
+  if (perm === 'granted') {
+    try {
+      const convertedKey = urlBase64ToUint8Array(state.vapidPublicKey);
+      state.pushSubscription = await swRegistration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: convertedKey
+      });
+      await savePushToServer();
+      if (elements.pushToggle) elements.pushToggle.checked = true;
+      updateNotifyBadge(true);
+    } catch (err) {
+      console.error('Route watch push subscribe error:', err);
+    }
+  }
+  return checkRouteWatchPushAccess();
+}
+
+function showRouteWatchFormStatus(msg, type) {
+  const el = document.getElementById('rwFormStatus');
+  if (!el) return;
+  if (!msg) {
+    el.style.display = 'none';
+    el.textContent = '';
+    return;
+  }
+  el.style.display = 'block';
+  el.className = `rw-form-status ${type}`;
+  el.textContent = msg;
+}
+
+function updateRouteWatchHomeMeta(count) {
+  if (!elements.routeWatchHomeMeta) return;
+  if (count > 0) {
+    elements.routeWatchHomeMeta.textContent = `Aktywne śledzenie: ${count}`;
+    elements.routeWatchHomeMeta.style.color = 'var(--sip-amber)';
+  } else {
+    elements.routeWatchHomeMeta.textContent = 'Alerty opóźnień • Jednorazowe';
+    elements.routeWatchHomeMeta.style.color = '';
+  }
+}
+
+async function loadRouteWatchesSummary() {
+  if (!state.pushSubscription && swRegistration) {
+    try {
+      state.pushSubscription = await swRegistration.pushManager.getSubscription();
+    } catch (e) {}
+  }
+  if (!state.pushSubscription || !state.pushSubscription.endpoint) {
+    updateRouteWatchHomeMeta(0);
+    return [];
+  }
+  try {
+    const res = await fetch(`/api/push/route-watches?endpoint=${encodeURIComponent(state.pushSubscription.endpoint)}`);
+    if (!res.ok) return [];
+    const data = await res.json();
+    const list = Array.isArray(data.watches) ? data.watches : [];
+    updateRouteWatchHomeMeta(list.length);
+    return list;
+  } catch (e) {
+    return [];
+  }
+}
+
+async function renderRouteWatchActiveList() {
+  const section = document.getElementById('rwActiveSection');
+  const listEl = document.getElementById('rwActiveList');
+  const badgeEl = document.getElementById('rwActiveCountBadge');
+  if (!section || !listEl || !badgeEl) return;
+
+  const watches = await loadRouteWatchesSummary();
+  if (watches.length === 0) {
+    section.style.display = 'none';
+    listEl.innerHTML = '';
+    return;
+  }
+
+  section.style.display = 'flex';
+  badgeEl.textContent = watches.length;
+  listEl.innerHTML = watches.map(w => `
+    <div class="rw-active-item">
+      <div>
+        <div class="rw-active-route">${escapeHtml(w.from_station)} ➔ ${escapeHtml(w.to_station)}</div>
+        <div class="rw-active-meta">${escapeHtml(w.watch_date)} • ${escapeHtml(w.start_time)}–${escapeHtml(w.end_time)} • próg +${w.min_delay} min</div>
+      </div>
+      <button type="button" class="rw-cancel-btn" data-watch-id="${w.id}">Anuluj</button>
+    </div>
+  `).join('');
+
+  listEl.querySelectorAll('.rw-cancel-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const id = parseInt(btn.dataset.watchId, 10);
+      if (!id || !state.pushSubscription) return;
+      btn.disabled = true;
+      try {
+        await fetch('/api/push/route-watches/delete', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id, endpoint: state.pushSubscription.endpoint })
+        });
+        await renderRouteWatchActiveList();
+      } catch (e) {
+        btn.disabled = false;
+      }
+    });
+  });
+}
+
+function renderRouteWatchQuickRoutes() {
+  const wrap = document.getElementById('rwQuickRoutesWrap');
+  const listEl = document.getElementById('rwQuickRoutesList');
+  if (!wrap || !listEl) return;
+
+  const candidates = [];
+  (state.favorites?.routes || []).forEach(rt => {
+    if (rt.from && rt.to) candidates.push({ from: rt.from, to: rt.to });
+  });
+  if (state.routeFrom?.name && state.routeTo?.name) {
+    const exists = candidates.some(c => c.from.toLowerCase() === state.routeFrom.name.toLowerCase() && c.to.toLowerCase() === state.routeTo.name.toLowerCase());
+    if (!exists) candidates.unshift({ from: state.routeFrom.name, to: state.routeTo.name });
+  }
+
+  if (candidates.length === 0) {
+    wrap.style.display = 'none';
+    listEl.innerHTML = '';
+    return;
+  }
+
+  wrap.style.display = 'flex';
+  listEl.innerHTML = '';
+  candidates.slice(0, 4).forEach(rt => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'rw-quick-chip';
+    btn.textContent = `${rt.from} ➔ ${rt.to}`;
+    btn.addEventListener('click', () => {
+      const fromInp = document.getElementById('rwFromInput');
+      const toInp = document.getElementById('rwToInput');
+      if (fromInp) {
+        fromInp.value = rt.from;
+        fromInp.dataset.stationId = '';
+      }
+      if (toInp) {
+        toInp.value = rt.to;
+        toInp.dataset.stationId = '';
+      }
+    });
+    listEl.appendChild(btn);
+  });
+}
+
+async function openRouteWatchModal(prefillFrom = '', prefillTo = '', prefillFromId = '', prefillToId = '') {
+  if (!elements.routeWatchModal) return;
+  initRouteWatchUI();
+  showRouteWatchFormStatus('', 'info');
+  setRouteWatchDefaultWindow(2);
+  renderRouteWatchQuickRoutes();
+
+  const fromInp = document.getElementById('rwFromInput');
+  const toInp = document.getElementById('rwToInput');
+  if (fromInp && prefillFrom) {
+    fromInp.value = prefillFrom;
+    fromInp.dataset.stationId = prefillFromId || '';
+  }
+  if (toInp && prefillTo) {
+    toInp.value = prefillTo;
+    toInp.dataset.stationId = prefillToId || '';
+  }
+
+  navHistory.pushModal('routeWatch');
+  elements.routeWatchModal.classList.add('open');
+  document.body.style.overflow = 'hidden';
+
+  await checkRouteWatchPushAccess();
+  await renderRouteWatchActiveList();
+}
+
+function closeRouteWatchModal(syncHistory = true) {
+  if (syncHistory && history.state && history.state.type === 'modal') {
+    history.back();
+    return;
+  }
+  if (elements.routeWatchModal) {
+    elements.routeWatchModal.classList.remove('open');
+  }
+  if (!isAnyModalOpen()) {
+    document.body.style.overflow = '';
+  }
+}
+
+function initRouteWatchUI() {
+  if (rwInitialized) return;
+  rwInitialized = true;
+
+  populateRouteWatchTimeSelects();
+
+  const fromInp = document.getElementById('rwFromInput');
+  const fromDrop = document.getElementById('rwFromDropdown');
+  const toInp = document.getElementById('rwToInput');
+  const toDrop = document.getElementById('rwToDropdown');
+
+  if (fromInp && fromDrop) {
+    setupAutocomplete(fromInp, fromDrop, (st) => {
+      fromInp.value = st.name;
+      fromInp.dataset.stationId = st.id || '';
+    });
+  }
+  if (toInp && toDrop) {
+    setupAutocomplete(toInp, toDrop, (st) => {
+      toInp.value = st.name;
+      toInp.dataset.stationId = st.id || '';
+    });
+  }
+
+  const swapBtn = document.getElementById('rwSwapBtn');
+  if (swapBtn && fromInp && toInp) {
+    swapBtn.addEventListener('click', () => {
+      const tmpName = fromInp.value;
+      const tmpId = fromInp.dataset.stationId || '';
+      fromInp.value = toInp.value;
+      fromInp.dataset.stationId = toInp.dataset.stationId || '';
+      toInp.value = tmpName;
+      toInp.dataset.stationId = tmpId;
+    });
+  }
+
+  const dateInput = document.getElementById('rwDateInput');
+  const todayBtn = document.getElementById('rwDateTodayBtn');
+  const tomorrowBtn = document.getElementById('rwDateTomorrowBtn');
+
+  if (todayBtn && tomorrowBtn && dateInput) {
+    todayBtn.addEventListener('click', () => {
+      dateInput.value = formatDateYMD(new Date());
+      todayBtn.classList.add('active');
+      tomorrowBtn.classList.remove('active');
+    });
+    tomorrowBtn.addEventListener('click', () => {
+      const tmr = new Date();
+      tmr.setDate(tmr.getDate() + 1);
+      dateInput.value = formatDateYMD(tmr);
+      tomorrowBtn.classList.add('active');
+      todayBtn.classList.remove('active');
+    });
+    dateInput.addEventListener('change', () => {
+      const todayStr = formatDateYMD(new Date());
+      const tmr = new Date();
+      tmr.setDate(tmr.getDate() + 1);
+      const tmrStr = formatDateYMD(tmr);
+      todayBtn.classList.toggle('active', dateInput.value === todayStr);
+      tomorrowBtn.classList.toggle('active', dateInput.value === tmrStr);
+    });
+  }
+
+  document.querySelectorAll('.rw-preset-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const hrs = parseInt(btn.dataset.preset, 10) || 2;
+      applyRouteWatchPresetHours(hrs);
+    });
+  });
+
+  document.querySelectorAll('.rw-threshold-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      rwMinDelaySelected = parseInt(btn.dataset.delay, 10) || 5;
+      document.querySelectorAll('.rw-threshold-btn').forEach(b => b.classList.toggle('active', b === btn));
+    });
+  });
+
+  const enableBtn = document.getElementById('rwEnablePushBtn');
+  const recheckBtn = document.getElementById('rwRecheckPushBtn');
+  if (enableBtn) {
+    enableBtn.addEventListener('click', () => enablePushForRouteWatch());
+  }
+  if (recheckBtn) {
+    recheckBtn.addEventListener('click', () => checkRouteWatchPushAccess());
+  }
+
+  if (elements.closeRouteWatchModalBtn) {
+    elements.closeRouteWatchModalBtn.addEventListener('click', () => closeRouteWatchModal());
+  }
+  if (elements.routeWatchModal) {
+    elements.routeWatchModal.addEventListener('click', (e) => {
+      if (e.target === elements.routeWatchModal) closeRouteWatchModal();
+    });
+  }
+
+  const form = document.getElementById('rwForm');
+  if (form) {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      showRouteWatchFormStatus('', 'info');
+
+      const fromVal = fromInp ? fromInp.value.trim() : '';
+      const toVal = toInp ? toInp.value.trim() : '';
+      if (!fromVal || !toVal) {
+        showRouteWatchFormStatus('Podaj stację początkową i docelową.', 'error');
+        return;
+      }
+      if (fromVal.toLowerCase() === toVal.toLowerCase()) {
+        showRouteWatchFormStatus('Stacja początkowa i docelowa muszą się różnić.', 'error');
+        return;
+      }
+
+      const hasPush = await checkRouteWatchPushAccess();
+      if (!hasPush) {
+        if ('Notification' in window && Notification.permission !== 'denied') {
+          const enabledNow = await enablePushForRouteWatch();
+          if (!enabledNow) {
+            showRouteWatchFormStatus('Włącz powiadomienia Push, aby otrzymywać alerty o opóźnieniach.', 'error');
+            return;
+          }
+        } else {
+          showRouteWatchFormStatus('Brak aktywnego dostępu do powiadomień Push na tym urządzeniu.', 'error');
+          return;
+        }
+      }
+
+      if (!state.pushSubscription) {
+        showRouteWatchFormStatus('Nie udało się pobrać tokena subskrypcji Push.', 'error');
+        return;
+      }
+
+      const watchDate = dateInput ? dateInput.value : formatDateYMD(new Date());
+      const startTime = `${document.getElementById('rwStartHour').value}:${document.getElementById('rwStartMin').value}`;
+      const endTime = `${document.getElementById('rwEndHour').value}:${document.getElementById('rwEndMin').value}`;
+
+      const submitBtn = document.getElementById('rwSubmitBtn');
+      if (submitBtn) submitBtn.disabled = true;
+
+      try {
+        const res = await fetch('/api/push/route-watches', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            subscription: state.pushSubscription,
+            from_station: fromVal,
+            from_id: fromInp ? (fromInp.dataset.stationId || '') : '',
+            to_station: toVal,
+            to_id: toInp ? (toInp.dataset.stationId || '') : '',
+            watch_date: watchDate,
+            start_time: startTime,
+            end_time: endTime,
+            min_delay: rwMinDelaySelected
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showRouteWatchFormStatus(data.error || 'Nie udało się zapisać śledzenia.', 'error');
+        } else {
+          showRouteWatchFormStatus(`Radar uruchomiony dla ${fromVal} ➔ ${toVal} (${watchDate}, ${startTime}–${endTime}).`, 'success');
+          await renderRouteWatchActiveList();
+        }
+      } catch (err) {
+        showRouteWatchFormStatus('Błąd połączenia z serwerem.', 'error');
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
+    });
   }
 }
 

@@ -30,7 +30,7 @@ import (
 	"kolej-pwa/internal/watcher"
 )
 
-const AppVersion = "0.9.9999"
+const AppVersion = "1.0.0"
 
 func writeJSON(w http.ResponseWriter, status int, data interface{}) {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
@@ -487,6 +487,47 @@ func setupRouter() *chi.Mux {
 			"data":  map[string]string{"url": "/"},
 		})
 		writeJSON(w, http.StatusOK, map[string]interface{}{"status": "ok", "sent": ok})
+	})
+
+	// Jednorazowe śledzenie opóźnień trasy A -> B
+	r.Get("/api/push/route-watches", func(w http.ResponseWriter, r *http.Request) {
+		endpoint := strings.TrimSpace(r.URL.Query().Get("endpoint"))
+		watches := push.GetRouteWatchesByEndpoint(endpoint)
+		writeJSON(w, http.StatusOK, map[string]interface{}{
+			"status":  "ok",
+			"watches": watches,
+		})
+	})
+
+	r.Post("/api/push/route-watches", func(w http.ResponseWriter, r *http.Request) {
+		var p push.RouteWatchPayload
+		if err := json.NewDecoder(r.Body).Decode(&p); err != nil {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "nieprawidłowe dane formularza"})
+			return
+		}
+		watch, err := push.SaveRouteWatch(p)
+		if err != nil {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+			return
+		}
+		telemetry.RecordEvent(r, "radar_trasy", fmt.Sprintf("%s ➔ %s", watch.FromStation, watch.ToStation), fmt.Sprintf("%s %s-%s", watch.WatchDate, watch.StartTime, watch.EndTime))
+		writeJSON(w, http.StatusOK, map[string]interface{}{
+			"status": "ok",
+			"watch":  watch,
+		})
+	})
+
+	r.Post("/api/push/route-watches/delete", func(w http.ResponseWriter, r *http.Request) {
+		var p push.DeleteRouteWatchPayload
+		if err := json.NewDecoder(r.Body).Decode(&p); err != nil {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "nieprawidłowe żądanie"})
+			return
+		}
+		ok := push.DeleteRouteWatch(p.ID, p.Endpoint)
+		writeJSON(w, http.StatusOK, map[string]interface{}{
+			"status":  "ok",
+			"deleted": ok,
+		})
 	})
 
 	// Hidden Telemetry & Admin Panel
