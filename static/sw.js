@@ -19,20 +19,30 @@
  * SPDX-License-Identifier: GPL-2.0-or-later
  */
 
-const CACHE_NAME = 'kolej-live-v0.99.5';
+const CACHE_NAME = 'kolej-live-v0.9.9999';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
   '/manifest.json',
-  '/static/style.css?v=0.99.5',
-  '/static/app.js?v=0.99.5',
+  '/static/style.css?v=0.9.9999',
+  '/static/app.js?v=0.9.9999',
   '/static/leaflet.css',
   '/static/leaflet.js',
   '/static/icons/icon.svg',
   '/static/icons/icon-192.png',
   '/static/icons/icon-512.png',
   '/static/lines_data.json',
-  '/static/track_segments.json'
+  '/static/track_segments.json',
+  '/static/fonts/albert-sans-latin-400.woff2',
+  '/static/fonts/albert-sans-latin-600.woff2',
+  '/static/fonts/albert-sans-latin-700.woff2',
+  '/static/fonts/albert-sans-latin-ext-400.woff2',
+  '/static/fonts/albert-sans-latin-ext-600.woff2',
+  '/static/fonts/albert-sans-latin-ext-700.woff2',
+  '/static/fonts/red-hat-mono-latin-500.woff2',
+  '/static/fonts/red-hat-mono-latin-700.woff2',
+  '/static/fonts/red-hat-mono-latin-ext-500.woff2',
+  '/static/fonts/red-hat-mono-latin-ext-700.woff2',
 ];
 
 self.addEventListener('install', (event) => {
@@ -128,7 +138,7 @@ self.addEventListener('push', (event) => {
     }
   }
 
-  const title = data.title || '⚠️ Alert kolejowy (SKM / KM)';
+  const title = data.title || 'Alert kolejowy (SKM / KM)';
   const options = {
     body: data.body || 'Nowe utrudnienia na Twojej obserwowanej trasie.',
     icon: '/static/icons/icon-192.png',

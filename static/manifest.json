@@ -4,8 +4,8 @@
   "description": "Rozkład jazdy na żywo, opóźnienia i alerty o utrudnieniach dla SKM i Kolei Mazowieckich",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0f172a",
-  "theme_color": "#0284c7",
+  "background_color": "#080b11",
+  "theme_color": "#080b11",
   "orientation": "portrait-primary",
   "icons": [
     {

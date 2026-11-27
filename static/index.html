@@ -1,33 +1,19 @@
 <!DOCTYPE html>
 <!--
   Kolej Live - Pasażerski asystent kolejowy PWA (KM / SKM Warszawa)
+  System Informacji Pasażerskiej (SIP) • Aglomeracja Warszawska
   Copyright (C) 2026 Kolej Live Contributors
-
-  This program is free software; you can redistribute it and/or modify
-  it under the terms of the GNU General Public License as published by
-  the Free Software Foundation; either version 2 of the License, or
-  (at your option) any later version.
-
-  This program is distributed in the hope that it will be useful,
-  but WITHOUT ANY WARRANTY; without even the implied warranty of
-  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-  GNU General Public License for more details.
-
-  You should have received a copy of the GNU General Public License
-  along with this program; if not, write to the Free Software
-  Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.
-
   SPDX-License-Identifier: GPL-2.0-or-later
 -->
-<html lang="pl">
+<html lang="pl" data-theme="cyber-dark">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Kolej Live – SKM & KM</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=no, viewport-fit=cover">
+  <title>Kolej Live – Tablica Odjazdów SKM & KM</title>
 
   <!-- PWA Meta Tags -->
   <link rel="manifest" href="/manifest.json">
-  <meta name="theme-color" content="#0284c7">
+  <meta name="theme-color" content="#080b11">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Kolej Live">
@@ -35,63 +21,65 @@
   <link rel="icon" type="image/svg+xml" href="/static/icons/icon.svg">
 
   <link rel="stylesheet" href="/static/leaflet.css">
-  <link rel="stylesheet" href="/static/style.css?v=0.99.5">
+  <link rel="stylesheet" href="/static/style.css?v=0.9.9999">
 </head>
 <body>
 
-  <!-- Halloween Visual & Interactive Layer (Nietoperze, Pajęczyna, Pająk - aktywne tylko z [data-theme="halloween"]) -->
+  <!-- Halloween Visual Layer (Działa wyłącznie z [data-theme="halloween"] w sezonie) -->
   <div class="halloween-decorations" aria-hidden="true">
     <svg viewBox="0 0 100 100" class="halloween-web-svg">
-      <line x1="100" y1="0" x2="0" y2="0" stroke="rgba(192, 132, 252, 0.35)" stroke-width="1.2"/>
-      <line x1="100" y1="0" x2="10" y2="35" stroke="rgba(192, 132, 252, 0.35)" stroke-width="1.2"/>
-      <line x1="100" y1="0" x2="35" y2="70" stroke="rgba(192, 132, 252, 0.35)" stroke-width="1.2"/>
-      <line x1="100" y1="0" x2="70" y2="95" stroke="rgba(192, 132, 252, 0.35)" stroke-width="1.2"/>
-      <line x1="100" y1="0" x2="100" y2="100" stroke="rgba(192, 132, 252, 0.35)" stroke-width="1.2"/>
-      <path d="M30,0 Q45,20 55,42 Q72,70 88,88 Q94,94 100,82" fill="none" stroke="rgba(255, 117, 24, 0.28)" stroke-width="1.2"/>
-      <path d="M55,0 Q68,18 75,32 Q84,50 92,62 Q96,66 100,56" fill="none" stroke="rgba(255, 117, 24, 0.28)" stroke-width="1.2"/>
-      <path d="M78,0 Q84,10 88,18 Q93,30 96,38 Q98,40 100,32" fill="none" stroke="rgba(255, 117, 24, 0.28)" stroke-width="1.2"/>
+      <line x1="100" y1="0" x2="0" y2="0" stroke="rgba(234, 88, 12, 0.4)" stroke-width="1.2"/>
+      <line x1="100" y1="0" x2="10" y2="35" stroke="rgba(234, 88, 12, 0.4)" stroke-width="1.2"/>
+      <line x1="100" y1="0" x2="35" y2="70" stroke="rgba(234, 88, 12, 0.4)" stroke-width="1.2"/>
+      <line x1="100" y1="0" x2="70" y2="95" stroke="rgba(234, 88, 12, 0.4)" stroke-width="1.2"/>
+      <line x1="100" y1="0" x2="100" y2="100" stroke="rgba(234, 88, 12, 0.4)" stroke-width="1.2"/>
     </svg>
-    <div class="halloween-spider">
-      <div class="halloween-spider-thread"></div>
-      <div class="halloween-spider-body">🕷️</div>
-    </div>
-
-    <!-- Animowane latające nietoperze -->
-    <div class="halloween-bat bat-1">
-      <svg viewBox="0 0 64 36" class="bat-svg">
-        <path d="M32,18 C28,12 18,4 4,10 C1,11 0,14 2,16 C8,19 14,18 18,25 C22,23 27,24 30,28 C31,23 33,23 34,28 C37,24 42,23 46,25 C50,18 56,19 62,16 C64,14 63,11 60,10 C46,4 36,12 32,18 Z" fill="#ff7518"/>
-      </svg>
-    </div>
-    <div class="halloween-bat bat-2">
-      <svg viewBox="0 0 64 36" class="bat-svg">
-        <path d="M32,18 C28,12 18,4 4,10 C1,11 0,14 2,16 C8,19 14,18 18,25 C22,23 27,24 30,28 C31,23 33,23 34,28 C37,24 42,23 46,25 C50,18 56,19 62,16 C64,14 63,11 60,10 C46,4 36,12 32,18 Z" fill="#c084fc"/>
-      </svg>
-    </div>
-    <div class="halloween-bat bat-3">
-      <svg viewBox="0 0 64 36" class="bat-svg">
-        <path d="M32,18 C28,12 18,4 4,10 C1,11 0,14 2,16 C8,19 14,18 18,25 C22,23 27,24 30,28 C31,23 33,23 34,28 C37,24 42,23 46,25 C50,18 56,19 62,16 C64,14 63,11 60,10 C46,4 36,12 32,18 Z" fill="#fcd34d"/>
-      </svg>
+    <div class="halloween-spider-thread">
+      <div class="halloween-spider-body">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ea580c" stroke-width="2">
+          <circle cx="12" cy="12" r="4" fill="#ea580c"/>
+          <path d="M8 10L3 7M8 12L2 12M8 14L3 17M16 10L21 7M16 12L22 12M16 14L21 17"/>
+        </svg>
+      </div>
     </div>
   </div>
 
-  <!-- Sticky Header -->
-  <header>
+  <!-- Główny Nagłówek SIP (Station Display Header) -->
+  <header class="sip-header">
     <div class="header-top">
-      <div class="brand" id="brandBtn" role="button" tabindex="0" title="Kolej Live - Strona główna">
-        <img src="/static/icons/icon.svg" alt="Logo" class="brand-icon">
-        <span class="brand-title">Kolej Live</span>
-        <span class="version-badge" id="versionBadge" role="button" tabindex="0" title="Historia wersji (v0.99.5)">v0.99.5</span>
+      <div class="brand" id="brandBtn" role="button" tabindex="0" title="Kolej Live - Ekran główny">
+        <div class="brand-emblem" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="3" width="16" height="15" rx="2"/>
+            <line x1="4" y1="11" x2="20" y2="11"/>
+            <circle cx="8" cy="15" r="1.5" fill="currentColor"/>
+            <circle cx="16" cy="15" r="1.5" fill="currentColor"/>
+            <path d="M8 18l-2 3M16 18l2 3M9 3v2M15 3v2"/>
+          </svg>
+        </div>
+        <div class="brand-name-wrap">
+          <span class="brand-title">KOLEJ <span class="brand-accent">LIVE</span></span>
+          <span class="brand-sub">SIP WARSZAWA</span>
+        </div>
+        <span class="version-badge" id="versionBadge" role="button" tabindex="0" title="Historia wersji (v0.9.9999)">v0.9.9999</span>
       </div>
+
       <div class="header-actions">
-        <!-- Osobna ikonka Ulubionych (Serduszko ❤️) obok Powiadomień (Dzwonek 🔔) -->
-        <button id="favHeaderBtn" class="header-btn fav-header-btn" aria-label="Twoje ulubione stacje i trasy" title="Twoje ulubione (stacje i trasy)">
-          <svg class="header-heart-icon" width="19" height="19" viewBox="0 0 24 24" fill="#ef4444" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+        <!-- Zegar systemowy SIP czasu urzędowego -->
+        <div class="sip-live-clock" id="headerLiveClock" aria-label="Czas odjazdów" title="Czas urzędowy GUM (Polska)">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span class="sip-clock-digits" id="headerClockDigits">--:--:--</span>
+        </div>
+
+        <!-- Ulubione (Ikona serca SVG) -->
+        <button id="favHeaderBtn" class="header-btn fav-header-btn" aria-label="Twoje ulubione stacje i trasy" title="Twoje ulubione">
+          <svg class="header-heart-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
           </svg>
           <span id="favHeaderDot" class="notify-badge-dot fav-header-badge-dot" style="display: none;"></span>
         </button>
 
-        <!-- Osobna ikonka Powiadomień o utrudnieniach (Dzwonek 🔔) -->
+        <!-- Powiadomienia (Ikona dzwonka SVG) -->
         <button id="notifyBtn" class="header-btn" aria-label="Obserwowane linie i powiadomienia" title="Powiadomienia o utrudnieniach">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
@@ -100,6 +88,7 @@
           <span id="notifyDot" class="notify-badge-dot" style="display: none;"></span>
         </button>
 
+        <!-- Ustawienia (Zębatka SVG) -->
         <button id="settingsBtn" class="header-btn" aria-label="Ustawienia" title="Ustawienia aplikacji, motyw i mapa">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="3"></circle>
@@ -107,12 +96,8 @@
           </svg>
         </button>
 
-        <div class="live-badge">
-          <span class="live-dot"></span>
-          <span>LIVE</span>
-        </div>
-
-        <button id="refreshBtn" class="header-btn" aria-label="Odśwież">
+        <!-- Odśwież -->
+        <button id="refreshBtn" class="header-btn" aria-label="Odśwież rozkład">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
           </svg>
@@ -120,56 +105,50 @@
       </div>
     </div>
 
-    <!-- Auto-refresh visual progress bar -->
+    <!-- Pasek postępu odświeżania SIP -->
     <div class="refresh-bar-container">
       <div id="refreshBar" class="refresh-bar"></div>
     </div>
   </header>
 
-  <main>
-    <!-- Disruptions Banner -->
+  <main class="sip-main-content">
+    <!-- Pasek Utrudnień i Alertów Sieciowych (Rozwijany) -->
     <div id="disruptionCard" class="disruption-card" style="display: none;">
       <div class="disruption-header">
         <div class="disruption-title-wrap">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <svg class="disruption-sign-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
             <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
             <line x1="12" y1="9" x2="12" y2="13"/>
             <line x1="12" y1="17" x2="12.01" y2="17"/>
           </svg>
-          <span>Utrudnienia w ruchu</span>
+          <span class="disruption-title-text">Alerty sieciowe</span>
           <span id="disruptionBadge" class="disruption-badge">0 alertów</span>
         </div>
-        <svg class="disruption-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <svg class="disruption-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
           <polyline points="6 9 12 15 18 9"></polyline>
         </svg>
       </div>
       <div id="disruptionList" class="disruption-body"></div>
     </div>
 
-    <!-- VIEW 0: HOME CHOICE (GŁÓWNY WYBÓR - W CENTRUM EKRANU) -->
+    <!-- VIEW 0: PULPIT OPERACYJNY (GŁÓWNY WIDOK) -->
     <div id="homeChoiceView" class="home-choice-view">
       <div class="home-choice-wrapper">
-        <div class="home-hero" style="padding: 2px 4px 6px;">
-          <div class="home-hero-badge">Aglomeracja Warszawska • KM & SKM</div>
-        </div>
 
-        <!-- Disruption Notice on Home (Komunikaty i zdarzenia w ruchu) -->
-        <div id="homeDisruptionsNotice" class="home-disruptions-notice all-clear" role="button" tabindex="0" title="Kliknij, aby sprawdzić komunikaty i zdarzenia w ruchu">
+        <!-- Belka Statusu Liniowego (Zintegrowany Stan Sieci) -->
+        <div id="homeDisruptionsNotice" class="home-disruptions-notice all-clear" role="button" tabindex="0" title="Stan sieci kolejowej KM & SKM">
           <div class="home-disruptions-top">
-            <span id="homeDisruptionsIcon">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
-                <polyline points="22 4 12 14.01 9 11.01"/>
-              </svg>
+            <span id="homeDisruptionsIcon" class="status-indicator-badge">
+              <span class="status-beacon"></span>
             </span>
-            <span id="homeDisruptionsText">Brak utrudnień w ruchu – pociągi KM i SKM kursują płynnie</span>
+            <span id="homeDisruptionsText" class="home-disruptions-status-label">Ruch płynny – brak zakłóceń w aglomeracji</span>
           </div>
           <div id="homeDelaysRow" class="home-delays-row" style="display: none;"></div>
-          <span id="homeDisruptionsBtnLabel" class="home-disruptions-btn-label">Komunikaty ▾</span>
+          <span id="homeDisruptionsBtnLabel" class="home-disruptions-btn-label">Raport ▾</span>
         </div>
 
-        <!-- Dedicated Delays Section on Home (Bieżące opóźnienia pociągów) -->
-        <div id="homeDelaysCard" class="home-delays-card" role="button" tabindex="0" title="Kliknij, aby sprawdzić szczegóły bieżących opóźnień">
+        <!-- Monitor Bieżących Opóźnień (Matryca Live) -->
+        <div id="homeDelaysCard" class="home-delays-card" role="button" tabindex="0" title="Kliknij, aby otworzyć szczegóły opóźnień">
           <div class="home-delays-card-header">
             <div class="home-delays-card-title-wrap">
               <span id="homeDelaysCardIcon" class="home-delays-card-icon">
@@ -186,167 +165,137 @@
           <div id="homeDelaysCardBody" class="home-delays-card-body"></div>
         </div>
 
+        <!-- GŁÓWNY HUB NAWIGACYJNY (Trzy operacje pasażera) -->
         <div class="choice-cards-container">
-          <!-- Opcja 1: Przejazd ze stacji A do B (1. kafelek) -->
-          <button type="button" class="choice-card" id="btnChooseRoute" aria-label="Sprawdź przejazd A do B">
-            <div class="choice-card-icon route-color">
-              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                <circle cx="5" cy="6" r="3"/>
-                <circle cx="19" cy="18" r="3"/>
-                <path d="M5 9v3a4 4 0 0 0 4 4h6"/>
-                <polyline points="15 13 19 16 15 19"/>
-              </svg>
+          <!-- 1. Rozkład Stacji (Priorytet peronowy) -->
+          <button type="button" class="choice-card choice-card-primary" id="btnChooseStation" aria-label="Sprawdź tablicę odjazdów stacji">
+            <div class="choice-card-leading">
+              <div class="choice-card-code">DEP</div>
             </div>
             <div class="choice-card-body">
-              <div class="choice-card-header">
-                <span class="choice-card-title">Przejazd ze stacji A do B</span>
-                <span class="choice-card-pill">Trasa A ➔ B</span>
-              </div>
-              <div class="choice-card-desc">
-                Wpisz stację A i B: sprawdź jakie pociągi, o której jadą, perony i czas podróży.
-              </div>
-              <div class="choice-card-preview">
-                np. Zachodnia ➔ Pruszków • Śródmieście ➔ Otwock
-              </div>
-            </div>
-            <div class="choice-card-arrow">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                <polyline points="9 18 15 12 9 6"></polyline>
-              </svg>
-            </div>
-          </button>
-
-          <!-- Opcja 2: Szukaj linii kolejowej (2. kafelek) -->
-          <button type="button" class="choice-card" id="btnChooseLine" aria-label="Szukaj linii kolejowej SKM lub KM">
-            <div class="choice-card-icon line-color">
-              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                <rect x="4" y="3" width="16" height="16" rx="3"/>
-                <path d="M4 11h16"/>
-                <circle cx="8" cy="15" r="1.5" fill="currentColor"/>
-                <circle cx="16" cy="15" r="1.5" fill="currentColor"/>
-                <path d="M8 19l-2 3M16 19l2 3"/>
-              </svg>
-            </div>
-            <div class="choice-card-body">
-              <div class="choice-card-header">
-                <span class="choice-card-title">Szukaj linii</span>
-                <span class="choice-card-pill line-pill">Linie SKM & KM</span>
-              </div>
-              <div class="choice-card-desc">
-                Wybierz linię kolejową (SKM lub KM), sprawdź w jakich kierunkach jeździ oraz listę stacji z rozkładem jazdy.
-              </div>
-              <div class="choice-card-preview">
-                np. S1 • S2 • S3 • S4 • S40 • R1 • R2 • R3 • R90 • RL
-              </div>
-            </div>
-            <div class="choice-card-arrow">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                <polyline points="9 18 15 12 9 6"></polyline>
-              </svg>
-            </div>
-          </button>
-
-          <!-- Opcja 3: Rozkład stacji kolejowej (3. kafelek - przemianowany) -->
-          <button type="button" class="choice-card" id="btnChooseStation" aria-label="Sprawdź rozkład stacji kolejowej">
-            <div class="choice-card-icon station-color">
-              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                <rect x="3" y="3" width="18" height="18" rx="2"/>
-                <path d="M3 9h18M9 21V9"/>
-              </svg>
-            </div>
-            <div class="choice-card-body">
-              <div class="choice-card-header">
-                <span class="choice-card-title">Rozkład stacji kolejowej</span>
+              <div class="choice-card-title-row">
+                <span class="choice-card-title">Tablica odjazdów stacji</span>
                 <span class="choice-card-pill">Odjazdy LIVE</span>
               </div>
               <div class="choice-card-desc">
-                Najbliższe odjazdy pociągów w czasie rzeczywistym, perony, tory oraz aktualne opóźnienia.
-              </div>
-              <div class="choice-card-preview">
-                np. Śródmieście • Zachodnia • Młynów • Włochy • Pruszków
+                Najbliższe pociągi, perony, tory i aktualne opóźnienia na Twojej stacji.
               </div>
             </div>
             <div class="choice-card-arrow">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </div>
+          </button>
+
+          <!-- 2. Planer Trasy A -> B -->
+          <button type="button" class="choice-card" id="btnChooseRoute" aria-label="Wyszukaj trasę A do B">
+            <div class="choice-card-leading">
+              <div class="choice-card-code">RTE</div>
+            </div>
+            <div class="choice-card-body">
+              <div class="choice-card-title-row">
+                <span class="choice-card-title">Planer przejazdu A ➔ B</span>
+                <span class="choice-card-pill">Relacja</span>
+              </div>
+              <div class="choice-card-desc">
+                Połączenia bezpośrednie i węzłowe z przesiadką, czas jazdy i perony.
+              </div>
+            </div>
+            <div class="choice-card-arrow">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </div>
+          </button>
+
+          <!-- 3. Katalog Linii SKM & KM -->
+          <button type="button" class="choice-card" id="btnChooseLine" aria-label="Katalog linii SKM i KM">
+            <div class="choice-card-leading">
+              <div class="choice-card-code">LIN</div>
+            </div>
+            <div class="choice-card-body">
+              <div class="choice-card-title-row">
+                <span class="choice-card-title">Katalog linii SKM & KM</span>
+                <span class="choice-card-pill">36 linii</span>
+              </div>
+              <div class="choice-card-desc">
+                Wykaz linii S1–S40, R1–R90, RL, kierunki jazdy oraz schematy stacji.
+              </div>
+            </div>
+            <div class="choice-card-arrow">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                 <polyline points="9 18 15 12 9 6"></polyline>
               </svg>
             </div>
           </button>
         </div>
 
-        <!-- Favorites Section on Home Screen -->
+        <!-- Sekcja Ulubionych na Ekranie Głównym -->
         <div id="homeFavoritesSection" class="home-favs-section" style="display: none;">
           <div class="home-favs-title">
-            <svg class="fav-heart-icon-sm" width="16" height="16" viewBox="0 0 24 24" fill="#ef4444" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+            <svg class="fav-heart-icon-sm" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
             </svg>
-            <span>Twoje ulubione</span>
+            <span>Zapisane stacje i relacje</span>
           </div>
           <div id="homeFavoritesList" class="home-favs-list"></div>
         </div>
 
-        <!-- Sekcja Statystyki Pociągów na Dziś (na dole pod kafelkami) -->
+        <!-- Matryca Dyspozytorska „Pociągi na dziś” -->
         <section id="homeTrainsStatsSection" class="home-stats-section" aria-label="Statystyka kursowania pociągów">
           <div class="home-stats-card">
             <div class="home-stats-header">
               <div class="home-stats-title-wrap">
-                <div class="home-stats-icon">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <div class="home-stats-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                     <line x1="18" y1="20" x2="18" y2="10"/>
                     <line x1="12" y1="20" x2="12" y2="4"/>
                     <line x1="6" y1="20" x2="6" y2="14"/>
                   </svg>
                 </div>
                 <div>
-                  <h3 class="home-stats-title">Pociągi na dziś (SKM & KM)</h3>
-                  <div class="home-stats-subtitle">Status kursów w czasie rzeczywistym • <span id="homeStatsTime">--:--</span></div>
+                  <h3 class="home-stats-title">Ruch pociągów dzisiaj</h3>
+                  <div class="home-stats-subtitle">Stan kursów • <span id="homeStatsTime" class="tabular-time">--:--</span></div>
                 </div>
               </div>
 
-              <!-- Operator toggle pills for stats -->
+              <!-- Przełącznik przewoźników -->
               <div class="stats-op-toggle">
-                <button type="button" class="stats-op-btn active" data-stats-op="all">Wszystkie</button>
+                <button type="button" class="stats-op-btn active" data-stats-op="all">Razem</button>
                 <button type="button" class="stats-op-btn" data-stats-op="km">KM</button>
                 <button type="button" class="stats-op-btn" data-stats-op="skm">SKM</button>
               </div>
             </div>
 
-            <!-- 4 Metric Boxes -->
+            <!-- 4 Wskaźniki Liczbowe w Typografii Monospace -->
             <div class="stats-grid">
-              <!-- 1. Wszystkie na rozkładzie -->
               <div class="stat-box stat-total">
-                <div class="stat-box-icon">🚆</div>
-                <div class="stat-box-num" id="statNumTotal">--</div>
-                <div class="stat-box-label">Na rozkładzie dziś</div>
-                <div class="stat-box-desc">Łącznie zaplanowanych</div>
+                <div class="stat-box-label">Zaplanowane</div>
+                <div class="stat-box-num tabular-num" id="statNumTotal">--</div>
+                <div class="stat-box-desc">Łącznie w dobie</div>
               </div>
 
-              <!-- 2. Ukończyły kurs -->
               <div class="stat-box stat-completed">
-                <div class="stat-box-icon">✅</div>
-                <div class="stat-box-num" id="statNumCompleted">--</div>
-                <div class="stat-box-label">Ukończyły kurs</div>
+                <div class="stat-box-label">Ukończone</div>
+                <div class="stat-box-num tabular-num" id="statNumCompleted">--</div>
                 <div class="stat-box-desc" id="statDescCompleted">--% kursów</div>
               </div>
 
-              <!-- 3. W trakcie kursu / w trasie -->
               <div class="stat-box stat-transit">
-                <div class="stat-box-icon"><span class="pulse-dot"></span> 🟢</div>
-                <div class="stat-box-num" id="statNumTransit">--</div>
-                <div class="stat-box-label">W trasie teraz</div>
+                <div class="stat-box-label">W trasie</div>
+                <div class="stat-box-num tabular-num" id="statNumTransit">--</div>
                 <div class="stat-box-desc" id="statDescTransit">Na szlaku</div>
               </div>
 
-              <!-- 4. Przed odjazdem (oczekujące) -->
               <div class="stat-box stat-upcoming">
-                <div class="stat-box-icon">⏳</div>
-                <div class="stat-box-num" id="statNumUpcoming">--</div>
                 <div class="stat-box-label">Przed odjazdem</div>
-                <div class="stat-box-desc" id="statDescUpcoming">Oczekują na start</div>
+                <div class="stat-box-num tabular-num" id="statNumUpcoming">--</div>
+                <div class="stat-box-desc" id="statDescUpcoming">Oczekujące</div>
               </div>
             </div>
 
-            <!-- Proportional Day Progress Bar -->
+            <!-- Schematyczny Pasek Zajętości Dobowej -->
             <div class="stats-progress-wrap">
               <div class="stats-progress-bar">
                 <div class="stats-bar-seg completed" id="statBarCompleted" style="width: 50%;"></div>
@@ -354,9 +303,9 @@
                 <div class="stats-bar-seg upcoming" id="statBarUpcoming" style="width: 40%;"></div>
               </div>
               <div class="stats-progress-legend">
-                <span class="legend-item"><span class="legend-dot completed"></span> Ukończone (<span id="legendPctCompleted">--</span>%)</span>
-                <span class="legend-item"><span class="legend-dot transit"></span> W trasie (<span id="legendPctTransit">--</span>%)</span>
-                <span class="legend-item"><span class="legend-dot upcoming"></span> Przed odjazdem (<span id="legendPctUpcoming">--</span>%)</span>
+                <span class="legend-item"><span class="legend-dot completed"></span> Ukończone (<span id="legendPctCompleted" class="tabular-num">--</span>%)</span>
+                <span class="legend-item"><span class="legend-dot transit"></span> W trasie (<span id="legendPctTransit" class="tabular-num">--</span>%)</span>
+                <span class="legend-item"><span class="legend-dot upcoming"></span> Oczekujące (<span id="legendPctUpcoming" class="tabular-num">--</span>%)</span>
               </div>
             </div>
           </div>
@@ -364,39 +313,36 @@
       </div>
     </div>
 
-    <!-- VIEW 1: SEARCH BY STATION (ROZKŁAD DANEJ STACJI) -->
+    <!-- VIEW 1: TABLICA ODJAZDÓW DANEJ STACJI (STATION VIEW) -->
     <div id="stationView" style="display: none;">
       <div class="sub-nav-bar">
         <button type="button" class="nav-back-pill" id="stationBackHomeBtn">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
             <polyline points="15 18 9 12 15 6"></polyline>
           </svg>
-          <span>Wróć do wyboru</span>
+          <span>Pulpit</span>
         </button>
         <div class="nav-right-pills">
           <button type="button" class="nav-switch-pill" id="stationSwitchToLinesBtn">
-            <span>Szukaj linii</span>
+            <span>Linie</span>
           </button>
           <button type="button" class="nav-switch-pill" id="stationSwitchToRouteBtn">
             <span>Trasa A ➔ B</span>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-              <polyline points="9 18 15 12 9 6"></polyline>
-            </svg>
           </button>
         </div>
       </div>
 
-      <!-- Contextual banner when user navigated here from a line stations timeline -->
+      <!-- Baner powrotu do linii, jeśli nawigowano z trasy linii -->
       <div id="stationLineContextBanner" class="station-line-context-banner" style="display: none;">
         <button type="button" id="stationBackToLineBtn" class="station-back-to-line-btn">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
             <polyline points="15 18 9 12 15 6"></polyline>
           </svg>
-          <span id="stationBackToLineText">« Wróć do stacji linii</span>
+          <span id="stationBackToLineText">Powrót do stacji linii</span>
         </button>
       </div>
 
-      <!-- Search Station Input -->
+      <!-- Wyszukiwarka Stacji -->
       <div class="search-container">
         <div class="search-input-wrapper">
           <svg class="search-glass-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
@@ -407,22 +353,23 @@
             type="text" 
             id="stationInput" 
             class="station-input" 
-            placeholder="Wpisz stację KM / SKM (np. Młynów, Włochy, Pruszków)..."
+            placeholder="Szukaj stacji (np. Śródmieście, Zachodnia, Młynów, Włochy)..."
             autocomplete="off"
+            aria-label="Wyszukaj stację kolejową"
           >
         </div>
         <div id="autocompleteDropdown" class="autocomplete-dropdown"></div>
       </div>
 
-      <!-- Quick Hubs Pills -->
-      <div id="quickStations" class="quick-stations"></div>
+      <!-- Szybkie Węzły Aglomeracji -->
+      <div id="quickStations" class="quick-stations" aria-label="Główne węzły przesiadkowe"></div>
 
-      <!-- Schedule Date & Time Widget (Kiedy jedziesz?) -->
+      <!-- Pasek Wyboru Daty i Czasu (Kiedy jedziesz?) -->
       <div class="station-datetime-bar" id="stationDateTimeBar">
         <div class="dt-pills-row">
           <button type="button" class="dt-pill active" id="dtBtnNow" data-mode="now">
             <span class="live-dot-mini"></span>
-            <span>Teraz (na żywo)</span>
+            <span>Teraz (LIVE)</span>
           </button>
           <button type="button" class="dt-pill" id="dtBtnToday" data-mode="today">
             <span>Dziś</span>
@@ -431,93 +378,102 @@
             <span>Jutro</span>
           </button>
           <button type="button" class="dt-pill" id="dtBtnCustom" data-mode="custom">
-            <span>📅 Kalendarz...</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+              <line x1="16" y1="2" x2="16" y2="6"/>
+              <line x1="8" y1="2" x2="8" y2="6"/>
+              <line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+            <span>Kalendarz</span>
           </button>
         </div>
         
         <div class="dt-inputs-panel" id="dtInputsPanel" style="display: none;">
           <div class="dt-input-item">
-            <label for="dtDateInput">Data:</label>
+            <label for="dtDateInput">Data kursu:</label>
             <input type="date" id="dtDateInput" class="dt-date-input">
           </div>
           <div class="dt-input-item">
-            <label for="dtHourSelect">Od godz. (24h):</label>
+            <label for="dtHourSelect">Od godziny:</label>
             <div class="dt-time-24h-wrap">
-              <select id="dtHourSelect" class="dt-select-24h" aria-label="Godzina (24h)"></select>
+              <select id="dtHourSelect" class="dt-select-24h" aria-label="Godzina"></select>
               <span class="dt-time-colon">:</span>
               <select id="dtMinuteSelect" class="dt-select-24h" aria-label="Minuta"></select>
               <input type="hidden" id="dtTimeInput" class="dt-time-input" value="12:00">
             </div>
           </div>
-          <button type="button" id="dtApplyBtn" class="dt-apply-btn">Pokaż odjazdy</button>
+          <button type="button" id="dtApplyBtn" class="dt-apply-btn">Zastosuj</button>
           <button type="button" id="dtCancelBtn" class="dt-cancel-btn">Anuluj</button>
         </div>
 
         <div class="dt-active-banner" id="dtActiveBanner" style="display: none;">
           <div class="dt-banner-content">
-            <span class="dt-banner-icon">📅</span>
+            <span class="dt-banner-icon">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            </span>
             <span class="dt-banner-text" id="dtBannerText">--</span>
           </div>
           <button type="button" id="dtBannerResetBtn" class="dt-banner-reset" title="Przywróć bieżący czas na żywo">
-            <span>Wróć do "Teraz" (na żywo)</span>
-            <span>✕</span>
+            <span>Wróć do LIVE</span>
           </button>
         </div>
       </div>
 
-      <!-- Filters & Station Name -->
+      <!-- Nagłówek Stacji i Filtry Operatorów -->
       <div class="filter-bar">
         <div class="station-heading-row">
-          <h2 id="currentStationName" class="current-station-heading">--</h2>
+          <div class="station-title-plate">
+            <span class="station-plate-marker">STACJA</span>
+            <h2 id="currentStationName" class="current-station-heading">--</h2>
+          </div>
         </div>
         <div class="operator-filters">
           <button class="filter-btn active" data-filter="all">Wszystkie</button>
           <button class="filter-btn" data-filter="km">KM</button>
           <button class="filter-btn" data-filter="skm">SKM</button>
-          <button type="button" class="filter-btn filter-btn-delayed" data-filter="delayed" id="stationFilterDelayedBtn" style="display: none;">⏱️ Opóźnione (<span id="stationDelayedCount">0</span>)</button>
+          <button type="button" class="filter-btn filter-btn-delayed" data-filter="delayed" id="stationFilterDelayedBtn" style="display: none;">
+            Opóźnione (<span id="stationDelayedCount" class="tabular-num">0</span>)
+          </button>
         </div>
       </div>
 
-      <!-- Station Delays Alert Banner -->
+      <!-- Baner Alertu Opóźnień Stacji -->
       <div id="stationDelaysBanner" class="station-delays-banner" style="display: none;"></div>
 
-      <!-- Live Departures List -->
+      <!-- Dworcowa Tablica Odjazdów (Departures Table) -->
       <div id="departuresList" class="departures-list">
-        <div class="skeleton"></div>
-        <div class="skeleton"></div>
-        <div class="skeleton"></div>
-        <div class="skeleton"></div>
+        <div class="sip-skeleton-row"></div>
+        <div class="sip-skeleton-row"></div>
+        <div class="sip-skeleton-row"></div>
+        <div class="sip-skeleton-row"></div>
       </div>
     </div>
 
-    <!-- VIEW 2: ROUTE SEARCH (PRZEJAZD ZE STACJI A DO B) -->
+    <!-- VIEW 2: PLANER PRZEJAZDU A ➔ B (ROUTE VIEW) -->
     <div id="routeView" style="display: none;">
       <div class="sub-nav-bar">
         <button type="button" class="nav-back-pill" id="routeBackHomeBtn">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
             <polyline points="15 18 9 12 15 6"></polyline>
           </svg>
-          <span>Wróć do wyboru</span>
+          <span>Pulpit</span>
         </button>
         <div class="nav-right-pills">
           <button type="button" class="nav-switch-pill" id="routeSwitchToLinesBtn">
-            <span>Szukaj linii</span>
+            <span>Linie</span>
           </button>
           <button type="button" class="nav-switch-pill" id="routeSwitchToStationBtn">
             <span>Rozkład stacji</span>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-              <polyline points="9 18 15 12 9 6"></polyline>
-            </svg>
           </button>
         </div>
       </div>
 
-      <!-- Route Search Form Card -->
+      <!-- Karta Formularza Relacji A -> B -->
       <div class="route-form-card">
         <div class="route-inputs-container">
-          <!-- Station A (From) -->
+          <!-- Stacja Początkowa A -->
           <div class="route-input-group">
-            <div class="route-input-icon from-icon">
+            <div class="route-input-icon from-icon" aria-hidden="true">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
                 <circle cx="12" cy="12" r="8"/>
                 <circle cx="12" cy="12" r="3" fill="currentColor"/>
@@ -529,14 +485,14 @@
                 type="text" 
                 id="routeFromInput" 
                 class="route-station-input" 
-                placeholder="Wpisz stację A (np. Warszawa Śródmieście)..."
+                placeholder="Wpisz stację odjazdu (np. Warszawa Śródmieście)..."
                 autocomplete="off"
               >
               <div id="autocompleteFromDropdown" class="autocomplete-dropdown"></div>
             </div>
           </div>
 
-          <!-- Swap Stations Button -->
+          <!-- Przycisk Zamiany Stacji A ⇄ B -->
           <div class="route-swap-row">
             <button type="button" id="routeSwapBtn" class="route-swap-btn" title="Zamień stacje A ⇄ B" aria-label="Zamień stacje">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
@@ -545,9 +501,9 @@
             </button>
           </div>
 
-          <!-- Station B (To) -->
+          <!-- Stacja Docelowa B -->
           <div class="route-input-group">
-            <div class="route-input-icon to-icon">
+            <div class="route-input-icon to-icon" aria-hidden="true">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
                 <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
                 <circle cx="12" cy="10" r="3"/>
@@ -559,7 +515,7 @@
                 type="text" 
                 id="routeToInput" 
                 class="route-station-input" 
-                placeholder="Wpisz stację B (np. Pruszków)..."
+                placeholder="Wpisz stację docelową (np. Pruszków)..."
                 autocomplete="off"
               >
               <div id="autocompleteToDropdown" class="autocomplete-dropdown"></div>
@@ -567,9 +523,9 @@
           </div>
         </div>
 
-        <!-- Quick Sample Routes -->
+        <!-- Szybkie Relacje -->
         <div class="route-sample-pills">
-          <span class="route-sample-label">Szybki wybór:</span>
+          <span class="route-sample-label">Częste relacje:</span>
           <button type="button" class="route-sample-pill" data-from="Warszawa Zachodnia" data-to="Pruszków">Zachodnia ➔ Pruszków</button>
           <button type="button" class="route-sample-pill" data-from="Warszawa Śródmieście" data-to="Otwock">Śródmieście ➔ Otwock</button>
           <button type="button" class="route-sample-pill" data-from="Warszawa Zachodnia" data-to="Warszawa Młynów">Zachodnia ➔ Młynów</button>
@@ -578,29 +534,29 @@
 
         <div class="route-actions-row">
           <button type="button" id="routeSearchBtn" class="route-submit-btn">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
               <circle cx="11" cy="11" r="8"/>
               <line x1="21" y1="21" x2="16.65" y2="16.65"/>
             </svg>
-            <span>Sprawdź pociągi</span>
+            <span>Wyszukaj połączenia</span>
           </button>
           <button type="button" id="routeFavBtn" class="route-fav-btn" title="Dodaj tę trasę do ulubionych" aria-label="Dodaj trasę do ulubionych">
-            <svg class="heart-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <svg class="heart-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
             </svg>
-            <span>Ulubiona</span>
+            <span>Zapisz trasę</span>
           </button>
         </div>
       </div>
 
-      <!-- Route Results Container -->
+      <!-- Wyniki Połączeń -->
       <div id="routeResultsHeader" class="route-results-header" style="display: none;">
         <div class="route-results-title-wrap">
           <h2 id="routeResultsTitle" class="route-results-title">Połączenia</h2>
-          <div id="routeResultsCount" class="route-results-count">--</div>
+          <div id="routeResultsCount" class="route-results-count tabular-num">--</div>
         </div>
-        <a id="routeMapAllBtn" href="#" target="_blank" rel="noopener noreferrer" class="map-link-btn" title="Pokaż trasę na mapie Google" style="display: none;">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <a id="routeMapAllBtn" href="#" target="_blank" rel="noopener noreferrer" class="map-link-btn" title="Pokaż trasę na mapie" style="display: none;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon>
             <line x1="8" y1="2" x2="8" y2="18"></line>
             <line x1="16" y1="6" x2="16" y2="22"></line>
@@ -609,19 +565,17 @@
         </a>
       </div>
 
-      <div id="routeResultsList" class="route-results-list">
-        <!-- Rendered by JS -->
-      </div>
+      <div id="routeResultsList" class="route-results-list"></div>
     </div>
 
-    <!-- VIEW 3: LINE SEARCH (SZUKAJ LINII KOLEJOWYCH SKM & KM) -->
+    <!-- VIEW 3: KATALOG LINII KOLEJOWYCH (LINES VIEW) -->
     <div id="linesView" style="display: none;">
       <div class="sub-nav-bar">
         <button type="button" class="nav-back-pill" id="linesBackHomeBtn">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
             <polyline points="15 18 9 12 15 6"></polyline>
           </svg>
-          <span>Wróć do wyboru</span>
+          <span>Pulpit</span>
         </button>
         <div class="nav-right-pills">
           <button type="button" class="nav-switch-pill" id="linesSwitchToStationBtn">
@@ -633,23 +587,21 @@
         </div>
       </div>
 
-      <!-- KROK 1: Wybór linii i filtrowanie (Wszystkie, SKM, KM) -->
+      <!-- Krok 1: Wybór Linii -->
       <div id="linesListStep" class="lines-step-box">
         <div class="lines-hero-banner">
           <div class="lines-hero-tag">Aglomeracja Warszawska</div>
-          <h2 class="lines-hero-title">Szukaj linii kolejowej</h2>
-          <p class="lines-hero-desc">Wybierz przewoźnika lub wpisz numer linii (np. S4, R1, RL), aby sprawdzić relację, kierunki i stacje:</p>
+          <h2 class="lines-hero-title">Katalog linii SKM & KM</h2>
+          <p class="lines-hero-desc">Wybierz przewoźnika lub wpisz numer linii (S1, S2, R1, RL, RE8):</p>
           
-          <!-- Segmented operator filter -->
           <div class="lines-op-toggle-group">
-            <button type="button" class="lines-op-pill active" data-op="all">Wszystkie linie (36)</button>
+            <button type="button" class="lines-op-pill active" data-op="all">Wszystkie (36)</button>
             <button type="button" class="lines-op-pill" data-op="skm">SKM (5)</button>
-            <button type="button" class="lines-op-pill" data-op="km">Koleje Mazowieckie (31)</button>
+            <button type="button" class="lines-op-pill" data-op="km">KM (31)</button>
           </div>
 
-          <!-- Live search filter input -->
           <div class="lines-search-container">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
               <circle cx="11" cy="11" r="8"></circle>
               <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
             </svg>
@@ -657,101 +609,83 @@
               type="text" 
               id="lineFilterInput" 
               class="lines-filter-input" 
-              placeholder="Filtruj linię (np. R1, RE8, S4, R61, Siedlce, Radom)..."
+              placeholder="Filtruj linie (np. R1, S4, RE8, Siedlce, Radom)..."
               autocomplete="off"
             >
           </div>
         </div>
 
-        <!-- Grid of line cards -->
-        <div id="linesCardsGrid" class="lines-cards-grid">
-          <!-- Rendered dynamically -->
-        </div>
+        <div id="linesCardsGrid" class="lines-cards-grid"></div>
       </div>
 
-      <!-- KROK 2: Szczegóły wybranej linii i wybór kierunku jazdy -->
+      <!-- Krok 2: Kierunki wybranej linii -->
       <div id="lineDirectionsStep" class="lines-step-box" style="display: none;">
         <button type="button" class="line-back-action-btn" id="lineBackToListBtn">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
             <polyline points="15 18 9 12 15 6"></polyline>
           </svg>
-          <span>Wróć do listy wszystkich linii</span>
+          <span>Wróć do listy linii</span>
         </button>
 
-        <div id="lineHeroCard" class="line-hero-card">
-          <!-- Dynamically populated: badge, title, route, disruptions -->
-        </div>
+        <div id="lineHeroCard" class="line-hero-card"></div>
 
         <div class="line-section-header">
-          <div class="line-section-icon">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-              <polygon points="12 2 19 21 12 17 5 21 12 2"></polygon>
-            </svg>
-          </div>
           <span class="line-section-title">Wybierz kierunek jazdy:</span>
         </div>
 
-        <div id="lineDirectionsGrid" class="line-directions-grid">
-          <!-- Rendered dynamically: Direction cards -->
-        </div>
+        <div id="lineDirectionsGrid" class="line-directions-grid"></div>
       </div>
 
-      <!-- KROK 3: Lista stacji dla wybranego kierunku linii -->
+      <!-- Krok 3: Oś stacji linii -->
       <div id="lineStationsStep" class="lines-step-box" style="display: none;">
         <div class="line-stations-top-bar">
           <button type="button" class="line-back-action-btn" id="lineBackToDirsBtn">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-              <polyline points="15 18 9 12 15 6"></polyline>
-            </svg>
-            <span>Zmień kierunek linii</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+          <span>Zmień kierunek</span>
           </button>
         </div>
 
-        <div id="lineDirectionSummaryCard" class="line-direction-summary-card">
-          <!-- Dynamically filled with active line + direction banner -->
-        </div>
+        <div id="lineDirectionSummaryCard" class="line-direction-summary-card"></div>
 
         <div class="line-stations-timeline-header">
-          <span class="timeline-header-text">Wybierz stację, aby zobaczyć odjazdy na żywo:</span>
+          <span class="timeline-header-text">Wybierz stację na trasie:</span>
         </div>
 
-        <!-- Vertical Stations Timeline -->
-        <div id="lineStationsTimeline" class="line-stations-timeline">
-          <!-- Rendered dynamically -->
-        </div>
+        <div id="lineStationsTimeline" class="line-stations-timeline"></div>
       </div>
     </div>
   </main>
 
-  <!-- App Minimalist Footer -->
+  <!-- Pasek Stopki -->
   <footer class="app-footer">
     <div class="footer-inner">
-      <span class="footer-brand">Kolej Live</span>
-      <button id="footerVersionBtn" class="footer-version-btn" type="button" title="Historia wersji (v0.99.5)">v0.99.5</button>
+      <span class="footer-brand">Kolej Live SIP</span>
+      <button id="footerVersionBtn" class="footer-version-btn tabular-num" type="button" title="Historia wersji">v0.9.9999</button>
       <span class="footer-sep">•</span>
       <button id="openChangelogBtn" class="footer-text-btn" type="button">Historia zmian</button>
       <span class="footer-sep">•</span>
-      <span class="footer-map-info" id="footerMapInfo">Mapa: OpenStreetMap</span>
+      <span class="footer-map-info" id="footerMapInfo">OpenStreetMap</span>
     </div>
   </footer>
 
-  <!-- Favorites Modal (Szybki podgląd i zarządzanie ulubionymi stacjami i trasami) -->
+  <!-- MODAL: Ulubione stacje i trasy -->
   <div id="favoritesModal" class="modal-overlay">
     <div class="modal-content" style="max-width: 520px;">
       <div class="modal-header">
         <div class="modal-title">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="#ef4444" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2">
             <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
           </svg>
-          <span>Twoje ulubione stacje i trasy</span>
+          <span>Zapisane ulubione</span>
         </div>
         <button id="closeFavoritesModalBtn" class="modal-close-btn" aria-label="Zamknij">&times;</button>
       </div>
 
-      <div class="modal-body" style="padding: 18px 20px; overflow-y: auto; max-height: 75vh;">
-        <!-- Dodaj stację do ulubionych (Wyszukiwarka) -->
+      <div class="modal-body">
         <div class="fav-add-search-block">
-          <label class="fav-search-label" for="favModalStationSearch">Dodaj nową stację do ulubionych:</label>
+          <label class="fav-search-label" for="favModalStationSearch">Dodaj stację do ulubionych:</label>
           <div class="fav-search-input-wrap">
             <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <circle cx="11" cy="11" r="8"></circle>
@@ -771,45 +705,45 @@
 
         <div class="fav-modal-section">
           <div class="fav-modal-subtitle">
-            <span class="fav-sub-title-text">Ulubione stacje kolejowe</span>
-            <span id="favModalStationCount" class="fav-count-pill">0</span>
+            <span class="fav-sub-title-text">Ulubione stacje</span>
+            <span id="favModalStationCount" class="fav-count-pill tabular-num">0</span>
           </div>
-          <div id="favModalStationsList" class="fav-modal-list">
-            <!-- Rendered by JS -->
-          </div>
+          <div id="favModalStationsList" class="fav-modal-list"></div>
         </div>
 
         <div class="fav-modal-section" style="margin-top: 20px;">
           <div class="fav-modal-subtitle">
             <span class="fav-sub-title-text">Ulubione trasy (A ➔ B)</span>
-            <span id="favModalRouteCount" class="fav-count-pill">0</span>
+            <span id="favModalRouteCount" class="fav-count-pill tabular-num">0</span>
           </div>
-          <div id="favModalRoutesList" class="fav-modal-list">
-            <!-- Rendered by JS -->
-          </div>
+          <div id="favModalRoutesList" class="fav-modal-list"></div>
         </div>
 
         <div id="favModalEmptyState" class="fav-modal-empty" style="display: none;">
-          <div class="fav-empty-heart">🤍</div>
-          <div class="fav-empty-title">Brak zapisanych ulubionych</div>
+          <div class="fav-empty-icon" aria-hidden="true">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+            </svg>
+          </div>
+          <div class="fav-empty-title">Brak zapisanych stacji</div>
           <p class="fav-empty-desc">
-            Nie masz jeszcze ulubionych stacji. Skorzystaj z wyszukiwarki powyżej, aby znaleźć i dodać stacje do ulubionych. Twoje wybory są bezpiecznie zapisywane w plikach cookies na urządzeniu.
+            Wyszukaj stację powyżej i kliknij, aby zapisać ją w pamięci podręcznej.
           </p>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Notification & Line Watcher Modal -->
+  <!-- MODAL: Powiadomienia Push i Obserwowane Linie -->
   <div id="notifyModal" class="modal-overlay">
     <div class="modal-content">
       <div class="modal-header">
         <div class="modal-title">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
             <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
           </svg>
-          <span>Obserwowane linie i alerty</span>
+          <span>Powiadomienia o utrudnieniach</span>
         </div>
         <button id="closeModalBtn" class="modal-close-btn" aria-label="Zamknij">&times;</button>
       </div>
@@ -817,8 +751,8 @@
       <div class="modal-body">
         <div class="push-toggle-row">
           <div>
-            <div class="push-toggle-title">Powiadomienia Push w telefonie</div>
-            <div class="push-toggle-desc">Otrzymuj alert, gdy na Twojej linii wystąpią utrudnienia</div>
+            <div class="push-toggle-title">Powiadomienia Web Push</div>
+            <div class="push-toggle-desc">Alerty o zakłóceniach ruchu na obserwowanych liniach</div>
           </div>
           <label class="switch">
             <input type="checkbox" id="pushToggle">
@@ -828,72 +762,58 @@
 
         <div id="pushStatusText" class="push-status-text"></div>
 
-        <div class="lines-section-title">Wybierz linie, które chcesz obserwować:</div>
-        <div id="linesContainer" class="lines-grid">
-          <!-- Populated by JS -->
-        </div>
+        <div class="lines-section-title">Wybierz obserwowane linie:</div>
+        <div id="linesContainer" class="lines-grid"></div>
 
         <div class="modal-actions">
-          <button id="testPushBtn" class="btn-secondary" style="display: none;">Wyślij testowy alert</button>
+          <button id="testPushBtn" class="btn-secondary" style="display: none;">Wyślij alert testowy</button>
           <button id="saveLinesBtn" class="btn-primary">Zapisz ustawienia</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Disruptions List Modal -->
+  <!-- MODAL: Centrum Utrudnień i Opóźnień -->
   <div id="disruptionsModal" class="modal-overlay">
     <div class="modal-content disruptions-modal-content" style="max-width: 620px;">
       <div class="modal-header">
         <div class="modal-title">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
             <line x1="12" y1="9" x2="12" y2="13"/>
             <line x1="12" y1="17" x2="12.01" y2="17"/>
           </svg>
-          <span id="disruptionsModalTitleText">Utrudnienia i opóźnienia</span>
+          <span id="disruptionsModalTitleText">Alerty i utrudnienia</span>
         </div>
         <button id="closeDisruptionsModalBtn" class="modal-close-btn" aria-label="Zamknij">&times;</button>
       </div>
 
-      <!-- Segmented Tab Navigation: Zdarzenia vs Opóźnienia (hidden by user request; entries separated on home screen) -->
       <div class="disruptions-modal-tabs" id="disruptionsModalTabs" style="display: none;">
         <button type="button" class="disruptions-modal-tab-btn active" id="tabBtnNotices" data-tab="notices">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
-            <line x1="12" y1="9" x2="12" y2="13"/>
-            <line x1="12" y1="17" x2="12.01" y2="17"/>
-          </svg>
-          <span>Zdarzenia i komunikaty</span>
-          <span class="tab-badge notice-badge" id="disruptionsNoticesTabBadge">0</span>
+          <span>Komunikaty WTP / KM</span>
+          <span class="tab-badge notice-badge tabular-num" id="disruptionsNoticesTabBadge">0</span>
         </button>
         <button type="button" class="disruptions-modal-tab-btn" id="tabBtnDelays" data-tab="delays">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <circle cx="12" cy="12" r="10"/>
-            <polyline points="12 6 12 12 16 14"/>
-          </svg>
           <span>Bieżące opóźnienia</span>
-          <span class="tab-badge delay-badge" id="disruptionsDelaysTabBadge">0</span>
+          <span class="tab-badge delay-badge tabular-num" id="disruptionsDelaysTabBadge">0</span>
         </button>
       </div>
 
-      <div class="modal-body" id="disruptionsModalList" style="padding: 16px; overflow-y: auto; max-height: 70vh;">
-        <!-- Dynamically rendered list of all disruptions or delays -->
-      </div>
+      <div class="modal-body" id="disruptionsModalList"></div>
     </div>
   </div>
 
-  <!-- Disruption Detail Modal (Pełna treść komunikatu i link www) -->
+  <!-- MODAL: Szczegóły Komunikatu Utrudnienia -->
   <div id="disruptionDetailModal" class="modal-overlay">
     <div class="modal-content" style="max-width: 540px;">
       <div class="modal-header">
         <div class="modal-title">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
             <line x1="12" y1="9" x2="12" y2="13"/>
             <line x1="12" y1="17" x2="12.01" y2="17"/>
           </svg>
-          <span>Szczegóły utrudnienia</span>
+          <span>Szczegóły komunikatu</span>
         </div>
         <button id="closeDisruptionDetailModalBtn" class="modal-close-btn" aria-label="Zamknij">&times;</button>
       </div>
@@ -901,85 +821,69 @@
       <div class="modal-body" style="padding: 20px;">
         <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap;">
           <span id="disruptionDetailSourceBadge" class="disruptions-source-badge"></span>
-          <span id="disruptionDetailTime" class="disruptions-time-tag" style="font-size: 0.8rem; color: var(--text-muted);"></span>
+          <span id="disruptionDetailTime" class="disruptions-time-tag tabular-time"></span>
         </div>
-        <h3 id="disruptionDetailTitle" style="font-size: 1.08rem; font-weight: 700; color: #fff; margin-bottom: 10px; line-height: 1.4;"></h3>
+        <h3 id="disruptionDetailTitle" style="font-size: 1.05rem; font-weight: 700; margin-bottom: 10px; line-height: 1.4;"></h3>
         <div id="disruptionDetailLines" style="margin-bottom: 14px; display: flex; gap: 6px; flex-wrap: wrap;"></div>
-        <div style="background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 14px 16px; margin-bottom: 18px;">
-          <div id="disruptionDetailDesc" style="font-size: 0.9rem; color: var(--text-secondary); line-height: 1.55; white-space: pre-line;"></div>
+        <div class="disruption-desc-box">
+          <div id="disruptionDetailDesc" style="font-size: 0.88rem; line-height: 1.55; white-space: pre-line;"></div>
         </div>
-        <div style="display: flex; justify-content: flex-end; gap: 10px; align-items: center;">
-          <button type="button" id="closeDisruptionDetailActionBtn" class="btn-secondary" style="font-size: 0.84rem; padding: 8px 14px;">Zamknij</button>
-          <a id="disruptionDetailExtLink" href="#" target="_blank" rel="noopener noreferrer" class="btn-primary" style="font-size: 0.84rem; padding: 8px 16px; display: inline-flex; align-items: center; gap: 6px; text-decoration: none;">
-            <span>Strona www z komunikatem</span>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
-              <polyline points="15 3 21 3 21 9"/>
-              <line x1="10" y1="14" x2="21" y2="3"/>
-            </svg>
+        <div style="display: flex; justify-content: flex-end; gap: 10px; align-items: center; margin-top: 14px;">
+          <button type="button" id="closeDisruptionDetailActionBtn" class="btn-secondary">Zamknij</button>
+          <a id="disruptionDetailExtLink" href="#" target="_blank" rel="noopener noreferrer" class="btn-primary" style="display: inline-flex; align-items: center; gap: 6px; text-decoration: none;">
+            <span>Oficjalny komunikat ↗</span>
           </a>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Settings Modal (Motywy, Mapa, Powiadomienia) -->
+  <!-- MODAL: Ustawienia Aplikacji & Motywy -->
   <div id="settingsModal" class="modal-overlay">
     <div class="modal-content" style="max-width: 520px;">
       <div class="modal-header">
         <div class="modal-title">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <circle cx="12" cy="12" r="3"></circle>
             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
           </svg>
-          <span>Ustawienia aplikacji</span>
+          <span>Ustawienia SIP</span>
         </div>
         <button id="closeSettingsModalBtn" class="modal-close-btn" aria-label="Zamknij">&times;</button>
       </div>
 
       <div class="modal-body" style="padding: 18px 20px; overflow-y: auto; max-height: 75vh;">
-        <!-- Motywy kolorystyczne -->
+        <!-- Motywy -->
         <div class="settings-block">
-          <div class="settings-block-title">Motyw kolorystyczny</div>
-          <div class="settings-block-desc">Wybierz wariant graficzny aplikacji:</div>
+          <div class="settings-block-title">Wariant graficzny tablicy</div>
+          <div class="settings-block-desc">Dostosuj kontrast i barwy do otoczenia (peron nocą, słońce, oszczędzanie OLED):</div>
 
-          <!-- Baner Edycji Specjalnej Halloween (aktywny do 02.11 23:59) -->
           <div id="halloweenSettingsBanner" class="halloween-event-banner" style="display: none;">
-            <span class="halloween-event-icon">🎃</span>
             <div class="halloween-event-text">
-              <strong>Edycja Limitowana: Motyw Halloween</strong>
-              <span>Aktywny jako domyślny motyw do 2 listopada 23:59. Wybór innych motywów jest tymczasowo zablokowany. 👻</span>
+              <strong>Motyw Halloween (Edycja Sezonowa)</strong>
+              <span>Aktywny w przełomie października i listopada.</span>
             </div>
           </div>
 
           <div class="theme-grid">
-            <!-- Karta motywu Halloween (widoczna tylko w trakcie trwania wydarzenia) -->
             <button type="button" id="halloweenThemeCard" class="theme-card active" data-theme="halloween" style="display: none;">
-              <div class="theme-swatch halloween-swatch">
-                <span class="swatch-bubble b1"></span>
-                <span class="swatch-bubble b2"></span>
-              </div>
+              <div class="theme-swatch halloween-swatch"><span class="swatch-bubble b1"></span><span class="swatch-bubble b2"></span></div>
               <div class="theme-card-text">
-                <div class="theme-card-title">🎃 Halloween</div>
-                <div class="theme-card-sub">Domyślny (do 2.11 23:59)</div>
+                <div class="theme-card-title">Halloween</div>
+                <div class="theme-card-sub">Sezonowy fiolet & dynia</div>
               </div>
             </button>
+
             <button type="button" class="theme-card active" data-theme="cyber-dark">
-              <div class="theme-swatch cyber-dark-swatch">
-                <span class="swatch-bubble b1"></span>
-                <span class="swatch-bubble b2"></span>
-              </div>
+              <div class="theme-swatch cyber-dark-swatch"><span class="swatch-bubble b1"></span><span class="swatch-bubble b2"></span></div>
               <div class="theme-card-text">
-                <div class="theme-card-title">Ciemny Granat</div>
-                <div class="theme-card-sub">Domyślny Cyber Neon</div>
+                <div class="theme-card-title">Dworcowy SIP</div>
+                <div class="theme-card-sub">Bursztynowa matryca LED</div>
               </div>
             </button>
 
             <button type="button" class="theme-card" data-theme="rail-classic">
-              <div class="theme-swatch rail-classic-swatch">
-                <span class="swatch-bubble b1"></span>
-                <span class="swatch-bubble b2"></span>
-              </div>
+              <div class="theme-swatch rail-classic-swatch"><span class="swatch-bubble b1"></span><span class="swatch-bubble b2"></span></div>
               <div class="theme-card-text">
                 <div class="theme-card-title">Klasyk Kolejowy</div>
                 <div class="theme-card-sub">PKP Granat & Złoto</div>
@@ -987,10 +891,7 @@
             </button>
 
             <button type="button" class="theme-card" data-theme="mazovia-green">
-              <div class="theme-swatch mazovia-green-swatch">
-                <span class="swatch-bubble b1"></span>
-                <span class="swatch-bubble b2"></span>
-              </div>
+              <div class="theme-swatch mazovia-green-swatch"><span class="swatch-bubble b1"></span><span class="swatch-bubble b2"></span></div>
               <div class="theme-card-text">
                 <div class="theme-card-title">Mazowiecki</div>
                 <div class="theme-card-sub">Zieleń Kolei Mazowieckich</div>
@@ -998,10 +899,7 @@
             </button>
 
             <button type="button" class="theme-card" data-theme="warsaw-red">
-              <div class="theme-swatch warsaw-red-swatch">
-                <span class="swatch-bubble b1"></span>
-                <span class="swatch-bubble b2"></span>
-              </div>
+              <div class="theme-swatch warsaw-red-swatch"><span class="swatch-bubble b1"></span><span class="swatch-bubble b2"></span></div>
               <div class="theme-card-text">
                 <div class="theme-card-title">Warszawski SKM</div>
                 <div class="theme-card-sub">Czerwień i Żółty ZTM</div>
@@ -1009,53 +907,44 @@
             </button>
 
             <button type="button" class="theme-card" data-theme="oled-contrast">
-              <div class="theme-swatch oled-contrast-swatch">
-                <span class="swatch-bubble b1"></span>
-                <span class="swatch-bubble b2"></span>
-              </div>
+              <div class="theme-swatch oled-contrast-swatch"><span class="swatch-bubble b1"></span><span class="swatch-bubble b2"></span></div>
               <div class="theme-card-text">
                 <div class="theme-card-title">Wysoki Kontrast</div>
-                <div class="theme-card-sub">Czysta czerń OLED</div>
+                <div class="theme-card-sub">Czerń OLED (WCAG AAA)</div>
               </div>
             </button>
 
             <button type="button" class="theme-card" data-theme="matrix">
-              <div class="theme-swatch matrix-swatch">
-                <span class="swatch-bubble b1"></span>
-                <span class="swatch-bubble b2"></span>
-              </div>
+              <div class="theme-swatch matrix-swatch"><span class="swatch-bubble b1"></span><span class="swatch-bubble b2"></span></div>
               <div class="theme-card-text">
-                <div class="theme-card-title">Matrix</div>
-                <div class="theme-card-sub">Cyfrowy zielony terminal</div>
+                <div class="theme-card-title">Zielony Terminal</div>
+                <div class="theme-card-sub">Kineskop CRT Monospace</div>
               </div>
             </button>
 
             <button type="button" class="theme-card" data-theme="light-clean">
-              <div class="theme-swatch light-clean-swatch">
-                <span class="swatch-bubble b1"></span>
-                <span class="swatch-bubble b2"></span>
-              </div>
+              <div class="theme-swatch light-clean-swatch"><span class="swatch-bubble b1"></span><span class="swatch-bubble b2"></span></div>
               <div class="theme-card-text">
-                <div class="theme-card-title">Jasny Czysty</div>
-                <div class="theme-card-sub">Dzienny, nowoczesny minimalizm</div>
+                <div class="theme-card-title">Papier Dzienny</div>
+                <div class="theme-card-sub">Biały rozkład wiszący</div>
               </div>
             </button>
           </div>
         </div>
 
-        <!-- Wybór mapy -->
+        <!-- Dostawca mapy -->
         <div class="settings-block" style="margin-top: 22px;">
-          <div class="settings-block-title">Dostawca mapy (przyciski „Mapa”)</div>
-          <div class="settings-block-desc">Wybierz serwis mapowy dla tras i stacji kolejowych:</div>
+          <div class="settings-block-title">Dostawca podkładu mapowego</div>
+          <div class="settings-block-desc">Wybierz warstwę kartograficzną dla przebiegu linii:</div>
           <div class="map-choice-group">
             <label class="map-choice-card">
               <input type="radio" name="mapProviderOption" value="osm" checked id="mapOptionOsm">
               <div class="map-choice-info">
                 <div class="map-choice-title">
                   <span>OpenStreetMap (OSM)</span>
-                  <span class="map-badge-rec">Domyślna</span>
+                  <span class="map-badge-rec">Zalecana</span>
                 </div>
-                <div class="map-choice-desc">Otwarty podkład mapowy z trasowaniem po punktach GPS stacji kolejowych.</div>
+                <div class="map-choice-desc">Otwarty podkład z infrastrukturą torową i peronową.</div>
               </div>
             </label>
 
@@ -1065,75 +954,63 @@
                 <div class="map-choice-title">
                   <span>Google Maps</span>
                 </div>
-                <div class="map-choice-desc">Podkład Google Maps z dokładnym trasowaniem po punktach GPS stacji kolejowych.</div>
+                <div class="map-choice-desc">Nawigacja Google Maps z punktami węzłowymi stacji.</div>
               </div>
             </label>
           </div>
         </div>
 
-        <!-- Częstotliwość automatycznego odświeżania -->
+        <!-- Interwał odświeżania -->
         <div class="settings-block" style="margin-top: 22px;">
-          <div class="settings-block-title">Częstotliwość autoodświeżania rozkładu</div>
-          <div class="settings-block-desc">Określ, jak często tablica odjazdów ma pobierać nowe dane w tle:</div>
+          <div class="settings-block-title">Autoodświeżanie rozkładu</div>
+          <div class="settings-block-desc">Częstotliwość aktualizacji odjazdów w tle:</div>
           <div class="refresh-interval-grid" id="refreshIntervalGrid">
             <button type="button" class="refresh-interval-btn" data-interval="30">30 s</button>
             <button type="button" class="refresh-interval-btn active" data-interval="60">1 min (Zalecane)</button>
             <button type="button" class="refresh-interval-btn" data-interval="120">2 min</button>
             <button type="button" class="refresh-interval-btn" data-interval="300">5 min</button>
-            <button type="button" class="refresh-interval-btn" data-interval="0">Tylko ręcznie</button>
+            <button type="button" class="refresh-interval-btn" data-interval="0">Ręcznie</button>
           </div>
         </div>
 
-        <!-- Przycisk Powiadomienia -->
+        <!-- Akcje ustawień -->
         <div class="settings-block" style="margin-top: 22px;">
-          <div class="settings-block-title">Powiadomienia Push</div>
-          <div class="settings-block-desc">Konfiguracja alertów na telefonie dla obserwowanych linii:</div>
-          <button type="button" id="openNotifyFromSettingsBtn" class="btn-secondary" style="width: 100%; margin-top: 8px;">
-            🔔 Skonfiguruj linie i powiadomienia
+          <button type="button" id="openNotifyFromSettingsBtn" class="btn-secondary" style="width: 100%;">
+            Obserwowane linie i powiadomienia
+          </button>
+          <button type="button" id="openWizardFromSettingsBtn" class="btn-secondary" style="width: 100%; margin-top: 8px;">
+            Uruchom kreator konfiguracji
           </button>
         </div>
 
-        <!-- Kreator konfiguracji -->
-        <div class="settings-block" style="margin-top: 22px;">
-          <div class="settings-block-title">Kreator konfiguracji</div>
-          <div class="settings-block-desc">Skonfiguruj motyw, mapy, linie i ulubioną stację w prostym przewodniku:</div>
-          <button type="button" id="openWizardFromSettingsBtn" class="btn-secondary" style="width: 100%; margin-top: 8px; display: inline-flex; align-items: center; justify-content: center; gap: 8px;">
-            <span>🚀 Uruchom kreator konfiguracji</span>
-          </button>
-        </div>
-
-        <!-- Wersja, Historia zmian i Specyfikacja techniczna -->
+        <!-- Informacje techniczne i wersja -->
         <div class="settings-block" style="margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--border-color);">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
             <div>
-              <div style="font-weight: 700; color: var(--text-primary);">Kolej Live</div>
-              <div style="font-size: 0.8rem; color: var(--text-muted);" id="settingsAppVer">Wersja v0.99.5</div>
+              <div style="font-weight: 700;">Kolej Live SIP</div>
+              <div style="font-size: 0.8rem; color: var(--text-muted);" id="settingsAppVer">Wersja v0.9.9999</div>
             </div>
             <button type="button" id="openChangelogFromSettingsBtn" class="btn-secondary" style="font-size: 0.82rem; padding: 6px 12px;">
-              📜 Historia zmian
+              Rejestr zmian
             </button>
           </div>
-          <button type="button" id="openTechSpecFromSettingsBtn" class="btn-secondary" style="width: 100%; font-size: 0.82rem; padding: 8px 12px; display: inline-flex; align-items: center; justify-content: center; gap: 8px;">
-            <span>🛠️ Technologie i specyfikacja techniczna</span>
+          <button type="button" id="openTechSpecFromSettingsBtn" class="btn-secondary" style="width: 100%; font-size: 0.82rem; padding: 8px 12px;">
+            Specyfikacja techniczna i architektura
           </button>
-          <button type="button" id="btnForceAppUpdate" class="btn-secondary" style="width: 100%; font-size: 0.82rem; padding: 8px 12px; margin-top: 8px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: rgba(59, 130, 246, 0.12); border-color: rgba(59, 130, 246, 0.35); color: #93c5fd;">
-            <span>🔄 Wymuś aktualizację i wyczyść pamięć podręczną (PWA)</span>
+          <button type="button" id="btnForceAppUpdate" class="btn-secondary" style="width: 100%; font-size: 0.82rem; padding: 8px 12px; margin-top: 8px;">
+            Wyczyść pamięć podręczną i zaktualizuj PWA
           </button>
 
-          <!-- Informacje o licencji GNU GPL v2 -->
           <div class="settings-license-box" style="margin-top: 14px; padding: 12px 14px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-sm); font-size: 0.82rem; line-height: 1.45;">
             <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
-              <span style="font-weight: 700; color: var(--text-primary); display: inline-flex; align-items: center; gap: 6px;">
-                <span>⚖️ Licencja GNU GPL v2</span>
-              </span>
-              <span style="font-size: 0.72rem; padding: 2px 6px; border-radius: 4px; background: rgba(34, 197, 94, 0.15); color: #22c55e; font-weight: 700;">Open Source</span>
+              <span style="font-weight: 700;">GNU General Public License v2 (GPL-2.0)</span>
+              <span style="font-size: 0.72rem; padding: 2px 6px; border-radius: 2px; background: rgba(34, 197, 94, 0.15); color: #22c55e; font-weight: 700;">Open Source</span>
             </div>
             <div style="color: var(--text-muted); font-size: 0.78rem; margin-bottom: 8px;">
-              Kolej Live jest wolnym oprogramowaniem na warunkach licencji <strong>GNU General Public License v2 (GPL-2.0)</strong>. Masz prawo do swobodnego używania, analizowania, modyfikowania i redystrybucji kodu źródłowego.
+              Wolne oprogramowanie dla pasażerów transportu kolejowego w Polsce.
             </div>
-            <a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 4px; color: var(--color-primary); font-weight: 600; font-size: 0.8rem; text-decoration: underline;">
-              <span>Pełna treść licencji GNU GPL v2 (GNU.org)</span>
-              <span>↗</span>
+            <a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html" target="_blank" rel="noopener noreferrer" style="color: var(--accent-cyan); font-weight: 600; font-size: 0.8rem; text-decoration: underline;">
+              Pełna treść licencji GPL-2.0 ↗
             </a>
           </div>
         </div>
@@ -1141,337 +1018,121 @@
     </div>
   </div>
 
-  <!-- Changelog (Historia Zmian) Modal -->
+  <!-- MODAL: Rejestr Zmian (Changelog) -->
   <div id="changelogModal" class="modal-overlay">
     <div class="modal-content" style="max-width: 600px;">
       <div class="modal-header">
         <div class="modal-title">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
             <polyline points="14 2 14 8 20 8"></polyline>
             <line x1="16" y1="13" x2="8" y2="13"></line>
             <line x1="16" y1="17" x2="8" y2="17"></line>
-            <polyline points="10 9 9 9 8 9"></polyline>
           </svg>
-          <span>Historia zmian i wersji</span>
+          <span>Historia wydań</span>
         </div>
         <button id="closeChangelogModalBtn" class="modal-close-btn" aria-label="Zamknij">&times;</button>
       </div>
 
-      <div class="modal-body" id="changelogModalBody" style="padding: 16px 20px; overflow-y: auto; max-height: 75vh;">
-        <!-- Filled dynamically / structured -->
-      </div>
+      <div class="modal-body" id="changelogModalBody" style="padding: 16px 20px; overflow-y: auto; max-height: 75vh;"></div>
     </div>
   </div>
 
-  <!-- Technical Specification & Libraries Modal -->
+  <!-- MODAL: Specyfikacja Techniczna i Architektura (System Documentation) -->
   <div id="techSpecModal" class="modal-overlay">
     <div class="modal-content" style="max-width: 680px;">
       <div class="modal-header">
         <div class="modal-title">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <polyline points="16 18 22 12 16 6"></polyline>
             <polyline points="8 6 2 12 8 18"></polyline>
           </svg>
-          <span>Technologie i specyfikacja techniczna</span>
+          <span>Specyfikacja techniczna i architektura</span>
         </div>
         <button id="closeTechSpecModalBtn" class="modal-close-btn" aria-label="Zamknij">&times;</button>
       </div>
 
       <div class="modal-body tech-spec-modal-body" style="padding: 16px 20px; overflow-y: auto; max-height: 75vh;">
         <div class="tech-spec-summary">
-          <div class="tech-spec-summary-title">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-              <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
-            </svg>
-            <span>Architektura Kolej Live (PWA)</span>
-          </div>
+          <div class="tech-spec-summary-title">Architektura Kolej Live SIP</div>
           <div class="tech-spec-summary-desc">
-            Lekka, bezstanowa architektura hybrydowa zoptymalizowana pod minimalne zużycie zasobów VPS (ok. 30–50 MB RAM na Alpine Linux). Czysty frontend Vanilla JS bez ciężkich frameworków i bundlerów, połączony z asynchronicznym backendem FastAPI i bezpośrednią integracją danych PKP PLK/Bilkom oraz WTP ZTM Warszawa.
+            Ultra-lekki, natywny stos Zero-CGO w języku Go z pamięcią podręczną SQLite WAL (~15–20 MB RAM na Alpine Linux). Frontend to bezramkowy, czysty Vanilla JS ES2022+ z lokalną typografią peronową Albert Sans i Red Hat Mono.
           </div>
         </div>
 
-        <!-- 1. Backend & Serwer -->
-        <div class="tech-spec-group-title">
-          <span>⚡ Backend, Serwer & Asynchroniczność</span>
-        </div>
-        <div class="tech-cards-grid">
-          <div class="tech-card">
-            <div class="tech-card-header">
-              <div class="tech-card-name-wrap">
-                <span class="tech-card-name">FastAPI</span>
-                <span class="tech-card-badge">Framework ASGI</span>
-              </div>
-              <a href="https://fastapi.tiangolo.com/" target="_blank" rel="noopener noreferrer" class="tech-card-link">fastapi.tiangolo.com ↗</a>
-            </div>
-            <div class="tech-card-desc">Nowoczesny, asynchroniczny framework webowy Python o najwyższej wydajności, automatycznej walidacji typów i obsłudze routingu REST API.</div>
-          </div>
-
-          <div class="tech-card">
-            <div class="tech-card-header">
-              <div class="tech-card-name-wrap">
-                <span class="tech-card-name">Python 3.12</span>
-                <span class="tech-card-badge">Język bazowy</span>
-              </div>
-              <a href="https://www.python.org/" target="_blank" rel="noopener noreferrer" class="tech-card-link">python.org ↗</a>
-            </div>
-            <div class="tech-card-desc">Wydajne środowisko uruchomieniowe z natywnym asyncio, wielowątkowością w tle i asynchronicznym buforem pamięci RAM.</div>
-          </div>
-
-          <div class="tech-card">
-            <div class="tech-card-header">
-              <div class="tech-card-name-wrap">
-                <span class="tech-card-name">Uvicorn</span>
-                <span class="tech-card-badge">Serwer ASGI</span>
-              </div>
-              <a href="https://www.uvicorn.org/" target="_blank" rel="noopener noreferrer" class="tech-card-link">uvicorn.org ↗</a>
-            </div>
-            <div class="tech-card-desc">Błyskawiczny serwer WWW dla asynchronicznych aplikacji Python oparty na uvloop i parserze httptools.</div>
-          </div>
-
-          <div class="tech-card">
-            <div class="tech-card-header">
-              <div class="tech-card-name-wrap">
-                <span class="tech-card-name">HTTPX</span>
-                <span class="tech-card-badge">Klient HTTP Async</span>
-              </div>
-              <a href="https://www.encode.io/httpx/" target="_blank" rel="noopener noreferrer" class="tech-card-link">encode.io/httpx ↗</a>
-            </div>
-            <div class="tech-card-desc">Asynchroniczny klient HTTP nowej generacji z obsługą HTTP/1.1 i HTTP/2, poolingiem połączeń do systemów kolejowych i pełnym wsparciem timeoutów.</div>
-          </div>
-
-          <div class="tech-card">
-            <div class="tech-card-header">
-              <div class="tech-card-name-wrap">
-                <span class="tech-card-name">PyWebPush</span>
-                <span class="tech-card-badge">Web Push (VAPID)</span>
-              </div>
-              <a href="https://github.com/web-push-libs/pywebpush" target="_blank" rel="noopener noreferrer" class="tech-card-link">github.com/web-push-libs ↗</a>
-            </div>
-            <div class="tech-card-desc">Implementacja standardu szyfrowania Web Push (RFC 8291 / VAPID RFC 8292) do bezpośredniego wysyłania alertów na smartfony.</div>
-          </div>
-
-          <div class="tech-card">
-            <div class="tech-card-header">
-              <div class="tech-card-name-wrap">
-                <span class="tech-card-name">SQLite</span>
-                <span class="tech-card-badge">Baza danych</span>
-              </div>
-              <a href="https://www.sqlite.org/" target="_blank" rel="noopener noreferrer" class="tech-card-link">sqlite.org ↗</a>
-            </div>
-            <div class="tech-card-desc">Wbudowany, bezobsługowy silnik SQL przechowujący subskrypcje powiadomień push bez konieczności uruchamiania zewnętrznego serwera bazy.</div>
-          </div>
-        </div>
-
-        <!-- 2. Frontend & PWA -->
-        <div class="tech-spec-group-title">
-          <span>📱 Frontend, PWA & Zero-Dependency</span>
-        </div>
-        <div class="tech-cards-grid">
-          <div class="tech-card">
-            <div class="tech-card-header">
-              <div class="tech-card-name-wrap">
-                <span class="tech-card-name">Vanilla JavaScript (ES2022+)</span>
-                <span class="tech-card-badge">Czysty JS</span>
-              </div>
-              <a href="https://developer.mozilla.org/pl/docs/Web/JavaScript" target="_blank" rel="noopener noreferrer" class="tech-card-link">developer.mozilla.org ↗</a>
-            </div>
-            <div class="tech-card-desc">Aplikacja napisana w 100% w czystym JS bez ciężkich bibliotek (brak React/Angular/Vue), bez bundlerów i bez node_modules. Maksymalna szybkość renderowania na telefonach.</div>
-          </div>
-
-          <div class="tech-card">
-            <div class="tech-card-header">
-              <div class="tech-card-name-wrap">
-                <span class="tech-card-name">Progressive Web App (PWA)</span>
-                <span class="tech-card-badge">Standard W3C</span>
-              </div>
-              <a href="https://web.dev/progressive-web-apps/" target="_blank" rel="noopener noreferrer" class="tech-card-link">web.dev ↗</a>
-            </div>
-            <div class="tech-card-desc">Możliwość instalacji aplikacji na pulpicie smartfona (Android, iOS) i komputera. Działa w trybie pełnoekranowym standalone, symulując natywną aplikację mobilną.</div>
-          </div>
-
-          <div class="tech-card">
-            <div class="tech-card-header">
-              <div class="tech-card-name-wrap">
-                <span class="tech-card-name">Service Worker API</span>
-                <span class="tech-card-badge">Tło i Powiadomienia</span>
-              </div>
-              <a href="https://developer.mozilla.org/pl/docs/Web/API/Service_Worker_API" target="_blank" rel="noopener noreferrer" class="tech-card-link">MDN Service Workers ↗</a>
-            </div>
-            <div class="tech-card-desc">Obsługa cyklu życia aplikacji w tle, buforowanie zasobów oraz odbiór powiadomień Web Push w czasie rzeczywistym.</div>
-          </div>
-
-          <div class="tech-card">
-            <div class="tech-card-header">
-              <div class="tech-card-name-wrap">
-                <span class="tech-card-name">HTML5 History API</span>
-                <span class="tech-card-badge">Nawigacja Wstecz</span>
-              </div>
-              <a href="https://developer.mozilla.org/pl/docs/Web/API/History_API" target="_blank" rel="noopener noreferrer" class="tech-card-link">MDN History API ↗</a>
-            </div>
-            <div class="tech-card-desc">Natywna obsługa systemowego gestu i przycisku „Wstecz” w smartfonach (Android / iOS) bez ryzyka przypadkowego zamknięcia aplikacji PWA.</div>
-          </div>
-
-          <div class="tech-card">
-            <div class="tech-card-header">
-              <div class="tech-card-name-wrap">
-                <span class="tech-card-name">Cookies & Web Storage API</span>
-                <span class="tech-card-badge">Trwałość danych</span>
-              </div>
-              <a href="https://developer.mozilla.org/pl/docs/Web/API/Document/cookie" target="_blank" rel="noopener noreferrer" class="tech-card-link">MDN Cookies ↗</a>
-            </div>
-            <div class="tech-card-desc">Hybrydowy zapis ulubionych stacji i tras oraz ustawień użytkownika na 365 dni z odpornością na czyszczenie pamięci tymczasowej.</div>
-          </div>
-        </div>
-
-        <!-- 3. Kartografia i Mapy -->
-        <div class="tech-spec-group-title">
-          <span>🗺️ Mapy Kolejowe & Kartografia GPS</span>
-        </div>
-        <div class="tech-cards-grid">
-          <div class="tech-card">
-            <div class="tech-card-header">
-              <div class="tech-card-name-wrap">
-                <span class="tech-card-name">Leaflet.js</span>
-                <span class="tech-card-badge">Biblioteka map</span>
-              </div>
-              <a href="https://leafletjs.com/" target="_blank" rel="noopener noreferrer" class="tech-card-link">leafletjs.com ↗</a>
-            </div>
-            <div class="tech-card-desc">Wiodąca, ultralekka biblioteka JavaScript do interaktywnych map mobilnych z obsługą gestów dotykowych i niestandardowych markerów.</div>
-          </div>
-
-          <div class="tech-card">
-            <div class="tech-card-header">
-              <div class="tech-card-name-wrap">
-                <span class="tech-card-name">OpenStreetMap (OSM)</span>
-                <span class="tech-card-badge">Podkład mapowy</span>
-              </div>
-              <a href="https://www.openstreetmap.org/" target="_blank" rel="noopener noreferrer" class="tech-card-link">openstreetmap.org ↗</a>
-            </div>
-            <div class="tech-card-desc">Otwarty podkład kartograficzny z precyzyjnie naniesionymi liniami kolejowymi, peronami i infrastrukturą dworcową.</div>
-          </div>
-
-          <div class="tech-card">
-            <div class="tech-card-header">
-              <div class="tech-card-name-wrap">
-                <span class="tech-card-name">Google Maps Transit</span>
-                <span class="tech-card-badge">Nawigacja</span>
-              </div>
-              <a href="https://maps.google.com/" target="_blank" rel="noopener noreferrer" class="tech-card-link">maps.google.com ↗</a>
-            </div>
-            <div class="tech-card-desc">Opcjonalna integracja nawigacyjna z serwisem Google Maps umożliwiająca bezpośrednie wyznaczanie tras tranzytowych.</div>
-          </div>
-        </div>
-
-        <!-- 4. Źródła danych i standardy kolejowe -->
-        <div class="tech-spec-group-title">
-          <span>🚆 Źródła danych kolejowych & Czas NTP</span>
-        </div>
-        <div class="tech-cards-grid">
-          <div class="tech-card">
-            <div class="tech-card-header">
-              <div class="tech-card-name-wrap">
-                <span class="tech-card-name">System Bilkom / PKP PLK</span>
-                <span class="tech-card-badge">Odjazdy na żywo</span>
-              </div>
-              <a href="https://bilkom.pl/" target="_blank" rel="noopener noreferrer" class="tech-card-link">bilkom.pl ↗</a>
-            </div>
-            <div class="tech-card-desc">Oficjalny system rozkładowy PKP Polskie Linie Kolejowe – źródło danych o godzinach odjazdów, peronach, torach i rzeczywistych opóźnieniach.</div>
-          </div>
-
-          <div class="tech-card">
-            <div class="tech-card-header">
-              <div class="tech-card-name-wrap">
-                <span class="tech-card-name">WTP ZTM Warszawa</span>
-                <span class="tech-card-badge">Komunikaty SKM</span>
-              </div>
-              <a href="https://www.wtp.waw.pl/" target="_blank" rel="noopener noreferrer" class="tech-card-link">wtp.waw.pl ↗</a>
-            </div>
-            <div class="tech-card-desc">Oficjalne kanały Warszawskiego Transportu Publicznego informujące o awariach, zmianach tras i utrudnieniach na liniach S1, S2, S3, S4, S40.</div>
-          </div>
-
-          <div class="tech-card">
-            <div class="tech-card-header">
-              <div class="tech-card-name-wrap">
-                <span class="tech-card-name">Koleje Mazowieckie (KM)</span>
-                <span class="tech-card-badge">Alerty regionalne</span>
-              </div>
-              <a href="https://www.mazowieckie.com.pl/" target="_blank" rel="noopener noreferrer" class="tech-card-link">mazowieckie.com.pl ↗</a>
-            </div>
-            <div class="tech-card-desc">Komunikaty operacyjne i biuletyny o utrudnieniach na 31 liniach Kolei Mazowieckich (R1–R9, RL, RE1–RE91) oraz honorowaniu biletów.</div>
-          </div>
-
-          <div class="tech-card">
-            <div class="tech-card-header">
-              <div class="tech-card-name-wrap">
-                <span class="tech-card-name">Główny Urząd Miar (NTP)</span>
-                <span class="tech-card-badge">Czas urzędowy</span>
-              </div>
-              <a href="https://www.gum.gov.pl/" target="_blank" rel="noopener noreferrer" class="tech-card-link">gum.gov.pl ↗</a>
-            </div>
-            <div class="tech-card-desc">Serwer czasu urzędowego w Polsce (tempus1.gum.gov.pl) – synchronizuje czas serwera i aplikacji, eliminując rozbieżności zegara systemowego.</div>
-          </div>
-        </div>
-
-        <!-- 5. Infrastruktura i Wdrożenie -->
-        <div class="tech-spec-group-title">
-          <span>🐳 Infrastruktura & Wdrożenie VPS</span>
-        </div>
-        <div class="tech-cards-grid">
-          <div class="tech-card">
-            <div class="tech-card-header">
-              <div class="tech-card-name-wrap">
-                <span class="tech-card-name">Alpine Linux</span>
-                <span class="tech-card-badge">System operacyjny</span>
-              </div>
-              <a href="https://alpinelinux.org/" target="_blank" rel="noopener noreferrer" class="tech-card-link">alpinelinux.org ↗</a>
-            </div>
-            <div class="tech-card-desc">Bezpieczna, minimalistyczna dystrybucja Linuksa z biblioteką musl libc. Zapewnia ultra-niskie zużycie pamięci operacyjnej na serwerze VPS.</div>
-          </div>
-
-          <div class="tech-card">
-            <div class="tech-card-header">
-              <div class="tech-card-name-wrap">
-                <span class="tech-card-name">Docker & Docker Compose</span>
-                <span class="tech-card-badge">Konteneryzacja</span>
-              </div>
-              <a href="https://www.docker.com/" target="_blank" rel="noopener noreferrer" class="tech-card-link">docker.com ↗</a>
-            </div>
-            <div class="tech-card-desc">Wieloplatformowe środowisko kontenerowe z gotowym plikiem docker-compose.yml do natychmiastowego uruchomienia jednym poleceniem.</div>
-          </div>
-        </div>
-
-        <!-- 6. Licencja i Prawa Autorskie -->
-        <div class="tech-spec-group-title">
-          <span>⚖️ Licencja & Prawa Autorskie</span>
-        </div>
-        <div class="tech-cards-grid">
-          <div class="tech-card">
-            <div class="tech-card-header">
-              <div class="tech-card-name-wrap">
-                <span class="tech-card-name">GNU General Public License v2</span>
-                <span class="tech-card-badge">GPL-2.0</span>
-              </div>
-              <a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html" target="_blank" rel="noopener noreferrer" class="tech-card-link">gnu.org/licenses/gpl-2.0 ↗</a>
-            </div>
-            <div class="tech-card-desc">Wolne i otwarte oprogramowanie. Gwarantuje prawo do uruchamiania, badania, modyfikowania oraz redystrybucji kodu dla każdego pasażera i dewelopera.</div>
-          </div>
+        <div class="tech-spec-table-wrap">
+          <table class="tech-spec-table">
+            <thead>
+              <tr>
+                <th>Komponent</th>
+                <th>Technologia</th>
+                <th>Rola w systemie</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Backend HTTP</strong></td>
+                <td>Natywny Go (Chi Router)</td>
+                <td>Zero-CGO, start w &lt;0.05s, obsługa zapytań rozkładowych</td>
+              </tr>
+              <tr>
+                <td><strong>Baza Danych</strong></td>
+                <td>ModernC SQLite WAL</td>
+                <td>Bezserwerowy, współbieżny bufor w trybie Write-Ahead Log</td>
+              </tr>
+              <tr>
+                <td><strong>Geofiltrowanie</strong></td>
+                <td>MaxMind GeoLite2 MMDB</td>
+                <td>Wbudowana baza offline, autoryzacja w ułamku mikrosekundy</td>
+              </tr>
+              <tr>
+                <td><strong>Frontend</strong></td>
+                <td>Vanilla JS (ES2022+)</td>
+                <td>Brak frameworków i bundlerów, bezpośredni DOM, wysoka płynność</td>
+              </tr>
+              <tr>
+                <td><strong>Typografia</strong></td>
+                <td>Albert Sans + Red Hat Mono</td>
+                <td>Lokalne fonty OFL, cyfry tabelaryczne w godzinach i peronach</td>
+              </tr>
+              <tr>
+                <td><strong>PWA & Tło</strong></td>
+                <td>Service Worker + Web Push</td>
+                <td>Tryb standalone, buforowanie zasobów, alerty VAPID RFC 8292</td>
+              </tr>
+              <tr>
+                <td><strong>Kartografia</strong></td>
+                <td>Leaflet.js + OSM</td>
+                <td>Lokalna biblioteka Leaflet z wektorowym śladem torowisk</td>
+              </tr>
+              <tr>
+                <td><strong>Źródła Danych</strong></td>
+                <td>Bilkom PKP PLK & WTP</td>
+                <td>Parsowanie rozkładów na żywo, peronów i oficjalnych alertów</td>
+              </tr>
+              <tr>
+                <td><strong>Czas Urzędowy</strong></td>
+                <td>GUM NTP (Polska)</td>
+                <td>Synchronizacja czasu z tempus1.gum.gov.pl dla dokładnych odjazdów</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- In-App Railway Track Map Modal (Leaflet OSM) -->
+  <!-- MODAL: Trasa Pociągu na Mapie (Leaflet) -->
   <div id="mapModal" class="modal-overlay">
     <div class="modal-content map-modal-content">
       <div class="modal-header">
         <div class="modal-title">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon>
             <line x1="8" y1="2" x2="8" y2="18"></line>
             <line x1="16" y1="6" x2="16" y2="22"></line>
           </svg>
-          <span id="mapModalTitle">Trasa pociągu</span>
+          <span id="mapModalTitle">Przebieg trasy pociągu</span>
         </div>
         <button id="closeMapModalBtn" class="modal-close-btn" aria-label="Zamknij">&times;</button>
       </div>
@@ -1481,245 +1142,142 @@
         <div id="mapStopsSummary" class="map-stops-summary"></div>
         <div class="map-modal-actions">
           <div class="map-track-legend">
-            <span class="legend-line-thin" title="Cała trasa pociągu"></span> <span>Cała trasa</span>
-            <span class="legend-line-bold" title="Twój wybrany odcinek"></span> <span>Twój odcinek</span>
-            <span class="legend-dot start" title="Twój punkt początkowy"></span> <span>Start</span>
-            <span class="legend-train-dot" title="Aktualna pozycja pociągu na żywo"></span> <span>Pociąg Live</span>
-            <span class="legend-dot end" title="Twój punkt docelowy"></span> <span>Cel</span>
+            <span class="legend-line-thin"></span> <span>Cała trasa</span>
+            <span class="legend-line-bold"></span> <span>Twój odcinek</span>
+            <span class="legend-dot start"></span> <span>Start</span>
+            <span class="legend-train-dot"></span> <span>Pociąg Live</span>
+            <span class="legend-dot end"></span> <span>Cel</span>
           </div>
           <a id="mapExternalLink" href="#" target="_blank" rel="noopener noreferrer" class="btn-map-ext">
-            Otwórz w pełnym oknie ↗
+            Pełne okno ↗
           </a>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Onboarding Wizard Modal (Kreator pierwszego uruchomienia - v0.99.1) -->
+  <!-- MODAL: Kreator Konfiguracji (Onboarding Wizard) -->
   <div id="onboardingModal" class="modal-overlay">
     <div class="modal-content onboarding-card">
       <div class="onboarding-header">
         <div class="onboarding-brand">
           <div class="onboarding-logo-wrap">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="4" y="3" width="16" height="16" rx="2"/>
-              <path d="M4 11h16"/>
-              <path d="M12 3v8"/>
-              <path d="m8 19-2 3"/>
-              <path d="m16 19 2 3"/>
-              <circle cx="8" cy="15" r="1"/>
-              <circle cx="16" cy="15" r="1"/>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <rect x="4" y="3" width="16" height="15" rx="2"/>
+              <line x1="4" y1="11" x2="20" y2="11"/>
+              <circle cx="8" cy="15" r="1.5" fill="currentColor"/>
+              <circle cx="16" cy="15" r="1.5" fill="currentColor"/>
             </svg>
           </div>
           <div>
-            <div class="onboarding-title-main">Kreator konfiguracji</div>
-            <div class="onboarding-subtitle">Witaj w Kolej Live! Skonfiguruj aplikację w kilku krokach:</div>
+            <div class="onboarding-title-main">Kreator konfiguracji SIP</div>
+            <div class="onboarding-subtitle">Dopasuj aplikację do swoich codziennych podróży:</div>
           </div>
         </div>
-        <button id="skipOnboardingBtn" class="onboarding-skip-btn" type="button" title="Pomiń i przejdź do aplikacji">Pomiń &times;</button>
+        <button id="skipOnboardingBtn" class="onboarding-skip-btn" type="button" title="Pomiń kreator">Pomiń &times;</button>
       </div>
 
-      <!-- Step Indicator Track -->
       <div class="onboarding-progress-bar-wrap">
         <div class="wizard-steps-track">
-          <div class="wizard-step-item active" data-step="1">
-            <span class="wizard-step-circle">1</span>
-            <span class="wizard-step-label">Motyw</span>
-          </div>
-          <div class="wizard-step-item" data-step="2">
-            <span class="wizard-step-circle">2</span>
-            <span class="wizard-step-label">Mapy</span>
-          </div>
-          <div class="wizard-step-item" data-step="3">
-            <span class="wizard-step-circle">3</span>
-            <span class="wizard-step-label">Linie</span>
-          </div>
-          <div class="wizard-step-item" data-step="4">
-            <span class="wizard-step-circle">4</span>
-            <span class="wizard-step-label">Stacja</span>
-          </div>
-          <div class="wizard-step-item" data-step="5">
-            <span class="wizard-step-circle">5</span>
-            <span class="wizard-step-label">Odświeżanie</span>
-          </div>
+          <div class="wizard-step-item active" data-step="1"><span class="wizard-step-circle">1</span><span class="wizard-step-label">Wariant</span></div>
+          <div class="wizard-step-item" data-step="2"><span class="wizard-step-circle">2</span><span class="wizard-step-label">Mapa</span></div>
+          <div class="wizard-step-item" data-step="3"><span class="wizard-step-circle">3</span><span class="wizard-step-label">Linie</span></div>
+          <div class="wizard-step-item" data-step="4"><span class="wizard-step-circle">4</span><span class="wizard-step-label">Stacja</span></div>
+          <div class="wizard-step-item" data-step="5"><span class="wizard-step-circle">5</span><span class="wizard-step-label">Odświeżanie</span></div>
         </div>
       </div>
 
       <div class="onboarding-body">
-        <!-- KROK 1: MOTYW GRAFICZNY -->
+        <!-- Krok 1: Motyw -->
         <div class="wizard-step-content" id="wizardStep1">
-          <div class="wizard-step-header">
-            <div class="wizard-step-badge">Krok 1 z 5 • Wygląd</div>
-            <h3 class="wizard-step-heading">Wybierz motyw graficzny</h3>
-            <p class="wizard-step-desc">Wskaż ulubioną kolorystykę aplikacji. Zmiana widoczna jest natychmiast na żywo:</p>
-          </div>
+          <div class="wizard-step-title">Wybierz wariant graficzny tablicy</div>
+          <div class="wizard-step-desc">Domyślny motyw „Dworcowy SIP” bazuje na bursztynowych wyświetlaczach peronowych:</div>
           <div class="wizard-theme-grid" id="wizardThemeGrid"></div>
         </div>
 
-        <!-- KROK 2: DOSTAWCA MAPY -->
+        <!-- Krok 2: Mapa -->
         <div class="wizard-step-content" id="wizardStep2" style="display: none;">
-          <div class="wizard-step-header">
-            <div class="wizard-step-badge">Krok 2 z 5 • Podkłady mapowe</div>
-            <h3 class="wizard-step-heading">Z jakich map wolisz korzystać?</h3>
-            <p class="wizard-step-desc">Wskaż preferowany serwis mapowy dla tras pociągów i lokalizacji stacji kolejowych:</p>
-          </div>
-          <div class="wizard-map-choices" id="wizardMapChoices">
-            <label class="wizard-choice-card active" data-map="osm">
-              <input type="radio" name="wizardMapRadio" value="osm" checked>
-              <div class="wizard-choice-content">
-                <div class="wizard-choice-title">
-                  <span>OpenStreetMap (OSM)</span>
-                  <span class="map-badge-rec">Zalecana</span>
-                </div>
-                <div class="wizard-choice-text">Otwarty podkład mapowy z trasowaniem torowisk kolejowych i peronów.</div>
+          <div class="wizard-step-title">Wybierz warstwę mapy</div>
+          <div class="wizard-step-desc">Podkład OpenStreetMap idealnie prezentuje perony i linie torów:</div>
+          <div class="wizard-choices-grid">
+            <div class="wizard-choice-card active" data-map="osm">
+              <input type="radio" name="wizardMap" value="osm" checked>
+              <div>
+                <div class="choice-title">OpenStreetMap (Zalecana)</div>
+                <div class="choice-desc">Precyzyjne tory kolejowe i perony dworcowe.</div>
               </div>
-            </label>
-            <label class="wizard-choice-card" data-map="google">
-              <input type="radio" name="wizardMapRadio" value="google">
-              <div class="wizard-choice-content">
-                <div class="wizard-choice-title">
-                  <span>Google Maps</span>
-                </div>
-                <div class="wizard-choice-text">Klasyczne mapy Google zintegrowane z trasami transportu publicznego.</div>
+            </div>
+            <div class="wizard-choice-card" data-map="google">
+              <input type="radio" name="wizardMap" value="google">
+              <div>
+                <div class="choice-title">Google Maps</div>
+                <div class="choice-desc">Standardowa nawigacja Google Maps.</div>
               </div>
-            </label>
+            </div>
           </div>
         </div>
 
-        <!-- KROK 3: ŚLEDZENIE LINII -->
+        <!-- Krok 3: Linie -->
         <div class="wizard-step-content" id="wizardStep3" style="display: none;">
-          <div class="wizard-step-header">
-            <div class="wizard-step-badge">Krok 3 z 5 • Twoje linie</div>
-            <h3 class="wizard-step-heading">Czy chcesz śledzić jakieś linie?</h3>
-            <p class="wizard-step-desc">Wybierz linie KM i SKM, którymi podróżujesz. Będziemy wyróżniać dla nich utrudnienia:</p>
-          </div>
-          <div class="wizard-lines-box">
-            <div class="wizard-lines-group-label">Linie SKM Warszawa:</div>
-            <div class="wizard-lines-pills" id="wizardSkmPills"></div>
-            <div class="wizard-lines-group-label" style="margin-top: 14px;">Linie Kolei Mazowieckich (KM):</div>
-            <div class="wizard-lines-pills" id="wizardKmPills"></div>
-            <div class="wizard-lines-group-label" style="margin-top: 14px;">Linie przyspieszone Kolei Mazowieckich (RE):</div>
-            <div class="wizard-lines-pills" id="wizardRePills"></div>
-            <div class="wizard-lines-summary" id="wizardLinesSummary">
-              Zaznacz linie lub kliknij „Dalej”, aby przejść do wyboru stacji.
-            </div>
-          </div>
+          <div class="wizard-step-title">Wybierz swoje codzienne linie</div>
+          <div class="wizard-step-desc">Zaznacz linie, dla których chcesz otrzymywać alerty o utrudnieniach:</div>
+          
+          <div class="wizard-section-sub">Szybka Kolej Miejska (SKM)</div>
+          <div class="wizard-lines-grid" id="wizardSkmLineGrid"></div>
+
+          <div class="wizard-section-sub" style="margin-top: 14px;">Koleje Mazowieckie (KM)</div>
+          <div class="wizard-lines-grid" id="wizardKmLineGrid"></div>
         </div>
 
-        <!-- KROK 4: ULUBIONA STACJA -->
+        <!-- Krok 4: Stacja domowa -->
         <div class="wizard-step-content" id="wizardStep4" style="display: none;">
-          <div class="wizard-step-header">
-            <div class="wizard-step-badge">Krok 4 z 5 • Ulubiona stacja</div>
-            <h3 class="wizard-step-heading">Czy dodać stację do ulubionych?</h3>
-            <p class="wizard-step-desc">Wyszukaj stację, z której najczęściej odjeżdżasz, aby mieć do niej 1-klikowy dostęp:</p>
+          <div class="wizard-step-title">Ustaw stację domową</div>
+          <div class="wizard-step-desc">Wpisz lub wybierz stację, z której najczęściej odjeżdżasz:</div>
+          <div class="wizard-station-input-wrap">
+            <input type="text" id="wizardStationInput" class="wizard-input" placeholder="Wpisz stację (np. Warszawa Śródmieście)..." autocomplete="off">
+            <div id="wizardStationDropdown" class="autocomplete-dropdown"></div>
           </div>
-          <div class="wizard-station-box">
-            <div class="fav-search-input-wrapper">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="fav-search-icon">
-                <circle cx="11" cy="11" r="8"></circle>
-                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-              </svg>
-              <input type="text" id="wizardStationInput" class="fav-search-input" placeholder="Wyszukaj stację KM/SKM (np. Służewiec, Pruszków)..." autocomplete="off">
-              <button type="button" id="wizardStationClearBtn" class="fav-search-clear" style="display: none;">&times;</button>
-            </div>
-            <div id="wizardStationResults" class="fav-search-results-list" style="display: none; max-height: 180px; overflow-y: auto;"></div>
-
-            <div class="wizard-quick-stations-wrap">
-              <div class="wizard-quick-title">Popularne stacje węzłowe:</div>
-              <div class="wizard-quick-chips" id="wizardQuickChips"></div>
-            </div>
-
-            <div id="wizardSavedFavsBanner" class="wizard-fav-saved-banner" style="display: none;"></div>
-          </div>
+          <div class="wizard-quick-stations-title">Częste stacje aglomeracji:</div>
+          <div class="wizard-quick-stations" id="wizardQuickStations"></div>
         </div>
 
-        <!-- KROK 5: INTERWAŁ AUTOODŚWIEŻANIA -->
+        <!-- Krok 5: Odświeżanie -->
         <div class="wizard-step-content" id="wizardStep5" style="display: none;">
-          <div class="wizard-step-header">
-            <div class="wizard-step-badge">Krok 5 z 5 • Odświeżanie rozkładu</div>
-            <h3 class="wizard-step-heading">Interwał autoodświeżania na żywo</h3>
-            <p class="wizard-step-desc">Wybierz, jak często tablica odjazdów na stacji ma pobierać nowe dane i opóźnienia w tle:</p>
-          </div>
-          <div class="wizard-intervals-grid" id="wizardIntervalsGrid">
-            <div class="wizard-interval-item" data-interval="30">
-              <div class="wizard-int-time">30 s</div>
-              <div class="wizard-int-title">Częste</div>
-              <div class="wizard-int-desc">Dla dynamicznych stacji węzłowych</div>
-            </div>
-            <div class="wizard-interval-item active" data-interval="60">
-              <div class="wizard-int-badge">Zalecane</div>
-              <div class="wizard-int-time">1 min</div>
-              <div class="wizard-int-title">Optymalne</div>
-              <div class="wizard-int-desc">Najlepszy kompromis dla baterii i danych</div>
-            </div>
-            <div class="wizard-interval-item" data-interval="120">
-              <div class="wizard-int-time">2 min</div>
-              <div class="wizard-int-title">Standardowe</div>
-              <div class="wizard-int-desc">Spokojne odświeżanie rozkładu</div>
-            </div>
-            <div class="wizard-interval-item" data-interval="300">
-              <div class="wizard-int-time">5 min</div>
-              <div class="wizard-int-title">Oszczędne</div>
-              <div class="wizard-int-desc">Minimalne zużycie transferu</div>
-            </div>
-            <div class="wizard-interval-item" data-interval="0">
-              <div class="wizard-int-time">Ręcznie</div>
-              <div class="wizard-int-title">Tylko na żądanie</div>
-              <div class="wizard-int-desc">Brak automatycznego odświeżania</div>
-            </div>
+          <div class="wizard-step-title">Częstotliwość odświeżania</div>
+          <div class="wizard-step-desc">Jak często tablica odjazdów ma pobierać nowe pomiary w tle:</div>
+          <div class="wizard-intervals-grid" id="wizardIntervalGrid">
+            <button type="button" class="wizard-interval-btn" data-sec="30">30 sekund</button>
+            <button type="button" class="wizard-interval-btn active" data-sec="60">1 minuta (Zalecane)</button>
+            <button type="button" class="wizard-interval-btn" data-sec="120">2 minuty</button>
+            <button type="button" class="wizard-interval-btn" data-sec="300">5 minut</button>
           </div>
         </div>
       </div>
 
       <div class="onboarding-footer">
-        <button type="button" id="wizardPrevBtn" class="btn-secondary" style="display: none;">← Wstecz</button>
-        <div style="flex: 1;"></div>
-        <button type="button" id="wizardNextBtn" class="btn-primary">Dalej →</button>
-        <button type="button" id="wizardFinishBtn" class="btn-primary" style="display: none; background: #10b981; border-color: #10b981;">
-          <span>Zakończ i przejdź do aplikacji 🚀</span>
-        </button>
+        <button id="wizardPrevBtn" class="btn-secondary" type="button" style="display: none;">Wstecz</button>
+        <button id="wizardNextBtn" class="btn-primary" type="button">Dalej</button>
       </div>
     </div>
   </div>
 
-  <!-- App Update Splash Modal -->
-  <div id="updateSplashModal" class="modal-overlay update-splash-overlay">
-    <div class="modal-content update-splash-content">
-      <div class="update-splash-header">
-        <div class="update-splash-icon-wrap">
-          <img src="/static/icons/icon.svg" alt="Kolej Live" class="update-splash-icon">
-        </div>
-        <div class="update-splash-badge">Aktualizacja systemu</div>
-        <h2 class="update-splash-title">Nowa wersja Kolej Live <span id="updateSplashVer">v0.99.5</span></h2>
-        <p class="update-splash-desc">Aktualizacja wersji v0.99.5, optymalizacje wydajności i synchronizacja rozkładu...</p>
-      </div>
-
-      <div class="update-progress-wrap">
-        <div class="update-progress-bar">
-          <div id="updateProgressFill" class="update-progress-fill"></div>
-        </div>
-        <div class="update-progress-status">
-          <span id="updateProgressLabel">Inicjalizacja składników...</span>
-          <span id="updateProgressPercent">0%</span>
-        </div>
-      </div>
-
-      <div class="update-splash-footer">
-        <button id="updateSkipBtn" type="button" class="btn-update-skip">Przejdź do zmian &raquo;</button>
-      </div>
+  <!-- Baner Aktualizacji PWA -->
+  <div id="pwaUpdateBanner" class="pwa-update-banner" style="display: none;">
+    <div class="pwa-update-content">
+      <div class="pwa-update-title">Dostępna nowa wersja Kolej Live</div>
+      <div class="pwa-update-desc">Zaktualizuj pamięć podręczną, aby załadować najnowszy rozkład.</div>
+    </div>
+    <div class="pwa-update-actions">
+      <button id="pwaUpdateBtn" class="pwa-btn pwa-btn-primary" type="button">Zaktualizuj</button>
+      <button id="pwaDismissBtn" class="pwa-btn pwa-btn-secondary" type="button">Później</button>
     </div>
   </div>
 
-  <!-- PWA Install Banner -->
-  <div id="installBanner" class="install-banner">
-    <div class="install-text">Zainstaluj aplikację na pulpicie</div>
-    <button id="installBtn" class="install-btn">Zainstaluj</button>
-  </div>
+  <!-- Kontener Powiadomień Toast -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
-  <!-- Floating App Toast Notification -->
-  <div id="appToast" class="app-toast" role="status" aria-live="polite"></div>
-
+  <!-- Skrypty Aplikacji -->
   <script src="/static/leaflet.js"></script>
-  <script src="/static/app.js?v=0.99.5"></script>
+  <script src="/static/app.js?v=0.9.9999"></script>
 </body>
 </html>

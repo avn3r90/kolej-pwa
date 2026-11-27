@@ -112,8 +112,6 @@ const initialInterval = savedInterval !== null ? parseInt(savedInterval, 10) : 6
 // =========================================
 // HALLOWEEN SPECIAL EVENT THEME (do 2 listopada 23:59:59)
 // =========================================
-const HALLOWEEN_EXPIRY = new Date('2026-11-02T23:59:59.999');
-
 function isHalloweenActive() {
   try {
     if (typeof window !== 'undefined' && window.location) {
@@ -122,7 +120,11 @@ function isHalloweenActive() {
       if (p.get('halloween') === '0') return false;
     }
   } catch (e) {}
-  return new Date() <= HALLOWEEN_EXPIRY;
+  const now = new Date();
+  const m = now.getMonth(); // 9 = Październik, 10 = Listopad
+  const d = now.getDate();
+  // Aktywny corocznie w okresie 24 października - 2 listopada
+  return (m === 9 && d >= 24) || (m === 10 && d <= 2);
 }
 
 const state = {
@@ -393,7 +395,7 @@ const elements = {
 };
 
 // 0. Changelog & System Preferences (Themes & Map Provider)
-const CURRENT_APP_VERSION = 'v0.99.5';
+const CURRENT_APP_VERSION = 'v0.9.9999';
 
 const CHANGELOG = [
   {
@@ -493,7 +495,7 @@ const CHANGELOG = [
       'Precyzyjna geometria torowisk na mapie (Wariant A): Wdrożono wektorowy model trasowania oparty na bazie OpenStreetMap dla magistrali kolejowych Mazowsza (LK1, LK2, LK3, LK6, LK7, LK8, LK9). Trasa pociągu oraz znacznik Live nie przecinają już lasów w linii prostej, lecz precyzyjnie odwzorowują łuki, zakręty i realny przebieg torów. Ujednolicono również oznaczenie „Twój odcinek” w legendzie i nagłówku na kolor czerwony (#ef4444).',
       'Czerwona i cieńsza linia trasy na mapie (Live): Zmieniono kolor aktywnej trasy pociągu na mapie na wyrazisty czerwony (#ef4444) oraz zmniejszono o połowę jej grubość (wraz z podkładem podsypki), zapewniając subtelniejszy i czytelniejszy podgląd ruchu pociągu w czasie rzeczywistym.',
       'Specyfikacja techniczna i biblioteki w Ustawieniach: Nowy dedykowany panel z podsumowaniem architektury aplikacji, wykorzystanych technologii (FastAPI, Python 3.12, Uvicorn, HTTPX, PyWebPush, SQLite, Vanilla JS ES2022+, PWA W3C, Service Worker API, History API, Leaflet.js, OpenStreetMap, Główny Urząd Miar NTP, Alpine Linux, Docker) oraz bezpośrednimi odnośnikami do ich oficjalnych stron.',
-      'Czysta lista stacji na trasie linii (usunięcie pustych serduszek): Zgodnie z wytycznymi na osi czasu stacji linii nie są już wyświetlane puste obrysy serduszek (♡) zaśmiecające widok; czerwone serduszko (❤️) pojawia się wyłącznie przy stacjach wcześniej dodanych do ulubionych.',
+      'Czysta lista stacji na trasie linii (usunięcie pustych serduszek): Zgodnie z wytycznymi na osi czasu stacji linii nie są już wyświetlane puste obrysy serduszek (obrysy) zaśmiecające widok; czerwone serduszko (Ulubione) pojawia się wyłącznie przy stacjach wcześniej dodanych do ulubionych.',
       'Obsługa systemowego przycisku i gestu „Wstecz” w PWA (History API): Naciśnięcie przycisku wstecz w telefonie nie zamyka już nagle aplikacji – w pierwszej kolejności zamyka aktywne okno/modal, a w widokach stacji i tras płynnie powraca do ekranu głównego.',
       'Poprawka klawisza Escape w Ustawieniach: Wyeliminowano błąd, w którym naciśnięcie klawisza Esc w oknie ustawień zamiast je zamknąć powodowało otwarcie historii zmian.',
       'Interaktywne stacje docelowe i pośrednie na liście odjazdów: Kliknięcie w nazwę stacji docelowej na karcie pociągu (np. Warszawa Wschodnia) lub dowolnej stacji na osi czasu natychmiast przenosi do rozkładu jazdy wybranej stacji.',
@@ -512,12 +514,12 @@ const CHANGELOG = [
     changes: [
       'Gwarantowany format 24h w kalendarzu: Nowy selektor godziny (00–23) i minut całkowicie eliminuje narzucany przez system format AM/PM, zapewniając pełną kontrolę i czytelność.',
       'Synchronizacja czasu z oficjalnym serwerem NTP (Główny Urząd Miar w Warszawie / tempus1.gum.gov.pl): Serwer i aplikacja precyzyjnie korygują czas lokalny dla Polski (Europe/Warsaw, UTC+2 CEST), eliminując błąd przesunięcia maszynowego (np. 10:08 vs 12:08).',
-      'Inteligentne oznaczanie pociągów serduszkiem (❤️): Zgodnie z preferencjami usunięto puste serduszka zaśmiecające widok stacji; serduszko pojawia się na karcie pociągu wyłącznie wtedy, gdy pociąg jedzie do Twojej ulubionej stacji lub ma ją na swojej trasie.',
+      'Inteligentne oznaczanie pociągów serduszkiem (Ulubione): Zgodnie z preferencjami usunięto puste serduszka zaśmiecające widok stacji; serduszko pojawia się na karcie pociągu wyłącznie wtedy, gdy pociąg jedzie do Twojej ulubionej stacji lub ma ją na swojej trasie.',
       'Nowy kreator pierwszego uruchomienia (Onboarding Wizard): 5-krokowy przewodnik pozwalający wybrać motyw, dostawcę map, obserwowane linie, ulubione stacje oraz czas odświeżania, z opcją ponownego wywołania w Ustawieniach.',
       'Nowy czysty ekran startowy: Usunięto zbędny napis „Jak chcesz sprawdzić pociągi?”, eksponując kafelki wyboru i najważniejsze alerty.',
       'Wybór daty i godziny odjazdów (np. jutro): Widżet kalendarza pozwala łatwo sprawdzić odjazdy na jutro lub dowolny inny dzień z pełnym rozróżnianiem dni roboczych i weekendów.',
       'Trwały zapis ulubionych w plikach cookies na urządzeniu: Stacje i trasy zapamiętywane są w plikach cookies na 365 dni, dzięki czemu nie trzeba ich ponownie dodawać.',
-      'Wyszukiwarka stacji w oknie ulubionych (❤️ w górnym pasku): Szybkie dodawanie i usuwanie stacji z ulubionych z poziomu podręcznego panelu.',
+      'Wyszukiwarka stacji w oknie ulubionych (★ w górnym pasku): Szybkie dodawanie i usuwanie stacji z ulubionych z poziomu podręcznego panelu.',
       'Poprawna polska gramatyka i odmiana alertów: 1 alert, 2-4 alerty, 5+ alertów (np. „7 alertów” zamiast „7 alert(y)”).',
       'Czysty start kreatora: Domyślnie brak zaznaczonych linii (usunięto automatyczne zaznaczanie S1 czy R1; użytkownik decyduje od zera).',
       'Wszystkie linie Kolei Mazowieckich w kreatorze: Pełna lista wszystkich 18 linii standardowych (R1–R9, RL, R21, R31, R60, R61, R62, R80, R81, R82, R90, R91) oraz 13 linii przyspieszonych (RE1–RE91) z zachowaniem podziału na kategorie.',
@@ -533,7 +535,7 @@ const CHANGELOG = [
     date: '23 października 2026',
     current: false,
     changes: [
-      'Serduszka ulubionych bezpośrednio na liście odjazdów: Każda stacja docelowa pociągu (np. Wieliszew, Nasielsk, Lotnisko Chopina) posiada teraz wygodny przycisk serduszka (♡ / ❤️) obok swojej nazwy.',
+      'Serduszka ulubionych bezpośrednio na liście odjazdów: Każda stacja docelowa pociągu (np. Wieliszew, Nasielsk, Lotnisko Chopina) posiada teraz wygodny przycisk serduszka (Ulubione) obok swojej nazwy.',
       'Szybkie dodawanie i usuwanie stacji z ulubionych: Jedno kliknięcie w serduszko natychmiast zapisuje daną stację w ulubionych w plikach cookies oraz pamięci urządzenia.',
       'Czysty i przejrzysty nagłówek stacji: Usunięto pojedyncze serduszko z górnego nagłówka stacji, przenosząc interaktywne oznaczanie wprost na poszczególne pociągi i stacje docelowe.',
       'Błyskawiczna synchronizacja stanu: Polubienie stacji natychmiast aktualizuje wszystkie pociągi zmierzające w tym samym kierunku oraz licznik w górnym menu.'
@@ -541,15 +543,15 @@ const CHANGELOG = [
   },
   {
     version: 'v0.94',
-    title: 'Wydanie 0.94: Ulubione z serduszkiem (❤️), Cookies i szybki dostęp w nagłówku',
+    title: 'Wydanie 0.94: Ulubione z serduszkiem (Ulubione), Cookies i szybki dostęp w nagłówku',
     date: '23 października 2026',
     current: false,
     changes: [
-      'Symbol serduszka (❤️) dla ulubionych: Wprowadzono czytelny i nowoczesny motyw serca (zamiast dotychczasowej gwiazdki) przy stacjach kolejowych i trasach połączeń.',
+      'Symbol serduszka (Ulubione) dla ulubionych: Wprowadzono czytelny i nowoczesny motyw serca (zamiast dotychczasowej gwiazdki) przy stacjach kolejowych i trasach połączeń.',
       'Lokalizacja obok nazwy stacji: Przycisk dodawania do ulubionych umieszczono bezpośrednio obok nagłówka stacji kolejowej na tablicy odjazdów, z zachowaniem estetycznego i przestronnego układu.',
       'Naprawa pola wyszukiwania na telefonie: Całkowicie wyeliminowano problem nakładania się na siebie ikonek lupy i gwiazdki w polu wpisywania stacji na wąskich ekranach smartfonów.',
       'Trwały zapis w Cookies na urządzeniu: Ulubione stacje i trasy są zapisywane w ciasteczkach (Cookies) z roczną trwałością oraz pełną synchronizacją z pamięcią przeglądarki.',
-      'Szybki dostęp w górnym pasku: Dodano dedykowaną ikonę serduszka (❤️) u góry po prawej obok dzwonka powiadomień, otwierającą interaktywne okno Twoich ulubionych stacji i relacji z każdego ekranu.'
+      'Szybki dostęp w górnym pasku: Dodano dedykowaną ikonę serduszka (Ulubione) u góry po prawej obok dzwonka powiadomień, otwierającą interaktywne okno Twoich ulubionych stacji i relacji z każdego ekranu.'
     ]
   },
   {
@@ -749,11 +751,11 @@ function triggerHalloweenSpook() {
   const spook = document.createElement('div');
   spook.className = 'halloween-spook-float';
   const phrases = [
-    '👻 Buuu! Wesołego Halloween!',
-    '🎃 Cukierek albo psikus!',
-    '🦇 *Ssszszsz*... Nietoperze odlatują!',
-    '🕷️ Pająk pilnuje rozkładu jazdy!',
-    '🧙‍♀️ Pociąg zaczarowany – zero opóźnień!'
+    'Buuu! Wesołego Halloween!',
+    'Cukierek albo psikus!',
+    '*Ssszszsz*... Nietoperze odlatują!',
+    'Pająk pilnuje rozkładu jazdy!',
+    'Pociąg zaczarowany – zero opóźnień!'
   ];
   spook.textContent = phrases[Math.floor(Math.random() * phrases.length)];
 
@@ -992,20 +994,20 @@ function calculateLiveTrainPosition(stops, delayMin, userTrip) {
     if (userStartStop && curMin < userStartStop.estMin) {
       const minUntilStart = Math.max(1, Math.round(userStartStop.estMin - curMin));
       return {
-        badgeHtml: `<div class="train-live-phase-badge phase-approaching">⏳ Zbliża się do Twojej stacji (${userStartStop.name}) • Za ok. ${minUntilStart} min</div>`,
+        badgeHtml: `<div class="train-live-phase-badge phase-approaching"><span class="train-live-phase-tag phase-tag-approach">ZBLIŻA SIĘ</span> (${userStartStop.name}) • Za ok. ${minUntilStart} min</div>`,
         detailHtml: `Planowy odjazd z Twojej stacji <strong>${userStartStop.name}</strong>: godz. <strong>${userStartStop.time || '--'}</strong>`
       };
     }
     if (userStartStop && userEndStop && curMin >= userStartStop.estMin && curMin <= userEndStop.estMin) {
       const minUntilEnd = Math.max(1, Math.round(userEndStop.estMin - curMin));
       return {
-        badgeHtml: `<div class="train-live-phase-badge phase-on-trip">🚆 Na Twojej trasie (${userStartStop.name} ➔ ${userEndStop.name})</div>`,
+        badgeHtml: `<div class="train-live-phase-badge phase-on-trip"><span class="train-live-phase-tag phase-tag-active">W TRASIE</span> (${userStartStop.name} ➔ ${userEndStop.name})</div>`,
         detailHtml: `Planowy przyjazd do Twojego celu <strong>${userEndStop.name}</strong>: godz. <strong>${userEndStop.time || '--'}</strong> (za ok. ${minUntilEnd} min)`
       };
     }
     if (userEndStop && curMin > userEndStop.estMin) {
       return {
-        badgeHtml: `<div class="train-live-phase-badge phase-passed">✅ Minął Twoją stację docelową (${userEndStop.name})</div>`,
+        badgeHtml: `<div class="train-live-phase-badge phase-passed"><span class="train-live-phase-tag phase-tag-passed">MINĄŁ STACJĘ</span> (${userEndStop.name})</div>`,
         detailHtml: `Pociąg kontynuuje trasę do stacji końcowej: <strong>${stopsWithTime[stopsWithTime.length - 1].name}</strong>`
       };
     }
@@ -1315,7 +1317,7 @@ function renderRailwayMapContent(allStops, selectedStops, trainInfo, title) {
       const platInfo = s.platform ? `<div class="station-map-popup-platform">${s.platform}</div>` : '';
 
       const tagClass = isStart ? 'tag-origin' : (isEnd ? 'tag-dest' : '');
-      const tagText = isStart ? '🟢 Twój punkt odjazdu' : (isEnd ? '🔴 Twój cel podróży' : 'Twoja trasa');
+      const tagText = isStart ? 'START • Punkt odjazdu' : (isEnd ? 'CEL • Punkt docelowy' : 'Trasa przejazdu');
 
       const popupHtml = `
         <div class="station-map-popup">
@@ -1784,7 +1786,23 @@ function closeNotifyModal(syncHistory = true) {
 }
 
 // Immediate Synchronous Bootstrap
+
+function startHeaderClock() {
+  const el = document.getElementById('headerClockDigits');
+  if (!el) return;
+  const update = () => {
+    const now = new Date();
+    const h = String(now.getHours()).padStart(2, '0');
+    const m = String(now.getMinutes()).padStart(2, '0');
+    const s = String(now.getSeconds()).padStart(2, '0');
+    el.textContent = `${h}:${m}:${s}`;
+  };
+  update();
+  setInterval(update, 1000);
+}
+
 function bootstrap() {
+  startHeaderClock();
   applyTheme(state.theme);
   // Clear any legacy beta GUI state
   localStorage.removeItem('kolej_gui_mode');
@@ -1878,7 +1896,7 @@ async function registerServiceWorker() {
   }
 }
 
-// 1b. Favorites System (Cookies & localStorage persistence with Heart icon ❤️)
+// 1b. Favorites System (Cookies & localStorage persistence with Heart icon ★)
 function saveFavorites() {
   const json = JSON.stringify(state.favorites);
   // Persist in device cookies (365 days)
@@ -1947,8 +1965,8 @@ function updateFavButtonsState() {
     elements.routeFavBtn.classList.toggle('active', isFav);
     elements.routeFavBtn.classList.toggle('is-fav', isFav);
     const span = elements.routeFavBtn.querySelector('span');
-    if (span) span.textContent = isFav ? 'Zapisana ❤️' : 'Ulubiona';
-    elements.routeFavBtn.title = isFav ? 'Usuń trasę z ulubionych (pełne serce ❤️)' : 'Dodaj trasę do ulubionych (puste serduszko 🤍)';
+    if (span) span.textContent = isFav ? 'Zapisana' : 'Ulubiona';
+    elements.routeFavBtn.title = isFav ? 'Usuń trasę z ulubionych' : 'Dodaj trasę do ulubionych';
 
     const routeHeartSvg = elements.routeFavBtn.querySelector('svg');
     if (routeHeartSvg) {
@@ -1968,7 +1986,7 @@ function updateFavButtonsState() {
     if (!stName) return;
     const isFav = isStationFavorite(stName);
     btn.classList.toggle('is-fav', isFav);
-    btn.title = isFav ? `Usuń stację ${stName} z ulubionych (pełne serce ❤️)` : `Dodaj stację ${stName} do ulubionych (puste serduszko 🤍)`;
+    btn.title = isFav ? `Usuń stację ${stName} z ulubionych` : `Dodaj stację ${stName} do ulubionych`;
     btn.setAttribute('aria-label', isFav ? `Usuń stację ${stName} z ulubionych` : `Dodaj stację ${stName} do ulubionych`);
     const svg = btn.querySelector('svg');
     if (svg) {
@@ -1998,7 +2016,7 @@ function renderHomeFavorites() {
     pill.type = 'button';
     pill.className = 'home-fav-pill';
     pill.innerHTML = `
-      <span class="fav-type-badge">❤️ Stacja</span>
+      <span class="fav-type-badge">STACJA</span>
       <span>${st.name}</span>
     `;
     pill.addEventListener('click', async () => {
@@ -2017,7 +2035,7 @@ function renderHomeFavorites() {
     pill.type = 'button';
     pill.className = 'home-fav-pill';
     pill.innerHTML = `
-      <span class="fav-type-badge">❤️ Trasa</span>
+      <span class="fav-type-badge">TRASA</span>
       <span>${rt.from} ➔ ${rt.to}</span>
     `;
     pill.addEventListener('click', () => {
@@ -2061,7 +2079,7 @@ function renderFavoritesModal() {
     item.title = `Przejdź do rozkładu stacji ${escapeHtml(st.name)}`;
     item.innerHTML = `
       <div class="fav-modal-info">
-        <span class="fav-modal-icon">❤️</span>
+        <span class="fav-modal-icon"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></span>
         <span class="fav-modal-name">${escapeHtml(st.name)}</span>
       </div>
       <div class="fav-modal-actions">
@@ -2118,7 +2136,7 @@ function renderFavoritesModal() {
     item.title = `Wyszukaj połączenia ${escapeHtml(rt.from)} ➔ ${escapeHtml(rt.to)}`;
     item.innerHTML = `
       <div class="fav-modal-info">
-        <span class="fav-modal-icon">❤️</span>
+        <span class="fav-modal-icon"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></span>
         <span class="fav-modal-name">${escapeHtml(rt.from)} ➔ ${escapeHtml(rt.to)}</span>
       </div>
       <div class="fav-modal-actions">
@@ -2358,7 +2376,7 @@ function renderRouteConnections(connections, fromName, toName, routeData) {
     return twinSuggestions.map(sug => `
       <div class="twin-suggestion-banner">
         <div class="twin-suggestion-content">
-          <span class="twin-suggestion-icon">💡</span>
+          <span class="twin-suggestion-icon">ℹ</span>
           <span class="twin-suggestion-text">${sug.label}</span>
         </div>
         <button type="button" class="btn-twin-swap" data-target-station="${sug.station}" data-swap-type="${sug.type}">
@@ -2428,14 +2446,14 @@ function renderRouteConnections(connections, fromName, toName, routeData) {
           <span class="line-badge ${badgeClass}">${displayLine}</span>
           <span class="train-carrier-badge">${conn.operator}</span>
           ${taborLabel ? `<span class="train-number-text">${taborLabel}</span>` : ''}
-          ${conn.is_transfer ? `<span class="transfer-pill-tag">🔄 1 przesiadka</span>` : ''}
+          ${conn.is_transfer ? `<span class="transfer-pill-tag">1 przesiadka</span>` : ''}
         </div>
         ${delayHtml}
       </div>
 
       ${conn.is_transfer ? `
         <div class="conn-transfer-alert-box">
-          <span>🔄 Przesiadka: <strong>${conn.transfer_station}</strong> • Czas na przesiadkę: <strong>${conn.transfer_wait_min} min</strong></span>
+          <span>Przesiadka: <strong>${conn.transfer_station}</strong> • Czas na przesiadkę: <strong>${conn.transfer_wait_min} min</strong></span>
         </div>
       ` : ''}
 
@@ -2447,7 +2465,7 @@ function renderRouteConnections(connections, fromName, toName, routeData) {
         </div>
 
         <div class="conn-middle">
-          <span class="conn-duration-chip">⏱ ${conn.duration || '--'}</span>
+          <span class="conn-duration-chip">${conn.duration || '--'}</span>
           <div class="conn-arrow-line ${intermediateStops.length > 0 ? 'mobile-only-arrow' : ''}">
             <svg width="60" height="12" viewBox="0 0 60 12" fill="none" stroke="currentColor" stroke-width="2">
               <line x1="0" y1="6" x2="52" y2="6"/>
@@ -2546,7 +2564,7 @@ function renderRouteConnections(connections, fromName, toName, routeData) {
               </div>
             </div>
             <div class="conn-transfer-divider">
-              <span>🔄 Przesiadka: stacja ${conn.transfer_station} (${conn.transfer_wait_min} min na przesiadkę)</span>
+              <span>Przesiadka: stacja ${conn.transfer_station} (${conn.transfer_wait_min} min na przesiadkę)</span>
             </div>
             <div class="conn-leg-card">
               <div class="conn-leg-header">
@@ -2661,8 +2679,8 @@ function formatIntermediateStationsPhrase(count) {
 async function shareConnectionRoute(conn, buttonEl) {
   const intermediateCount = (conn.stops && conn.stops.length > 2) ? (conn.stops.length - 2) : 0;
   const stopsPhrase = formatIntermediateStationsPhrase(intermediateCount);
-  const transferLine = conn.is_transfer && conn.transfer_station ? `\n🔄 Przesiadka: ${conn.transfer_station} (${conn.transfer_wait_min || 0} min)` : '';
-  const shareText = `🚆 Startuję ze stacji ${conn.from_station}${transferLine}\n🛤️ ${stopsPhrase}\n🏁 O ${conn.arrival_time} wysiadam na stacji ${conn.to_station}`;
+  const transferLine = conn.is_transfer && conn.transfer_station ? `\nPrzesiadka: ${conn.transfer_station} (${conn.transfer_wait_min || 0} min)` : '';
+  const shareText = `Startuję ze stacji ${conn.from_station}${transferLine}\nTrasa: ${stopsPhrase}\nO ${conn.arrival_time} wysiadam na stacji ${conn.to_station}`;
 
   // 1. Zawsze kopiuj do schowka
   let copied = false;
@@ -3057,7 +3075,7 @@ function renderDepartures(departures) {
     const countdownBadge = getCountdownBadge(dep.estimated_time || dep.scheduled_time, isLate, dep.delay_minutes);
     const taborLabel = dep.carrier || (dep.train_number ? `nr ${dep.train_number}` : '');
     const isFavTrain = isTrainServingFavorite(dep);
-    const favHeartBadge = isFavTrain ? `<span class=\"train-fav-badge\" title=\"Pociąg jedzie do Twojej ulubionej stacji (${escapeHtml(dep.direction)})!\">❤️</span>` : '';
+    const favHeartBadge = isFavTrain ? `<span class=\"train-fav-badge\" title=\"Pociąg jedzie do Twojej ulubionej stacji (${escapeHtml(dep.direction)})!\">★</span>` : '';
 
     card.innerHTML = `
       <div class="dep-card-header">
@@ -3167,10 +3185,10 @@ function renderDepartures(departures) {
                       <div class="stop-dot"></div>
                       <div class="stop-name" style="${isCurrent ? 'color: var(--accent-cyan); font-weight: 800;' : ''}">
                         ${isCurrent
-                          ? `<span>${escapeHtml(s.name)} 📍</span>`
+                          ? `<span>${escapeHtml(s.name)}</span>`
                           : `<span class="stop-name-link" role="button" tabindex="0" title="Przejdź do rozkładu stacji ${escapeHtml(s.name)}" data-station="${escapeHtml(s.name)}">${escapeHtml(s.name)}</span>`
                         }
-                        ${isStopFav ? `<span class=\"train-fav-badge\" title=\"Ulubiona stacja\">❤️</span>` : ''}
+                        ${isStopFav ? `<span class=\"train-fav-badge\" title=\"Ulubiona stacja\">★</span>` : ''}
                       </div>
                       <div class="stop-time">${s.time}</div>
                       ${s.platform ? `<div class="stop-platform">${s.platform}</div>` : ''}
@@ -4067,7 +4085,7 @@ function renderDisruptions(disruptions = null) {
     if (delayedLines.length > 0) {
       bannerHtml += `
         <div class="disruption-banner-delays-row">
-          <span class="disruption-banner-delays-label">⏱️ Opóźnienia na liniach:</span>
+          <span class="disruption-banner-delays-label">Opóźnienia na liniach:</span>
           ${delayedLines.map(dl => `
             <span class="banner-delay-pill">
               <span class="line-badge ${dl.operator}">${dl.line}</span>
@@ -4081,7 +4099,7 @@ function renderDisruptions(disruptions = null) {
     generalNotices.forEach((d) => {
       const isYesterday = !!d.is_yesterday;
       const dayTag = `<span class="disruptions-day-tag ${isYesterday ? 'tag-yesterday' : 'tag-today'}" style="margin-left: 4px; font-size: 0.65rem;">${d.day_label || (isYesterday ? 'Wczoraj' : 'Dzisiaj')}</span>`;
-      const timeAgoHtml = d.time_ago ? `<span class="disruptions-time-ago" style="margin-left: 5px; font-size: 0.65rem;">⏱ ${d.time_ago}</span>` : '';
+      const timeAgoHtml = d.time_ago ? `<span class="disruptions-time-ago" style="margin-left: 5px; font-size: 0.65rem;">${d.time_ago}</span>` : '';
       const pubDate = d.published_formatted || d.published || '';
 
       bannerHtml += `
@@ -4183,7 +4201,7 @@ function renderHomeDelays() {
     bodyHtml += `
       <div class="home-delays-col">
         <div class="home-delays-col-header">
-          <span>⏱️ Największe opóźnienia (${top3Trains.length})</span>
+          <span>Największe opóźnienia (${top3Trains.length})</span>
         </div>
     `;
     if (top3Trains.length > 0) {
@@ -4226,7 +4244,7 @@ function renderHomeDelays() {
     bodyHtml += `
       <div class="home-delays-col home-delays-col-stations" role="button" title="Kliknij, aby otworzyć opóźnienia wg stacji">
         <div class="home-delays-col-header">
-          <span>🚉 Stacje z opóźnieniami (${top3Stations.length})</span>
+          <span>Stacje z opóźnieniami (${top3Stations.length})</span>
           <span style="font-size: 0.68rem; color: #93c5fd; font-weight: 700; text-transform: none;">zobacz stacje ➔</span>
         </div>
     `;
@@ -4236,7 +4254,7 @@ function renderHomeDelays() {
         bodyHtml += `
           <div class="home-delays-station-item" data-station="${escapeHtml(st.station_name)}" title="Sprawdź opóźnienia na stacji ${escapeHtml(st.station_name)}">
             <div class="home-delays-station-left">
-              <span class="home-delays-station-icon">🚉</span>
+              <span class="home-delays-station-icon">STN</span>
               <span class="home-delays-station-name" title="${escapeHtml(st.station_name)}">${escapeHtml(st.station_name)}</span>
             </div>
             <div class="home-delays-station-meta">
@@ -4320,14 +4338,14 @@ function renderDelayedTrainPillWithStops(tr, key, opFallback = 'km') {
         <div class="delayed-train-pill-timing">
           <span class="delayed-train-sched">${tr.scheduled_time || ''}</span>
           ${tr.estimated_time && tr.estimated_time !== tr.scheduled_time ? `<span class="delayed-train-est">➔ ${tr.estimated_time}</span>` : ''}
-          <span class="delayed-train-badge">⏱️ ${tr.delay_text}</span>
+          <span class="delayed-train-badge">+Δ ${tr.delay_text}</span>
         </div>
       </div>
 
       <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 2px;">
         ${detailsUrl ? `
           <button type="button" class="train-stops-accordion-toggle" data-key="${key}" data-url="${escapeHtml(detailsUrl)}" data-delay="${delayMin}" data-station="${escapeHtml(stationName)}">
-            🗺️ Trasa i stacje na żywo ▾
+            Trasa i stacje na żywo ▾
           </button>
         ` : `
           <span style="font-size: 0.7rem; color: #94a3b8;">${stationName ? `Stacja pomiaru: ${escapeHtml(stationName)} • ` : ''}opóźnienie ${tr.delay_text}</span>
@@ -4390,7 +4408,7 @@ function renderDisruptionsModalContent() {
         ? d.lines.map((l) => `<span class="line-badge ${l.startsWith('S') ? 'skm' : (l.startsWith('R') || l === 'KM' || l === 'RL' ? 'km' : 'other')}">${l}</span>`).join(' ')
         : '';
       const dayTagHtml = `<span class="disruptions-day-tag ${isYesterday ? 'tag-yesterday' : 'tag-today'}">${d.day_label || (isYesterday ? 'Wczoraj' : 'Dzisiaj')}</span>`;
-      const timeAgoHtml = d.time_ago ? `<span class="disruptions-time-ago">⏱ ${d.time_ago}</span>` : '';
+      const timeAgoHtml = d.time_ago ? `<span class="disruptions-time-ago">${d.time_ago}</span>` : '';
       const pubDateText = d.published_formatted || d.published || '';
 
       html += `
@@ -4432,10 +4450,10 @@ function renderDisruptionsModalContent() {
     <div class="delays-view-controls">
       <div class="delays-subview-toggle">
         <button type="button" class="delays-subview-btn ${state.delaysSubView === 'lines' ? 'active' : ''}" id="delaysSubViewLinesBtn">
-          🚊 Opóźnienie linii (${delayedLines.length})
+          Opóźnienia linii (${delayedLines.length})
         </button>
         <button type="button" class="delays-subview-btn ${state.delaysSubView === 'stations' ? 'active' : ''}" id="delaysSubViewStationsBtn">
-          🚉 Opóźnienia wg stacji
+          Opóźnienia stacji
         </button>
       </div>
     </div>
@@ -4502,10 +4520,10 @@ function renderDisruptionsModalContent() {
             <div class="delayed-line-card-header">
               <div class="delayed-line-badge-group">
                 <span class="line-badge ${dl.operator}">${dl.line}</span>
-                <span class="delayed-line-val">⏱️ ${dl.delay_text}</span>
+                <span class="delayed-line-val">+Δ ${dl.delay_text}</span>
                 ${dl.trains_count > 0 ? `<span class="delayed-trains-count-badge">${dl.trains_count} ${dl.trains_count === 1 ? 'pociąg' : (dl.trains_count < 5 ? 'pociągi' : 'pociągów')}</span>` : ''}
               </div>
-              ${dl.time_ago ? `<span class="delayed-line-time">⏱ ${dl.time_ago}</span>` : ''}
+              ${dl.time_ago ? `<span class="delayed-line-time">${dl.time_ago}</span>` : ''}
             </div>
             <div class="delayed-line-title">${dl.title}</div>
             ${dl.description ? `<div class="delayed-line-desc">${dl.description}</div>` : ''}
@@ -4559,7 +4577,7 @@ function renderDisruptionsModalContent() {
             Wszystkie węzły (${totalDelayedTrains})
           </button>
           <button type="button" class="delays-station-pill ${selStation === curStName ? 'active' : ''}" data-station="${escapeHtml(curStName)}">
-            📍 ${escapeHtml(curStName)}
+            ${escapeHtml(curStName)}
           </button>
           ${stationsList.map(st => `
             <button type="button" class="delays-station-pill ${selStation === st.station_name ? 'active' : ''}" data-station="${escapeHtml(st.station_name)}">
@@ -4586,7 +4604,7 @@ function renderDisruptionsModalContent() {
             <div class="delayed-line-card">
               <div class="delayed-line-card-header">
                 <div class="delayed-line-badge-group">
-                  <span style="font-weight: 800; font-size: 0.95rem; color: #ffffff;">🚉 ${escapeHtml(st.station_name)}</span>
+                  <span style="font-weight: 800; font-size: 0.95rem; color: #ffffff;">${escapeHtml(st.station_name)}</span>
                   <span class="delayed-line-val">maks. ${escapeHtml(st.max_delay_text || '')}</span>
                   <span class="delayed-trains-count-badge">${st.trains_count} ${st.trains_count === 1 ? 'pociąg' : (st.trains_count < 5 ? 'pociągi' : 'pociągów')}</span>
                 </div>
@@ -4620,7 +4638,7 @@ function renderDisruptionsModalContent() {
             <div class="delayed-line-card">
               <div class="delayed-line-card-header">
                 <div class="delayed-line-badge-group">
-                  <span style="font-weight: 800; font-size: 1rem; color: #ffffff;">🚉 Stacja ${escapeHtml(selStation)}</span>
+                  <span style="font-weight: 800; font-size: 1rem; color: #ffffff;">Stacja ${escapeHtml(selStation)}</span>
                   <span class="delayed-line-val">maks. ${escapeHtml(stData.max_delay_text || '')}</span>
                   <span class="delayed-trains-count-badge">${selTrains.length} ${selTrains.length === 1 ? 'pociąg' : (selTrains.length < 5 ? 'pociągi' : 'pociągów')}</span>
                 </div>
@@ -4720,12 +4738,12 @@ function attachDelaysModalHandlers() {
       const isHidden = accordion.style.display === 'none' || accordion.style.display === '';
       if (!isHidden) {
         accordion.style.display = 'none';
-        btn.textContent = '🗺️ Trasa i stacje na żywo ▾';
+        btn.textContent = 'Trasa i stacje na żywo ▾';
         return;
       }
 
       accordion.style.display = 'block';
-      btn.textContent = '🗺️ Zwiń trasę ▴';
+      btn.textContent = 'Zwiń trasę ▴';
 
       if (accordion.getAttribute('data-loaded') === 'true') {
         return;
@@ -4788,7 +4806,7 @@ function attachDelaysModalHandlers() {
           stopsHtml += `
             <div class="train-stops-timeline-row ${isMeasured ? 'measured' : ''}">
               <div class="train-stop-station-col">
-                <span class="train-stop-dot ${isMeasured ? 'measured' : ''}">${isMeasured ? '📍' : '•'}</span>
+                <span class="train-stop-dot ${isMeasured ? 'measured' : ''}">●</span>
                 <span class="train-stop-name" title="${stTitle}">${stTitle}</span>
                 ${platTrack ? `<span class="train-stop-plat">${platTrack}</span>` : ''}
                 ${isMeasured ? `<span class="train-stop-measured-badge">Tu zmierzono</span>` : ''}
@@ -5048,7 +5066,7 @@ function getStationTags(stationName, index, total) {
     tags.push({ text: 'Metro M2', cls: 'm2' });
   }
   if (s.includes('lotnisko chopina') || s === 'modlin') {
-    tags.push({ text: '✈ Lotnisko', cls: 'airport' });
+    tags.push({ text: 'Lotnisko Chopina', cls: 'airport' });
   }
   if (s === 'warszawa zachodnia' || s === 'warszawa wschodnia' || s === 'warszawa centralna') {
     tags.push({ text: 'Węzeł PKP', cls: 'hub' });
@@ -5107,11 +5125,11 @@ function renderLinesListStep() {
     const dlInfo = (state.delayedLines || []).find(dl => dl.line === line.id);
     if (dlInfo || line.has_delay) {
       const dVal = (dlInfo && dlInfo.delay_text) || line.delay_text || 'opóźnienie';
-      disHtml = `<span class="line-disruption-chip has-delay">⏱️ ${dVal}</span>`;
+      disHtml = `<span class="line-disruption-chip has-delay">+Δ ${dVal}</span>`;
     } else if (line.has_disruptions && line.disruptions_count > 0) {
-      disHtml = `<span class="line-disruption-chip has-alert">⚠️ ${formatAlertCount(line.disruptions_count)}</span>`;
+      disHtml = `<span class="line-disruption-chip has-alert">Alert: ${formatAlertCount(line.disruptions_count)}</span>`;
     } else {
-      disHtml = `<span class="line-disruption-chip ok">✓ Bez zakłóceń</span>`;
+      disHtml = `<span class="line-disruption-chip ok">Ruch płynny</span>`;
     }
 
     card.innerHTML = `
@@ -5318,7 +5336,7 @@ function selectDirection(dirId) {
       const tags = getStationTags(stName, idx, total);
       const tagsHtml = tags.map(t => `<span class="timeline-chip ${t.cls}">${t.text}</span>`).join('');
       const isFav = isStationFavorite(stName);
-      const favBadgeHtml = isFav ? `<span class="train-fav-badge timeline-station-fav" role="button" tabindex="0" title="Stacja w Twoich ulubionych (${escapeHtml(stName)}) - kliknij, aby usunąć">❤️</span>` : '';
+      const favBadgeHtml = isFav ? `<span class="train-fav-badge timeline-station-fav" role="button" tabindex="0" title="Stacja w Twoich ulubionych (${escapeHtml(stName)}) - kliknij, aby usunąć">★</span>` : '';
 
       row.innerHTML = `
         <div class="timeline-track-col">
@@ -5938,7 +5956,7 @@ function setupEventListeners() {
     btnForceAppUpdate.addEventListener('click', async (e) => {
       e.preventDefault();
       btnForceAppUpdate.disabled = true;
-      btnForceAppUpdate.textContent = '⏳ Czyszczenie pamięci...';
+      btnForceAppUpdate.textContent = 'Czyszczenie pamięci...'
       try {
         if ('caches' in window) {
           const keys = await caches.keys();
@@ -6049,7 +6067,7 @@ function setupEventListeners() {
   themeCardElements.forEach((c) => {
     c.addEventListener('click', () => {
       if (isHalloweenActive()) {
-        showToast('🎃 Motyw Halloween jest aktywny i zablokowany do 2 listopada 23:59! 👻');
+        showToast('Motyw Halloween jest aktywny w sezonie do 2 listopada 23:59!');
         return;
       }
       if (c.dataset.theme === 'halloween') return;
@@ -6436,7 +6454,7 @@ function renderFavSearchResults(stations, query) {
     row.innerHTML = `
       <span class="fav-search-st-name">${escapeHtml(st.name)}</span>
       <button type="button" class="btn-fav-toggle ${isFav ? 'is-fav' : ''}" data-name="${escapeHtml(st.name)}" data-id="${escapeHtml(st.id || '')}">
-        ${isFav ? '❤️ W ulubionych' : '🤍 Dodaj'}
+        ${isFav ? 'Zapisana' : '+ Dodaj'}
       </button>
     `;
 
@@ -6447,7 +6465,7 @@ function renderFavSearchResults(stations, query) {
       toggleFavoriteStation(st.name, st.id);
       const nowFav = isStationFavorite(st.name);
       btn.classList.toggle('is-fav', nowFav);
-      btn.innerHTML = nowFav ? '❤️ W ulubionych' : '🤍 Dodaj';
+      btn.innerHTML = nowFav ? 'Zapisana' : '+ Dodaj';
     });
 
     elements.favModalSearchResults.appendChild(row);
@@ -6675,12 +6693,12 @@ function renderWizardThemes() {
         <span class="swatch-bubble b2"></span>
       </div>
       <div>
-        <div style="font-weight: 700; font-size: 0.88rem; color: #ff7518;">🎃 Motyw Halloween</div>
+        <div style="font-weight: 700; font-size: 0.88rem; color: #ff7518;">Motyw Halloween (Sezonowy)</div>
         <div style="font-size: 0.74rem; color: var(--text-muted);">Domyślny do 2.11 23:59 (zablokowany)</div>
       </div>
     `;
     card.addEventListener("click", () => {
-      showToast("🎃 Motyw Halloween jest zablokowany jako domyślny do 2 listopada 23:59!");
+      showToast("Motyw Halloween jest zablokowany jako domyślny do 2 listopada 23:59!");
     });
     elements.wizardThemeGrid.appendChild(card);
     return;
@@ -6800,7 +6818,7 @@ function renderWizardStation() {
       const isFav = isStationFavorite(stName);
       const chip = document.createElement("div");
       chip.className = `wizard-quick-chip ${isFav ? "is-fav" : ""}`;
-      chip.textContent = `${isFav ? "❤️ " : "＋ "}${stName}`;
+      chip.textContent = `${isFav ? "★ " : "＋ "}${stName}`;
       chip.addEventListener("click", () => {
         toggleFavoriteStation(stName);
         renderWizardStation();
@@ -6819,7 +6837,7 @@ function updateWizardFavBanner() {
     elements.wizardSavedFavsBanner.style.display = "flex";
     const names = state.favorites.stations.map(s => s.name).join(", ");
     elements.wizardSavedFavsBanner.innerHTML = `
-      <span>❤️ Zapisane stacje (${count}): <strong>${escapeHtml(names)}</strong></span>
+      <span>Zapisane stacje (${count}): <strong>${escapeHtml(names)}</strong></span>
     `;
   } else {
     elements.wizardSavedFavsBanner.style.display = "none";
@@ -6847,7 +6865,7 @@ function renderWizardStationSearchResults(stations, query) {
     row.innerHTML = `
       <span class="fav-search-st-name">${escapeHtml(st.name)}</span>
       <button type="button" class="btn-fav-toggle ${isFav ? "is-fav" : ""}" data-name="${escapeHtml(st.name)}">
-        ${isFav ? "❤️ W ulubionych" : "🤍 Dodaj"}
+        ${isFav ? "Zapisana" : "+ Dodaj"}
       </button>
     `;
     const btn = row.querySelector(".btn-fav-toggle");
@@ -6858,7 +6876,7 @@ function renderWizardStationSearchResults(stations, query) {
       renderWizardStation();
       const nowFav = isStationFavorite(st.name);
       btn.classList.toggle("is-fav", nowFav);
-      btn.innerHTML = nowFav ? "❤️ W ulubionych" : "🤍 Dodaj";
+      btn.innerHTML = nowFav ? "Zapisana" : "+ Dodaj";
     });
     elements.wizardStationResults.appendChild(row);
   });

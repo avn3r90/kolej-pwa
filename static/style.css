@@ -1,315 +1,732 @@
 /**
  * Kolej Live - Pasażerski asystent kolejowy PWA (KM / SKM Warszawa)
  * Copyright (C) 2026 Kolej Live Contributors
- *
- * This program is free software; you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation; either version 2 of the License, or
- * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program; if not, write to the Free Software
- * Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.
- *
  * SPDX-License-Identifier: GPL-2.0-or-later
+ *
+ * Styl wizualny: Peronowy SIP (System Informacji Pasażerskiej)
+ * Inspiracja: Dworcowe tablice odjazdów Solari / wyświetlacze matrycowe LED
  */
 
-/* Base Themes Variables */
+/* ==========================================================================
+   PERONOWY SIP - LOCAL TRANSIT TYPOGRAPHY (OFL 1.1)
+   Albert Sans (Signage & UI) + Red Hat Mono (Tabular Departures & Clocks)
+   ========================================================================== */
+
+@font-face {
+  font-family: 'Albert Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('fonts/albert-sans-latin-ext-400.woff2') format('woff2');
+  unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Albert Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('fonts/albert-sans-latin-400.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Albert Sans';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('fonts/albert-sans-latin-ext-600.woff2') format('woff2');
+  unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Albert Sans';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('fonts/albert-sans-latin-400.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Albert Sans';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('fonts/albert-sans-latin-ext-700.woff2') format('woff2');
+  unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Albert Sans';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('fonts/albert-sans-latin-700.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Red Hat Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('fonts/red-hat-mono-latin-ext-500.woff2') format('woff2');
+  unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Red Hat Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('fonts/red-hat-mono-latin-500.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Red Hat Mono';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('fonts/red-hat-mono-latin-ext-700.woff2') format('woff2');
+  unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Red Hat Mono';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('fonts/red-hat-mono-latin-700.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+
+/* ==========================================================================
+   PERONOWY SIP - THEME TOKENS & SYSTEM PALETTE
+   8 unikalnych interpretacji informacji pasażerskiej i kolejowej
+   ========================================================================== */
+
 :root, [data-theme="cyber-dark"] {
-  --bg-primary: #0b0f19;
-  --bg-secondary: #131d31;
-  --bg-tertiary: #1e293b;
-  --bg-card: #182235;
-  --bg-card-hover: #1f2d45;
-  --border-color: #2a3b53;
-  --border-active: #38bdf8;
+  /* Domyślny Peronowy SIP: ciemny grafit, bursztynowe diody LED, błękit serwisowy */
+  --bg-primary: #080b11;
+  --bg-secondary: #0f141f;
+  --bg-tertiary: #161e2e;
+  --bg-card: #121824;
+  --bg-card-hover: #182030;
+  --border-color: #1f2b3e;
+  --border-active: #f59e0b;
+  --border-subtle: #141c2a;
+  
   --text-primary: #f8fafc;
   --text-secondary: #94a3b8;
   --text-muted: #64748b;
+  --text-dim: #475569;
+  
+  --sip-amber: #f59e0b;
+  --sip-amber-glow: rgba(245, 158, 11, 0.25);
+  --sip-cyan: #38bdf8;
   --accent-blue: #0284c7;
   --accent-cyan: #38bdf8;
-  --header-bg: rgba(11, 15, 25, 0.95);
+  
+  --header-bg: rgba(8, 11, 17, 0.96);
   --status-on-time: #10b981;
   --status-delayed: #ef4444;
   --status-warning: #f59e0b;
+  
   --km-color: #22c55e;
-  --skm-color: #facc15;
+  --skm-color: #eab308;
   --ic-color: #f97316;
-  --radius-lg: 14px;
-  --radius-md: 10px;
-  --radius-sm: 6px;
-  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --wkd-color: #06b6d4;
+  
+  --radius-lg: 6px;
+  --radius-md: 4px;
+  --radius-sm: 2px;
+  
+  --font-sans: 'Albert Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: 'Red Hat Mono', 'SF Mono', Consolas, Monaco, monospace;
 }
 
 [data-theme="rail-classic"] {
-  --bg-primary: #070e1c;
-  --bg-secondary: #0d1b33;
-  --bg-tertiary: #152747;
-  --bg-card: #11223e;
-  --bg-card-hover: #172d52;
-  --border-color: #1e3860;
-  --border-active: #f59e0b;
+  /* Klasyk Kolejowy: PKP granat, mosiężny złoty, solidny dworcowy kontrast */
+  --bg-primary: #040a17;
+  --bg-secondary: #0a1429;
+  --bg-tertiary: #102040;
+  --bg-card: #0c1830;
+  --bg-card-hover: #122244;
+  --border-color: #1a3058;
+  --border-active: #d97706;
+  --border-subtle: #0f1c36;
+  
   --text-primary: #f8fafc;
   --text-secondary: #cbd5e1;
   --text-muted: #94a3b8;
+  --text-dim: #64748b;
+  
+  --sip-amber: #fbbf24;
+  --sip-amber-glow: rgba(251, 191, 36, 0.25);
+  --sip-cyan: #60a5fa;
   --accent-blue: #2563eb;
-  --accent-cyan: #f59e0b;
-  --header-bg: rgba(7, 14, 28, 0.95);
+  --accent-cyan: #fbbf24;
+  --header-bg: rgba(4, 10, 23, 0.96);
+  
+  --radius-lg: 4px;
+  --radius-md: 3px;
+  --radius-sm: 2px;
 }
 
 [data-theme="mazovia-green"] {
-  --bg-primary: #05140f;
-  --bg-secondary: #0a241c;
-  --bg-tertiary: #10362b;
-  --bg-card: #0d2e23;
-  --bg-card-hover: #143e30;
-  --border-color: #1a4a3b;
-  --border-active: #10b981;
+  /* Mazowiecki: głęboka leśna zieleń Kolei Mazowieckich, jaskrawe biało-zielone matryce */
+  --bg-primary: #03100a;
+  --bg-secondary: #071f14;
+  --bg-tertiary: #0c2d1e;
+  --bg-card: #092619;
+  --bg-card-hover: #0f3825;
+  --border-color: #144730;
+  --border-active: #22c55e;
+  --border-subtle: #0b2217;
+  
   --text-primary: #f0fdf4;
-  --text-secondary: #a7f3d0;
-  --text-muted: #6ee7b7;
+  --text-secondary: #bbf7d0;
+  --text-muted: #86efac;
+  --text-dim: #4ade80;
+  
+  --sip-amber: #4ade80;
+  --sip-amber-glow: rgba(74, 222, 128, 0.25);
+  --sip-cyan: #22c55e;
   --accent-blue: #059669;
-  --accent-cyan: #10b981;
-  --header-bg: rgba(5, 20, 15, 0.95);
+  --accent-cyan: #22c55e;
+  --header-bg: rgba(3, 16, 10, 0.96);
 }
 
 [data-theme="warsaw-red"] {
-  --bg-primary: #140d10;
-  --bg-secondary: #22141a;
-  --bg-tertiary: #331c26;
-  --bg-card: #291820;
-  --bg-card-hover: #37202c;
-  --border-color: #4a2736;
-  --border-active: #ef4444;
+  /* Warszawski SKM / ZTM: rubinowa czerń, tramwajowa czerwień i żółć syrenki */
+  --bg-primary: #120609;
+  --bg-secondary: #200b12;
+  --bg-tertiary: #30101b;
+  --bg-card: #260d15;
+  --bg-card-hover: #35131e;
+  --border-color: #4a1727;
+  --border-active: #dc2626;
+  --border-subtle: #240a13;
+  
   --text-primary: #fff1f2;
   --text-secondary: #fecdd3;
   --text-muted: #fda4af;
+  --text-dim: #fb7185;
+  
+  --sip-amber: #facc15;
+  --sip-amber-glow: rgba(250, 204, 21, 0.25);
+  --sip-cyan: #ef4444;
   --accent-blue: #dc2626;
-  --accent-cyan: #ef4444;
-  --header-bg: rgba(20, 13, 16, 0.95);
+  --accent-cyan: #facc15;
+  --header-bg: rgba(18, 6, 9, 0.96);
 }
 
 [data-theme="oled-contrast"] {
+  /* Wysoki Kontrast (OLED AAA): absolutna czerń, czysta biel, bezkompromisowa czytelność w słońcu */
   --bg-primary: #000000;
-  --bg-secondary: #0a0a0a;
-  --bg-tertiary: #171717;
-  --bg-card: #121212;
-  --bg-card-hover: #1c1c1c;
-  --border-color: #383838;
+  --bg-secondary: #080808;
+  --bg-tertiary: #141414;
+  --bg-card: #0d0d0d;
+  --bg-card-hover: #171717;
+  --border-color: #404040;
   --border-active: #facc15;
+  --border-subtle: #262626;
+  
   --text-primary: #ffffff;
-  --text-secondary: #e5e5e5;
-  --text-muted: #a3a3a3;
-  --accent-blue: #eab308;
-  --accent-cyan: #facc15;
-  --header-bg: rgba(0, 0, 0, 0.98);
-}
-
-[data-theme="light-clean"] {
-  --bg-primary: #f8fafc;
-  --bg-secondary: #f1f5f9;
-  --bg-tertiary: #e2e8f0;
-  --bg-card: #ffffff;
-  --bg-card-hover: #f1f5f9;
-  --border-color: #cbd5e1;
-  --border-active: #0284c7;
-  --text-primary: #0f172a;
-  --text-secondary: #334155;
-  --text-muted: #64748b;
-  --accent-blue: #0284c7;
-  --accent-cyan: #0284c7;
-  --header-bg: rgba(255, 255, 255, 0.96);
-  --status-on-time: #15803d;
-  --status-delayed: #dc2626;
-  --status-warning: #d97706;
+  --text-secondary: #f5f5f5;
+  --text-muted: #d4d4d4;
+  --text-dim: #a3a3a3;
+  
+  --sip-amber: #facc15;
+  --sip-amber-glow: rgba(250, 204, 21, 0.35);
+  --sip-cyan: #38bdf8;
+  --accent-blue: #facc15;
+  --accent-cyan: #ffffff;
+  --header-bg: #000000;
+  
+  --radius-lg: 2px;
+  --radius-md: 2px;
+  --radius-sm: 0px;
 }
 
 [data-theme="matrix"] {
-  --bg-primary: #020904;
-  --bg-secondary: #051a0b;
-  --bg-tertiary: #082911;
-  --bg-card: #041408;
-  --bg-card-hover: #07260e;
-  --border-color: #0d3d17;
-  --border-active: #00ff66;
-  --text-primary: #f0fff2;
-  --text-secondary: #7bf898;
-  --text-muted: #2e9646;
-  --accent-blue: #00cc44;
-  --accent-cyan: #00ff66;
-  --header-bg: rgba(2, 9, 4, 0.96);
-  --status-on-time: #00ff66;
-  --status-delayed: #ff3344;
-  --status-warning: #ffcc00;
-  --km-color: #00ff66;
-  --skm-color: #76ff03;
-  --ic-color: #ff9100;
+  /* Matrix CRT: zielony luminofor kineskopowy, pikselowa surowość dyspozytorni */
+  --bg-primary: #010602;
+  --bg-secondary: #031407;
+  --bg-tertiary: #06240d;
+  --bg-card: #041a09;
+  --bg-card-hover: #07290f;
+  --border-color: #0d4017;
+  --border-active: #22c55e;
+  --border-subtle: #08210d;
+  
+  --text-primary: #f0fff4;
+  --text-secondary: #86efac;
+  --text-muted: #4ade80;
+  --text-dim: #22c55e;
+  
+  --sip-amber: #22c55e;
+  --sip-amber-glow: rgba(34, 197, 94, 0.3);
+  --sip-cyan: #4ade80;
+  --accent-blue: #16a34a;
+  --accent-cyan: #22c55e;
+  --header-bg: rgba(1, 6, 2, 0.96);
+  
+  --font-sans: var(--font-mono);
+  --radius-lg: 2px;
+  --radius-md: 2px;
+  --radius-sm: 0px;
 }
 
-[data-theme="matrix"] .brand-title {
-  color: #00ff66;
-  text-shadow: 0 0 10px rgba(0, 255, 102, 0.55);
-  letter-spacing: 0.5px;
+[data-theme="light-clean"] {
+  /* Dworcowy Plakat Odjazdów (Biały): czytelny arkusz rozkładowy, maksymalny kontrast w słońcu */
+  --bg-primary: #f3f4f6;
+  --bg-secondary: #ffffff;
+  --bg-tertiary: #e5e7eb;
+  --bg-card: #ffffff;
+  --bg-card-hover: #f9fafb;
+  --border-color: #cbd5e1;
+  --border-active: #0284c7;
+  --border-subtle: #e2e8f0;
+  
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
+  --text-dim: #94a3b8;
+  
+  --sip-amber: #b45309;
+  --sip-amber-glow: rgba(180, 83, 9, 0.15);
+  --sip-cyan: #0284c7;
+  --accent-blue: #0284c7;
+  --accent-cyan: #0369a1;
+  
+  --header-bg: rgba(255, 255, 255, 0.97);
+  --status-on-time: #15803d;
+  --status-delayed: #dc2626;
+  --status-warning: #b45309;
 }
 
-[data-theme="matrix"] .live-dot {
-  background: #00ff66;
-  box-shadow: 0 0 8px #00ff66;
-}
-
-[data-theme="matrix"] .choice-card:hover {
-  border-color: #00ff66;
-  box-shadow: 0 6px 20px rgba(0, 255, 102, 0.16);
-}
-
-
-/* =========================================
-   HALLOWEEN THEME (Specjalna Edycja do 02.11 23:59 - Dynie, Nietoperze & Pająki)
-   ========================================= */
 [data-theme="halloween"] {
+  /* Sezonowy Ghost Train: mglisty fiolet, żarząca dynia, pajęcza sieć */
   --bg-primary: #0a0612;
   --bg-secondary: #130a24;
   --bg-tertiary: #1f0f38;
   --bg-card: #150a26;
   --bg-card-hover: #210f3c;
   --border-color: #3e1a66;
-  --border-active: #ff7518;
+  --border-active: #ea580c;
+  --border-subtle: #250f3d;
+  
   --text-primary: #fff7ed;
   --text-secondary: #fed7aa;
   --text-muted: #c084fc;
+  --text-dim: #a855f7;
+  
+  --sip-amber: #ea580c;
+  --sip-amber-glow: rgba(234, 88, 12, 0.3);
+  --sip-cyan: #fb923c;
   --accent-blue: #ea580c;
   --accent-cyan: #ff7518;
   --header-bg: rgba(10, 6, 18, 0.96);
-  --status-on-time: #10b981;
-  --status-delayed: #ef4444;
-  --status-warning: #f59e0b;
-  --km-color: #ff7518;
-  --skm-color: #facc15;
-  --ic-color: #ff4500;
 }
 
-[data-theme="halloween"] body {
-  background-color: #0a0612;
-  background-image: 
-    radial-gradient(circle at 85% 10%, rgba(192, 132, 252, 0.12) 0%, transparent 45%),
-    radial-gradient(circle at 15% 35%, rgba(255, 117, 24, 0.08) 0%, transparent 50%),
-    radial-gradient(circle at 50% 90%, rgba(62, 26, 102, 0.25) 0%, transparent 60%);
-  background-attachment: fixed;
+
+/* ==========================================================================
+   PERONOWY SIP - COMPONENT ARCHITECTURE
+   Zegar stacyjny, status sieci, hub operacyjny, tablica Solari & odznaki
+   ========================================================================== */
+
+/* Podstawowe reguły typograficzne i liczbowe */
+html, body {
+  font-family: var(--font-sans);
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-[data-theme="halloween"] .brand-title {
-  color: #ff7518;
-  text-shadow: 0 0 14px rgba(255, 117, 24, 0.7);
+/* Wymuszenie tabularnych cyfr na czasach i peronach */
+.dep-time,
+.sip-clock-digits,
+.stat-val,
+.dep-delay-badge,
+.countdown-badge,
+.train-time-badge,
+.conn-duration-chip,
+.timeline-time,
+.platform-pill {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* Zegar stacyjny w nagłówku */
+.sip-clock {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 4px 8px;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--sip-amber);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+.sip-clock-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--status-on-time);
+  box-shadow: 0 0 6px var(--status-on-time);
+  animation: led-pulse 2s infinite ease-in-out;
+}
+
+.sip-clock-digits {
   letter-spacing: 0.5px;
 }
 
-[data-theme="halloween"] .brand-title::after {
-  content: " 🎃";
-  font-size: 0.95em;
-  display: inline-block;
-  animation: halloween-pumpkin-bob 2.8s ease-in-out infinite;
-  filter: drop-shadow(0 0 8px #ff7518);
-  transform-origin: center bottom;
+/* Pasek statusu sieci kolejowej na ekranie głównym */
+.network-status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  margin: 12px 0 16px;
+  font-size: 0.82rem;
 }
 
-@keyframes halloween-pumpkin-bob {
-  0%, 100% { transform: rotate(0deg) scale(1); }
-  25% { transform: rotate(-10deg) scale(1.12); }
-  75% { transform: rotate(10deg) scale(1.12); }
+.network-status-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
 }
 
-[data-theme="halloween"] .live-dot {
-  background: #ff7518;
-  box-shadow: 0 0 10px #ff7518;
+.network-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--status-on-time);
+  box-shadow: 0 0 5px var(--status-on-time);
 }
 
-/* Wodne znaki na 3 głównych kafelkach wyboru (Dynie, Nietoperze, Duszki) */
-[data-theme="halloween"] .choice-card {
+.network-status-dot.has-issues {
+  background: var(--status-delayed);
+  box-shadow: 0 0 5px var(--status-delayed);
+}
+
+/* Operational Hub (Centrum Dyspozytorskie - Ekran Główny) */
+.operational-hub-section {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+@media (min-width: 640px) {
+  .operational-hub-section {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.btn-hub {
   position: relative;
-  overflow: hidden;
-  border-color: #3e1a66;
-  background: linear-gradient(135deg, #150a26 0%, #1c0d35 100%);
-  transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 14px 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.1s ease;
+  width: 100%;
 }
 
-[data-theme="halloween"] .choice-card:hover {
-  border-color: #ff7518;
-  box-shadow: 0 6px 24px rgba(255, 117, 24, 0.25);
+.btn-hub:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--border-active);
 }
 
-/* Kafelek 1 (A do B): Wyszczerzona Dynia 🎃 */
-[data-theme="halloween"] #btnChooseRoute::before {
-  content: "🎃";
-  position: absolute;
-  right: 14px;
-  bottom: 8px;
-  font-size: 2.3rem;
-  opacity: 0.22;
-  filter: drop-shadow(0 0 6px #ff7518);
-  transition: opacity 0.3s ease, transform 0.3s ease, filter 0.3s ease;
-  pointer-events: none;
-}
-[data-theme="halloween"] #btnChooseRoute:hover::before {
-  opacity: 0.85;
-  transform: scale(1.2) rotate(-8deg);
-  filter: drop-shadow(0 0 14px #ff7518);
+.btn-hub:active {
+  transform: translateY(1px);
 }
 
-/* Kafelek 2 (Szukaj linii): Tajemniczy Nietoperz 🦇 */
-[data-theme="halloween"] #btnChooseLine::before {
-  content: "🦇";
-  position: absolute;
-  right: 14px;
-  bottom: 8px;
-  font-size: 2.3rem;
-  opacity: 0.22;
-  filter: drop-shadow(0 0 6px #c084fc);
-  transition: opacity 0.3s ease, transform 0.3s ease, filter 0.3s ease;
-  pointer-events: none;
-}
-[data-theme="halloween"] #btnChooseLine:hover::before {
-  opacity: 0.85;
-  transform: scale(1.2) rotate(10deg);
-  filter: drop-shadow(0 0 14px #c084fc);
+.hub-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin-bottom: 10px;
 }
 
-/* Kafelek 3 (Rozkład stacji): Przyjazny Duszek 👻 */
-[data-theme="halloween"] #btnChooseStation::before {
-  content: "👻";
-  position: absolute;
-  right: 14px;
-  bottom: 8px;
-  font-size: 2.3rem;
-  opacity: 0.22;
-  filter: drop-shadow(0 0 6px #fcd34d);
-  transition: opacity 0.3s ease, transform 0.3s ease, filter 0.3s ease;
-  pointer-events: none;
-}
-[data-theme="halloween"] #btnChooseStation:hover::before {
-  opacity: 0.85;
-  transform: scale(1.2) rotate(-6deg);
-  filter: drop-shadow(0 0 14px #fcd34d);
+.hub-code-badge {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--sip-amber);
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 2px 6px;
+  letter-spacing: 0.5px;
 }
 
-[data-theme="halloween"] .choice-card-icon {
-  background: rgba(255, 117, 24, 0.12);
-  border: 1px solid rgba(255, 117, 24, 0.35);
-  box-shadow: 0 0 12px rgba(255, 117, 24, 0.2);
+.hub-icon-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
 }
 
-[data-theme="halloween"] .choice-card-title {
-  color: #fff7ed;
-  text-shadow: 0 0 8px rgba(255, 117, 24, 0.3);
+.hub-title {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 4px;
 }
 
-[data-theme="halloween"] .choice-card-desc {
-  color: #fed7aa;
+.hub-desc {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  line-height: 1.35;
 }
+
+/* Dispatcher Stats Grid (Pociągi na dziś) */
+.dispatcher-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  margin-bottom: 16px;
+}
+
+@media (max-width: 520px) {
+  .dispatcher-stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+}
+
+.stat-box {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 10px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+}
+
+.stat-val {
+  font-family: var(--font-mono);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--sip-amber);
+  margin-bottom: 2px;
+}
+
+.stat-lbl {
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  letter-spacing: 0.4px;
+}
+
+/* Odznaki Linii (S1, S2, R1, RE...) - Spójny system kolejowy */
+.line-badge,
+.dep-line-badge,
+.carrier-pill {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 0.82rem;
+  padding: 3px 8px;
+  border-radius: var(--radius-sm);
+  letter-spacing: 0.5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  border: 1px solid transparent;
+}
+
+/* Koleje Mazowieckie (R1-R9, RL, RE) */
+.line-badge-km,
+.carrier-km {
+  background: rgba(34, 197, 94, 0.16);
+  color: #22c55e;
+  border-color: rgba(34, 197, 94, 0.4);
+}
+
+/* Szybka Kolej Miejska (S1, S2, S3, S4, S40) */
+.line-badge-skm,
+.carrier-skm {
+  background: rgba(234, 179, 8, 0.16);
+  color: #eab308;
+  border-color: rgba(234, 179, 8, 0.4);
+}
+
+/* Intercity / Dalekobieżne */
+.line-badge-ic,
+.carrier-ic {
+  background: rgba(249, 115, 22, 0.16);
+  color: #f97316;
+  border-color: rgba(249, 115, 22, 0.4);
+}
+
+/* WKD */
+.line-badge-wkd,
+.carrier-wkd {
+  background: rgba(6, 182, 212, 0.16);
+  color: #06b6d4;
+  border-color: rgba(6, 182, 212, 0.4);
+}
+
+/* Tablica Odjazdów Solari (Departures Board) */
+.departure-card {
+  display: flex;
+  align-items: stretch;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  margin-bottom: 8px;
+  padding: 10px 12px;
+  position: relative;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.departure-card:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--border-active);
+}
+
+.departure-card.refresh-flip {
+  animation: solari-flip 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Opóźnienie na tablicy odjazdów */
+.dep-delay-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--status-delayed);
+  background: rgba(239, 68, 68, 0.14);
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  border-radius: var(--radius-sm);
+  padding: 2px 6px;
+  letter-spacing: 0.3px;
+}
+
+/* Informacja o peronie i torze */
+.platform-pill {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 2px 6px;
+  text-transform: uppercase;
+}
+
+/* Modal Specyfikacji Technicznej jako Dokumentacja Inżynieryjna */
+.tech-spec-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.tech-spec-block {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+}
+
+.tech-spec-heading {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--sip-amber);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: 6px;
+}
+
+.tech-param-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+}
+
+.tech-param-table tr {
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.tech-param-table tr:last-child {
+  border-bottom: none;
+}
+
+.tech-param-table td {
+  padding: 6px 4px;
+}
+
+.tech-param-table td.param-name {
+  color: var(--text-secondary);
+  width: 45%;
+}
+
+.tech-param-table td.param-val {
+  font-family: var(--font-mono);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+/* Animacja klapki Solari & pulsacji LED */
+@keyframes solari-flip {
+  0% { transform: perspective(400px) rotateX(0deg); opacity: 1; }
+  50% { transform: perspective(400px) rotateX(90deg); opacity: 0.4; }
+  100% { transform: perspective(400px) rotateX(0deg); opacity: 1; }
+}
+
+@keyframes led-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.92); }
+}
+
+/* Redukcja ruchu (Accessibility) */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 
 /* Przyciski i formularze */
 [data-theme="halloween"] .btn-primary {
@@ -399,7 +816,7 @@
 [data-theme="halloween"] .home-disruptions-banner {
   background: linear-gradient(135deg, rgba(62, 26, 102, 0.65), rgba(255, 117, 24, 0.18));
   border-color: #ff7518;
-  box-shadow: 0 0 16px rgba(255, 117, 24, 0.28);
+  box-shadow: none;
 }
 
 /* =========================================
@@ -571,7 +988,7 @@
   font-weight: 700;
   font-size: 0.9rem;
   padding: 8px 16px;
-  border-radius: 24px;
+  border-radius: var(--radius-sm);
   box-shadow: 0 6px 22px rgba(255, 117, 24, 0.45);
   pointer-events: none;
   animation: halloween-spook-up 1.8s ease-out forwards;
@@ -692,7 +1109,7 @@ header {
   color: var(--accent-cyan);
   border: 1px solid rgba(56, 189, 248, 0.3);
   padding: 2px 7px;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   letter-spacing: 0.04em;
   cursor: pointer;
   transition: all 0.15s;
@@ -741,7 +1158,7 @@ header {
   color: var(--status-on-time);
   background: rgba(16, 185, 129, 0.12);
   padding: 4px 8px;
-  border-radius: 20px;
+  border-radius: var(--radius-sm);
   border: 1px solid rgba(16, 185, 129, 0.3);
 }
 
@@ -906,7 +1323,7 @@ header {
   border: 1px solid var(--border-color);
   color: var(--text-secondary);
   padding: 6px 12px;
-  border-radius: 20px;
+  border-radius: var(--radius-sm);
   font-size: 0.82rem;
   font-weight: 500;
   cursor: pointer;
@@ -958,7 +1375,7 @@ main {
   font-size: 0.72rem;
   font-weight: 700;
   padding: 2px 7px;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
 }
 
 .disruption-arrow {
@@ -1051,7 +1468,7 @@ main {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
@@ -1059,7 +1476,7 @@ main {
   display: flex;
   background: var(--bg-secondary);
   border: 1px solid var(--border-color);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   padding: 2px;
 }
 
@@ -1091,7 +1508,7 @@ main {
 .departure-card {
   background-color: var(--bg-card);
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   padding: 14px 16px;
   display: flex !important;
   flex-direction: column !important;
@@ -1434,7 +1851,7 @@ main {
   background: rgba(56, 189, 248, 0.1);
   border: 1px solid rgba(56, 189, 248, 0.3);
   padding: 5px 14px;
-  border-radius: 20px;
+  border-radius: var(--radius-sm);
   margin-bottom: 14px;
 }
 
@@ -1453,7 +1870,7 @@ main {
   gap: 16px;
   background-color: var(--bg-card);
   border: 1.5px solid var(--border-color);
-  border-radius: 18px;
+  border-radius: var(--radius-sm);
   padding: 20px 18px;
   cursor: pointer;
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
@@ -1482,7 +1899,7 @@ main {
 .choice-card-icon {
   width: 58px;
   height: 58px;
-  border-radius: 14px;
+  border-radius: var(--radius-sm);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1493,14 +1910,14 @@ main {
   background: linear-gradient(135deg, rgba(2, 132, 199, 0.3) 0%, rgba(56, 189, 248, 0.25) 100%);
   color: var(--accent-cyan);
   border: 1.5px solid rgba(56, 189, 248, 0.4);
-  box-shadow: 0 0 16px rgba(2, 132, 199, 0.2);
+  box-shadow: none;
 }
 
 .choice-card-icon.route-color {
   background: linear-gradient(135deg, rgba(16, 185, 129, 0.25) 0%, rgba(56, 189, 248, 0.25) 100%);
   color: var(--status-on-time);
   border: 1.5px solid rgba(16, 185, 129, 0.4);
-  box-shadow: 0 0 16px rgba(16, 185, 129, 0.2);
+  box-shadow: none;
 }
 
 .choice-card-body {
@@ -1579,7 +1996,7 @@ main {
   font-size: 0.88rem;
   font-weight: 700;
   padding: 12px 18px;
-  border-radius: 14px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
   margin-bottom: 22px;
   transition: all 0.25s ease;
@@ -1631,7 +2048,7 @@ main {
   color: #fde68a;
   background: rgba(245, 158, 11, 0.2);
   padding: 4px 10px;
-  border-radius: 20px;
+  border-radius: var(--radius-sm);
   border: 1px solid rgba(245, 158, 11, 0.35);
   white-space: nowrap;
 }
@@ -1645,7 +2062,7 @@ main {
 .home-stats-card {
   background: var(--bg-card);
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   padding: 22px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.22);
 }
@@ -1668,7 +2085,7 @@ main {
 .home-stats-icon {
   width: 38px;
   height: 38px;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   background: rgba(56, 189, 248, 0.15);
   color: var(--accent-cyan);
   display: flex;
@@ -1696,7 +2113,7 @@ main {
   display: flex;
   background: var(--bg-secondary);
   border: 1px solid var(--border-color);
-  border-radius: 20px;
+  border-radius: var(--radius-sm);
   padding: 3px;
   gap: 2px;
 }
@@ -1708,7 +2125,7 @@ main {
   font-size: 0.76rem;
   font-weight: 700;
   padding: 5px 12px;
-  border-radius: 16px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -1810,7 +2227,7 @@ main {
 .stats-progress-wrap {
   background: var(--bg-secondary);
   border: 1px solid var(--border-color);
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   padding: 12px 14px;
 }
 
@@ -1885,7 +2302,7 @@ main {
   align-items: center;
   gap: 6px;
   padding: 8px 14px;
-  border-radius: 20px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
   transition: all 0.15s;
   font-family: inherit;
@@ -1909,7 +2326,7 @@ main {
   align-items: center;
   gap: 6px;
   padding: 8px 14px;
-  border-radius: 20px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
   transition: all 0.15s;
   font-family: inherit;
@@ -1929,7 +2346,7 @@ main {
 .route-form-card {
   background-color: var(--bg-card);
   border: 1.5px solid var(--border-color);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   padding: 18px 16px;
   display: flex;
   flex-direction: column;
@@ -2086,7 +2503,7 @@ main {
   font-size: 0.75rem;
   font-weight: 600;
   padding: 5px 11px;
-  border-radius: 14px;
+  border-radius: var(--radius-sm);
   white-space: nowrap;
   cursor: pointer;
   transition: all 0.15s;
@@ -2105,7 +2522,7 @@ main {
   background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
   color: #fff;
   border: none;
-  border-radius: 14px;
+  border-radius: var(--radius-sm);
   padding: 14px;
   font-size: 1rem;
   font-weight: 800;
@@ -2149,7 +2566,7 @@ main {
   color: var(--accent-cyan);
   background: rgba(56, 189, 248, 0.12);
   padding: 3px 10px;
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
 }
 
 .route-results-list {
@@ -2162,7 +2579,7 @@ main {
 .conn-card {
   background-color: var(--bg-card);
   border: 1.5px solid var(--border-color);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   padding: 16px;
   display: flex;
   flex-direction: column;
@@ -2244,7 +2661,7 @@ main {
   color: var(--accent-cyan);
   background: rgba(56, 189, 248, 0.12);
   padding: 2px 8px;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   white-space: nowrap;
 }
 
@@ -2477,7 +2894,7 @@ main {
 .home-favs-section {
   background: rgba(15, 23, 42, 0.65);
   border: 1px solid rgba(239, 68, 68, 0.35);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   padding: 14px 16px;
   display: flex;
   flex-direction: column;
@@ -2511,7 +2928,7 @@ main {
   font-size: 0.82rem;
   font-weight: 700;
   padding: 6px 12px;
-  border-radius: 20px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
   transition: all 0.15s;
   touch-action: manipulation;
@@ -2600,7 +3017,7 @@ main {
   background: rgba(239, 68, 68, 0.15);
   color: #ef4444;
   padding: 2px 8px;
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
   font-weight: 700;
 }
 
@@ -2746,7 +3163,7 @@ main {
   background: rgba(56, 189, 248, 0.1);
   border: 1px solid rgba(56, 189, 248, 0.35);
   padding: 5px 12px;
-  border-radius: 20px;
+  border-radius: var(--radius-sm);
   text-decoration: none;
   transition: all 0.15s;
 }
@@ -2776,7 +3193,7 @@ main {
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid var(--border-color);
   padding: 5px 10px;
-  border-radius: 16px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
   text-decoration: none;
   transition: all 0.15s;
@@ -2918,7 +3335,7 @@ main {
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid var(--border-color);
   padding: 4px 9px;
-  border-radius: 14px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
   transition: all 0.15s;
   touch-action: manipulation;
@@ -2940,7 +3357,7 @@ main {
   background: rgba(56, 189, 248, 0.08);
   border: 1px solid rgba(56, 189, 248, 0.25);
   padding: 4px 9px;
-  border-radius: 14px;
+  border-radius: var(--radius-sm);
   text-decoration: none;
   transition: all 0.15s;
 }
@@ -3097,7 +3514,7 @@ main {
 .modal-content {
   background-color: var(--bg-secondary);
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   width: 100%;
   max-width: 480px;
   max-height: 85vh;
@@ -3317,7 +3734,7 @@ input:checked + .slider:before {
   margin: 0 auto;
   background: var(--bg-secondary);
   border: 1px solid var(--accent-cyan);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   padding: 12px 16px;
   display: flex;
   align-items: center;
@@ -3375,7 +3792,7 @@ input:checked + .slider:before {
   color: var(--accent-cyan);
   border: 1px solid rgba(56, 189, 248, 0.25);
   padding: 1px 7px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   font-size: 0.72rem;
   font-weight: 700;
   cursor: pointer;
@@ -3583,7 +4000,7 @@ input:checked + .slider:before {
   color: #34d399;
   border: 1px solid rgba(16, 185, 129, 0.3);
   padding: 1px 6px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
 }
 
 .map-choice-desc {
@@ -3684,7 +4101,7 @@ input:checked + .slider:before {
   color: #fff;
   background: var(--accent-blue);
   padding: 2px 8px;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
 }
 
 .changelog-ver-badge.current {
@@ -3824,7 +4241,7 @@ input:checked + .slider:before {
   text-decoration: none;
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid var(--border-color);
-  border-radius: 20px;
+  border-radius: var(--radius-sm);
   padding: 3px 10px;
   display: inline-flex;
   align-items: center;
@@ -3892,7 +4309,7 @@ input:checked + .slider:before {
   gap: 6px;
   background: var(--bg-surface, rgba(255, 255, 255, 0.05));
   padding: 4px 10px;
-  border-radius: 20px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--border-color);
   font-size: 0.76rem;
   color: var(--text-primary);
@@ -4048,7 +4465,7 @@ input:checked + .slider:before {
   padding: 32px 24px;
   text-align: center;
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   background: var(--bg-card);
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
   animation: splashFadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
@@ -4066,7 +4483,7 @@ input:checked + .slider:before {
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 20px;
+  border-radius: var(--radius-sm);
   background: linear-gradient(135deg, rgba(2, 132, 199, 0.25), rgba(56, 189, 248, 0.08));
   border: 1px solid rgba(56, 189, 248, 0.35);
   box-shadow: 0 8px 24px rgba(2, 132, 199, 0.2);
@@ -4084,7 +4501,7 @@ input:checked + .slider:before {
   text-transform: uppercase;
   letter-spacing: 0.08em;
   padding: 3px 12px;
-  border-radius: 20px;
+  border-radius: var(--radius-sm);
   background: rgba(16, 185, 129, 0.15);
   color: #10b981;
   border: 1px solid rgba(16, 185, 129, 0.3);
@@ -4520,12 +4937,12 @@ input:checked + .slider:before {
 
 .live-train-marker.skm .train-pulse-ring {
   background: rgba(220, 38, 38, 0.45);
-  box-shadow: 0 0 16px rgba(220, 38, 38, 0.75);
+  box-shadow: none;
 }
 
 .live-train-marker.km .train-pulse-ring {
   background: rgba(22, 163, 74, 0.45);
-  box-shadow: 0 0 16px rgba(22, 163, 74, 0.75);
+  box-shadow: none;
 }
 
 .train-badge-pill {
@@ -4534,7 +4951,7 @@ input:checked + .slider:before {
   align-items: center;
   gap: 5px;
   padding: 5px 10px;
-  border-radius: 18px;
+  border-radius: var(--radius-sm);
   font-size: 0.74rem;
   font-weight: 800;
   color: #ffffff;
@@ -4680,7 +5097,7 @@ input:checked + .slider:before {
   display: inline-flex;
   align-items: center;
   padding: 2px 8px;
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
   background: var(--bg-tertiary);
   color: var(--accent-cyan);
   font-size: 0.72rem;
@@ -4772,7 +5189,7 @@ input:checked + .slider:before {
 .lines-hero-banner {
   background: var(--bg-card);
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   padding: 20px;
   margin-bottom: 20px;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
@@ -4781,7 +5198,7 @@ input:checked + .slider:before {
 .lines-hero-tag {
   display: inline-block;
   padding: 3px 10px;
-  border-radius: 20px;
+  border-radius: var(--radius-sm);
   font-size: 0.72rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -4813,7 +5230,7 @@ input:checked + .slider:before {
   gap: 8px;
   background: var(--bg-secondary);
   padding: 4px;
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--border-color);
   margin-bottom: 14px;
   overflow-x: auto;
@@ -4828,7 +5245,7 @@ input:checked + .slider:before {
   color: var(--text-muted);
   font-size: 0.82rem;
   font-weight: 700;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
   transition: all 0.2s ease;
   text-align: center;
@@ -4887,7 +5304,7 @@ input:checked + .slider:before {
   padding: 11px 16px 11px 42px;
   background: var(--bg-secondary);
   border: 1px solid var(--border-color);
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
   color: var(--text-primary);
   font-size: 0.9rem;
   font-weight: 600;
@@ -4924,7 +5341,7 @@ input:checked + .slider:before {
   flex-direction: column;
   background: var(--bg-card);
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   padding: 16px 18px;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -4963,7 +5380,7 @@ input:checked + .slider:before {
   min-width: 44px;
   height: 32px;
   padding: 0 10px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   font-weight: 900;
   font-size: 1.05rem;
   letter-spacing: -0.5px;
@@ -5092,7 +5509,7 @@ input:checked + .slider:before {
 .line-hero-card {
   background: var(--bg-card);
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   padding: 22px;
   margin-bottom: 22px;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
@@ -5123,7 +5540,7 @@ input:checked + .slider:before {
 .line-hero-route-box {
   background: var(--bg-secondary);
   border: 1px solid var(--border-color);
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   padding: 12px 14px;
   margin-bottom: 12px;
 }
@@ -5175,7 +5592,7 @@ input:checked + .slider:before {
 .line-hero-alert-entry {
   background: rgba(0, 0, 0, 0.28);
   border: 1px solid rgba(245, 158, 11, 0.22);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   padding: 10px 12px;
   display: flex;
   align-items: center;
@@ -5328,7 +5745,7 @@ input:checked + .slider:before {
   justify-content: center;
   width: 28px;
   height: 28px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: rgba(14, 165, 233, 0.18);
   color: var(--accent-cyan);
 }
@@ -5358,7 +5775,7 @@ input:checked + .slider:before {
   flex-direction: column;
   background: var(--bg-card);
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   padding: 18px 20px;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -5441,7 +5858,7 @@ input:checked + .slider:before {
 .line-direction-summary-card {
   background: var(--bg-card);
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   padding: 16px 20px;
   margin-bottom: 16px;
   display: flex;
@@ -5485,7 +5902,7 @@ input:checked + .slider:before {
   position: relative;
   background: var(--bg-card);
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   padding: 10px 0;
   margin-bottom: 30px;
 }
@@ -5662,7 +6079,7 @@ input:checked + .slider:before {
   align-items: center;
   gap: 4px;
   padding: 5px 11px;
-  border-radius: 20px;
+  border-radius: var(--radius-sm);
   font-size: 0.78rem;
   font-weight: 700;
   color: var(--accent-cyan);
@@ -6229,7 +6646,7 @@ input:checked + .slider:before {
 .onboarding-card {
   max-width: 620px;
   width: 95%;
-  border-radius: 18px;
+  border-radius: var(--radius-sm);
   padding: 22px 24px;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
   border: 1px solid var(--border-color);
@@ -6257,7 +6674,7 @@ input:checked + .slider:before {
 .onboarding-logo-wrap {
   width: 38px;
   height: 38px;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   background: linear-gradient(135deg, rgba(2, 132, 199, 0.25), rgba(16, 185, 129, 0.2));
   border: 1px solid var(--border-color);
   display: flex;
@@ -6287,7 +6704,7 @@ input:checked + .slider:before {
   font-size: 0.8rem;
   font-weight: 600;
   padding: 4px 11px;
-  border-radius: 16px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -6422,7 +6839,7 @@ input:checked + .slider:before {
   align-items: center;
   gap: 10px;
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   background: var(--bg-secondary);
   border: 2px solid var(--border-color);
   cursor: pointer;
@@ -6454,7 +6871,7 @@ input:checked + .slider:before {
   align-items: flex-start;
   gap: 12px;
   padding: 14px 16px;
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
   background: var(--bg-secondary);
   border: 2px solid var(--border-color);
   cursor: pointer;
@@ -6513,7 +6930,7 @@ input:checked + .slider:before {
 
 .wizard-line-pill {
   padding: 6px 13px;
-  border-radius: 18px;
+  border-radius: var(--radius-sm);
   background: var(--bg-secondary);
   border: 1.5px solid var(--border-color);
   font-size: 0.84rem;
@@ -6539,7 +6956,7 @@ input:checked + .slider:before {
 .wizard-lines-summary {
   margin-top: 14px;
   padding: 10px 14px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: rgba(2, 132, 199, 0.08);
   border: 1px solid rgba(2, 132, 199, 0.2);
   font-size: 0.82rem;
@@ -6573,7 +6990,7 @@ input:checked + .slider:before {
 
 .wizard-quick-chip {
   padding: 6px 12px;
-  border-radius: 16px;
+  border-radius: var(--radius-sm);
   background: var(--bg-secondary);
   border: 1px solid var(--border-color);
   font-size: 0.8rem;
@@ -6600,7 +7017,7 @@ input:checked + .slider:before {
 .wizard-fav-saved-banner {
   margin-top: 14px;
   padding: 9px 13px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: rgba(16, 185, 129, 0.12);
   border: 1px solid rgba(16, 185, 129, 0.3);
   font-size: 0.84rem;
@@ -6622,7 +7039,7 @@ input:checked + .slider:before {
 .wizard-interval-item {
   position: relative;
   padding: 14px 10px;
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
   background: var(--bg-secondary);
   border: 2px solid var(--border-color);
   cursor: pointer;
@@ -6654,7 +7071,7 @@ input:checked + .slider:before {
   font-weight: 800;
   text-transform: uppercase;
   padding: 2px 8px;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   letter-spacing: 0.05em;
 }
 
@@ -6826,7 +7243,7 @@ input:checked + .slider:before {
   gap: 12px;
   background: rgba(14, 165, 233, 0.12);
   border: 1px solid rgba(14, 165, 233, 0.35);
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
   padding: 10px 14px;
   margin-bottom: 12px;
   font-size: 0.88rem;
@@ -6850,7 +7267,7 @@ input:checked + .slider:before {
   background: #0284c7;
   color: #ffffff;
   border: none;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   padding: 6px 12px;
   font-size: 0.8rem;
   font-weight: 600;
@@ -6900,7 +7317,7 @@ input:checked + .slider:before {
 .conn-leg-card {
   background: var(--bg-tertiary);
   border: 1px solid var(--border-color);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   padding: 8px 10px;
   font-size: 0.82rem;
 }
@@ -6953,7 +7370,7 @@ input:checked + .slider:before {
   padding: 3px 8px;
   background: rgba(245, 158, 11, 0.18);
   border: 1px solid rgba(245, 158, 11, 0.45);
-  border-radius: 20px;
+  border-radius: var(--radius-sm);
   font-size: 0.78rem;
   font-weight: 700;
   transition: transform 0.15s ease;
@@ -6972,7 +7389,7 @@ input:checked + .slider:before {
 .disruptions-category-section {
   background: rgba(255, 255, 255, 0.03);
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   padding: 16px;
   margin-bottom: 20px;
   transition: border-color 0.2s;
@@ -7019,7 +7436,7 @@ input:checked + .slider:before {
   font-size: 0.72rem;
   font-weight: 800;
   padding: 2px 8px;
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
@@ -7283,7 +7700,7 @@ input:checked + .slider:before {
   margin-bottom: 10px;
   background: rgba(245, 158, 11, 0.14);
   border: 1px solid rgba(245, 158, 11, 0.35);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
 }
 
 .disruption-banner-delays-label {
@@ -7459,7 +7876,7 @@ input:checked + .slider:before {
   min-width: 22px;
   height: 20px;
   padding: 0 6px;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   font-size: 0.72rem;
   font-weight: 800;
 }
@@ -7495,7 +7912,7 @@ input:checked + .slider:before {
   gap: 6px;
   background: rgba(0, 0, 0, 0.25);
   padding: 4px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--border-color);
 }
 
@@ -7760,7 +8177,7 @@ input:checked + .slider:before {
   background: linear-gradient(145deg, rgba(30, 41, 59, 0.75), rgba(15, 23, 42, 0.88));
   border: 1px solid rgba(245, 158, 11, 0.35);
   box-shadow: 0 4px 18px rgba(0, 0, 0, 0.22);
-  border-radius: 16px;
+  border-radius: var(--radius-sm);
   padding: 12px 14px;
   margin-bottom: 22px;
   cursor: pointer;
@@ -7836,7 +8253,7 @@ input:checked + .slider:before {
   font-size: 0.7rem;
   font-weight: 800;
   padding: 2px 7px;
-  border-radius: 20px;
+  border-radius: var(--radius-sm);
   background: rgba(245, 158, 11, 0.18);
   border: 1px solid rgba(245, 158, 11, 0.45);
   color: #fbbf24;
@@ -7862,7 +8279,7 @@ input:checked + .slider:before {
   font-size: 0.72rem;
   font-weight: 700;
   padding: 3px 9px;
-  border-radius: 20px;
+  border-radius: var(--radius-sm);
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.15);
   color: #cbd5e1;
@@ -7911,7 +8328,7 @@ input:checked + .slider:before {
   gap: 6px;
   background: rgba(0, 0, 0, 0.2);
   border: 1px solid rgba(255, 255, 255, 0.05);
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   padding: 8px 10px;
   min-width: 0;
   overflow: hidden;
@@ -8109,7 +8526,7 @@ input:checked + .slider:before {
   padding: 8px;
   background: rgba(0, 0, 0, 0.25);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   font-size: 0.78rem;
   max-width: 100%;
   box-sizing: border-box;
@@ -8161,7 +8578,7 @@ input:checked + .slider:before {
   color: #93c5fd;
   background: rgba(59, 130, 246, 0.12);
   border: 1px solid rgba(59, 130, 246, 0.3);
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
   padding: 3px 8px;
   cursor: pointer;
   margin-top: 4px;
