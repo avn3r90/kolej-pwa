@@ -225,6 +225,10 @@ const elements = {
   routeWatchFromPlannerBtn: document.getElementById('routeWatchFromPlannerBtn'),
   routeWatchModal: document.getElementById('routeWatchModal'),
   closeRouteWatchModalBtn: document.getElementById('closeRouteWatchModalBtn'),
+  radarPromoModal: document.getElementById('radarPromoModal'),
+  closeRadarPromoBtn: document.getElementById('closeRadarPromoBtn'),
+  radarPromoTryBtn: document.getElementById('radarPromoTryBtn'),
+  radarPromoDismissBtn: document.getElementById('radarPromoDismissBtn'),
   homeFavoritesSection: document.getElementById('homeFavoritesSection'),
   homeFavoritesList: document.getElementById('homeFavoritesList'),
   homeFavManageBtn: document.getElementById('homeFavManageBtn'),
@@ -1627,6 +1631,7 @@ function isAnyModalOpen() {
     (elements.favoritesModal && elements.favoritesModal.classList.contains('open')) ||
     (elements.disruptionsModal && elements.disruptionsModal.classList.contains('open')) ||
     (elements.routeWatchModal && elements.routeWatchModal.classList.contains('open')) ||
+    (elements.radarPromoModal && elements.radarPromoModal.classList.contains('open')) ||
     (elements.notifyModal && elements.notifyModal.classList.contains('open')) ||
     (elements.dtInputsPanel && elements.dtInputsPanel.style.display !== 'none')
   );
@@ -1645,7 +1650,10 @@ function closeTopModal() {
   }
   if (elements.changelogModal && elements.changelogModal.classList.contains('open')) {
     elements.changelogModal.classList.remove('open');
-    if (!isAnyModalOpen()) document.body.style.overflow = '';
+    if (!isAnyModalOpen()) {
+      document.body.style.overflow = '';
+      setTimeout(() => checkRadarPromoPopup(), 250);
+    }
     return true;
   }
   if (elements.mapModal && elements.mapModal.classList.contains('open')) {
@@ -1661,7 +1669,14 @@ function closeTopModal() {
   if (elements.onboardingModal && elements.onboardingModal.classList.contains('open')) {
     elements.onboardingModal.classList.remove('open');
     elements.onboardingModal.classList.remove('active');
-    if (!isAnyModalOpen()) document.body.style.overflow = '';
+    try { localStorage.setItem('kolej_onboarding_completed', '1'); } catch (e) {}
+    setCookie('kolej_onboarding_completed', '1', 365);
+    renderHomeFavorites();
+    updateHeaderFavBadge();
+    if (!isAnyModalOpen()) {
+      document.body.style.overflow = '';
+      setTimeout(() => checkRadarPromoPopup(), 250);
+    }
     return true;
   }
   if (elements.settingsModal && elements.settingsModal.classList.contains('open')) {
@@ -1682,6 +1697,12 @@ function closeTopModal() {
   }
   if (elements.routeWatchModal && elements.routeWatchModal.classList.contains('open')) {
     elements.routeWatchModal.classList.remove('open');
+    if (!isAnyModalOpen()) document.body.style.overflow = '';
+    return true;
+  }
+  if (elements.radarPromoModal && elements.radarPromoModal.classList.contains('open')) {
+    markRadarPromoSeen();
+    elements.radarPromoModal.classList.remove('open');
     if (!isAnyModalOpen()) document.body.style.overflow = '';
     return true;
   }
@@ -1747,6 +1768,7 @@ function closeChangelogModal(syncHistory = true) {
     elements.changelogModal.classList.remove('open');
     if (!isAnyModalOpen()) document.body.style.overflow = '';
   }
+  setTimeout(() => checkRadarPromoPopup(), 250);
 }
 
 function renderChangelog() {
@@ -1905,6 +1927,8 @@ function bootstrap() {
   fetchLines().catch(() => {});
   initPushSystem().then(() => loadRouteWatchesSummary()).catch(() => {});
   initRouteWatchUI();
+  initRadarPromoUI();
+  setTimeout(() => checkRadarPromoPopup(), 450);
   fetchDisruptions().catch(() => {});
   fetchDelays().catch(() => {});
   startDelaysPolling();
@@ -1917,14 +1941,19 @@ let swRegistration = null;
 async function registerServiceWorker() {
   if ('serviceWorker' in navigator) {
     try {
+      const hadController = !!navigator.serviceWorker.controller;
+      let swRefreshing = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        // Reload only when updating an already-active SW, never on initial SW claim
+        if (!hadController || swRefreshing) return;
+        swRefreshing = true;
+        window.location.reload();
+      });
       swRegistration = await navigator.serviceWorker.register('/sw.js');
       console.log('SW registered:', swRegistration);
       if (swRegistration) {
         swRegistration.update().catch(() => {});
       }
-      navigator.serviceWorker.addEventListener('controllerchange', () => {
-        window.location.reload();
-      });
     } catch (err) {
       console.log('SW registration note:', err);
     }
@@ -6956,6 +6985,8 @@ function openOnboardingWizard(step = 1) {
 }
 
 function closeOnboardingWizard(syncHistory = true) {
+  try { localStorage.setItem("kolej_onboarding_completed", "1"); } catch (e) {}
+  setCookie("kolej_onboarding_completed", "1", 365);
   if (syncHistory && history.state && history.state.type === 'modal') {
     history.back();
     return;
@@ -6965,10 +6996,9 @@ function closeOnboardingWizard(syncHistory = true) {
   modal.classList.remove("open");
   modal.classList.remove("active");
   if (!isAnyModalOpen()) document.body.style.overflow = "";
-  localStorage.setItem("kolej_onboarding_completed", "1");
-  setCookie("kolej_onboarding_completed", "1", 365);
   renderHomeFavorites();
   updateHeaderFavBadge();
+  setTimeout(() => checkRadarPromoPopup(), 250);
 }
 
 function renderWizardStep(step) {
@@ -7779,6 +7809,83 @@ function initRouteWatchUI() {
       } finally {
         if (submitBtn) submitBtn.disabled = false;
       }
+    });
+  }
+}
+
+// =========================================================================
+// JEDNORAZOWY POPUP INFORMACYJNY O RADARZE TRASY A -> B (1x NA UŻYTKOWNIKA)
+// =========================================================================
+const RADAR_PROMO_SEEN_KEY = 'kolej_seen_radar_promo_v1';
+let radarPromoInitialized = false;
+
+function hasSeenRadarPromo() {
+  try {
+    if (localStorage.getItem(RADAR_PROMO_SEEN_KEY) === '1') return true;
+  } catch (e) {}
+  return getCookie(RADAR_PROMO_SEEN_KEY) === '1';
+}
+
+function markRadarPromoSeen() {
+  try {
+    localStorage.setItem(RADAR_PROMO_SEEN_KEY, '1');
+  } catch (e) {}
+  setCookie(RADAR_PROMO_SEEN_KEY, '1', 365);
+}
+
+function openRadarPromoModal() {
+  const modal = elements.radarPromoModal || document.getElementById('radarPromoModal');
+  if (!modal) return;
+  initRadarPromoUI();
+  navHistory.pushModal('radarPromo');
+  modal.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeRadarPromoModal(syncHistory = true) {
+  markRadarPromoSeen();
+  if (syncHistory && history.state && history.state.type === 'modal' && history.state.name === 'radarPromo') {
+    history.back();
+    return;
+  }
+  const modal = elements.radarPromoModal || document.getElementById('radarPromoModal');
+  if (modal) modal.classList.remove('open');
+  if (!isAnyModalOpen()) document.body.style.overflow = '';
+}
+
+function checkRadarPromoPopup() {
+  if (hasSeenRadarPromo()) return;
+  // Nie pokazuj w trakcie otwartego innego modala (splash, kreator, historia, ustawienia)
+  if (isAnyModalOpen() || (elements.updateSplashModal && elements.updateSplashModal.classList.contains('open'))) {
+    return;
+  }
+  openRadarPromoModal();
+}
+
+function initRadarPromoUI() {
+  if (radarPromoInitialized) return;
+  radarPromoInitialized = true;
+
+  const modal = elements.radarPromoModal || document.getElementById('radarPromoModal');
+  const closeBtn = elements.closeRadarPromoBtn || document.getElementById('closeRadarPromoBtn');
+  const dismissBtn = elements.radarPromoDismissBtn || document.getElementById('radarPromoDismissBtn');
+  const tryBtn = elements.radarPromoTryBtn || document.getElementById('radarPromoTryBtn');
+
+  if (closeBtn) {
+    closeBtn.addEventListener('click', () => closeRadarPromoModal());
+  }
+  if (dismissBtn) {
+    dismissBtn.addEventListener('click', () => closeRadarPromoModal());
+  }
+  if (modal) {
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeRadarPromoModal();
+    });
+  }
+  if (tryBtn) {
+    tryBtn.addEventListener('click', () => {
+      closeRadarPromoModal(false);
+      openRouteWatchModal();
     });
   }
 }
