@@ -222,6 +222,7 @@ const elements = {
   btnChooseRoute: document.getElementById('btnChooseRoute'),
   homeFavoritesSection: document.getElementById('homeFavoritesSection'),
   homeFavoritesList: document.getElementById('homeFavoritesList'),
+  homeFavManageBtn: document.getElementById('homeFavManageBtn'),
   favHeaderBtn: document.getElementById('favHeaderBtn'),
   favHeaderDot: document.getElementById('favHeaderDot'),
   favoritesModal: document.getElementById('favoritesModal'),
@@ -1996,58 +1997,304 @@ function updateFavButtonsState() {
   });
 }
 
-function renderHomeFavorites() {
-  if (!elements.homeFavoritesSection || !elements.homeFavoritesList) return;
-  
-  const hasStations = state.favorites.stations && state.favorites.stations.length > 0;
-  const hasRoutes = state.favorites.routes && state.favorites.routes.length > 0;
+// =========================================================================
+// PERONOWY SIP: SKALA OPÓŹNIEŃ (3 PROGI) & DEDUPLIKACJA POCIĄGÓW
+// =========================================================================
+function getDelayTierInfo(delayMinutes) {
+  const m = parseInt(delayMinutes, 10) || 0;
+  if (m <= 0) {
+    return { tier: 'ontime', cls: 'delay-tier-ontime', prefix: '', label: 'Planowo' };
+  }
+  if (m <= 5) {
+    return { tier: 'minor', cls: 'delay-tier-minor', prefix: '~ ', label: `~ +${m} min` };
+  }
+  if (m <= 15) {
+    return { tier: 'moderate', cls: 'delay-tier-moderate', prefix: '▲ ', label: `▲ +${m} min` };
+  }
+  return { tier: 'severe', cls: 'delay-tier-severe', prefix: '‼ ', label: `‼ +${m} min` };
+}
 
-  if (!hasStations && !hasRoutes) {
-    elements.homeFavoritesSection.style.display = 'none';
+function deduplicateDelayedTrains(trains) {
+  if (!Array.isArray(trains) || trains.length === 0) return [];
+  const grouped = new Map();
+
+  for (const tr of trains) {
+    const num = (tr.train_number || '').toString().trim();
+    const dir = (tr.direction || '').toString().trim().toLowerCase();
+    const line = (tr.line || '').toString().trim().toUpperCase();
+    const key = num ? `${num}__${dir}` : `${line}__${tr.carrier || ''}__${dir}__${tr.scheduled_time || ''}`;
+
+    const stName = (tr.station || tr.station_name || '').toString().trim();
+    const sched = (tr.scheduled_time || '').toString().trim();
+    const delayMin = parseInt(tr.delay_minutes, 10) || 0;
+
+    if (!grouped.has(key)) {
+      grouped.set(key, {
+        ...tr,
+        _stationsList: stName ? [{ name: stName, time: sched, delay: delayMin }] : []
+      });
+    } else {
+      const existing = grouped.get(key);
+      if (stName && !existing._stationsList.some(s => s.name === stName)) {
+        existing._stationsList.push({ name: stName, time: sched, delay: delayMin });
+      }
+      if (delayMin > (parseInt(existing.delay_minutes, 10) || 0)) {
+        const preservedStations = existing._stationsList;
+        Object.assign(existing, tr);
+        existing._stationsList = preservedStations;
+      }
+    }
+  }
+
+  return Array.from(grouped.values())
+    .map(item => {
+      if (item._stationsList.length > 1) {
+        item._stationsList.sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+      }
+      return item;
+    })
+    .sort((a, b) => (b.delay_minutes || 0) - (a.delay_minutes || 0));
+}
+
+const homeFavBoardCache = new Map();
+let homeFavRenderToken = 0;
+
+async function resolveStationIdForMiniBoard(stName, stId) {
+  if (stId && stId !== stName && /^\d+$/.test(String(stId))) return stId;
+  const popular = (state.popularStationsList || []).find(s => s.name.toLowerCase() === stName.toLowerCase());
+  if (popular && popular.id) return popular.id;
+  try {
+    const resp = await fetch(`/api/stations?q=${encodeURIComponent(stName)}`);
+    if (resp.ok) {
+      const list = await resp.json();
+      const matched = list.find(s => s.name.toLowerCase() === stName.toLowerCase()) || list[0];
+      if (matched && matched.id) return matched.id;
+    }
+  } catch (e) {}
+  return stId || stName;
+}
+
+function renderMiniBoardRows(rowsContainer, departures, stationName, stationId) {
+  const kmSkm = (departures || []).filter(d => d.operator === 'SKM' || d.operator === 'KM');
+  const now = new Date();
+  const curMin = now.getHours() * 60 + now.getMinutes();
+
+  const upcoming = kmSkm.filter(dep => {
+    const tStr = dep.estimated_time || dep.scheduled_time;
+    const tMin = parseTimeToMinutes(tStr);
+    if (tMin === null) return true;
+    let diff = tMin - curMin;
+    if (now.getHours() >= 21 && (tMin / 60) <= 5) diff += 1440;
+    return diff >= -1;
+  }).slice(0, 3);
+
+  if (upcoming.length === 0) {
+    rowsContainer.innerHTML = `
+      <div class="fav-mini-empty">Brak najbliższych odjazdów KM / SKM w bieżącym oknie.</div>
+    `;
     return;
   }
 
-  elements.homeFavoritesSection.style.display = 'flex';
+  rowsContainer.innerHTML = upcoming.map(dep => {
+    const isLate = Boolean(dep.is_late || (dep.delay_minutes && dep.delay_minutes > 0));
+    const displayLine = dep.line || dep.operator || 'KM';
+    let lineClass = 'other';
+    if (dep.operator === 'SKM' || displayLine.startsWith('S')) lineClass = 'skm';
+    else if (dep.operator === 'KM' || displayLine.startsWith('R') || displayLine === 'KM' || displayLine === 'RL') lineClass = 'km';
+
+    const targetTime = dep.estimated_time || dep.scheduled_time;
+    const countdownBadge = getCountdownBadge(targetTime, isLate, dep.delay_minutes);
+    const tier = getDelayTierInfo(dep.delay_minutes);
+    const platText = dep.platform ? dep.platform.replace(/peron\s*/i, 'P') : '';
+
+    return `
+      <div class="sip-departure-strip fav-mini-row" role="button" tabindex="0">
+        <div class="sip-time-cell">
+          <span class="sip-time-plan ${isLate && dep.estimated_time && dep.estimated_time !== dep.scheduled_time ? 'is-struck' : ''}">${escapeHtml(dep.scheduled_time)}</span>
+          ${(isLate && dep.estimated_time && dep.estimated_time !== dep.scheduled_time) ? `<span class="sip-time-est">${escapeHtml(dep.estimated_time)}</span>` : ''}
+        </div>
+        <span class="sip-line-plate line-badge ${lineClass}">${escapeHtml(displayLine)}</span>
+        <div class="sip-dir-cell">
+          <span class="sip-dir-name">${escapeHtml(dep.direction || 'Kierunek nieznany')}</span>
+          ${platText ? `<span class="sip-mini-plat">${escapeHtml(platText)}</span>` : ''}
+        </div>
+        <div class="sip-status-cell">
+          ${countdownBadge}
+          ${isLate && dep.delay_minutes > 0
+            ? `<span class="delay-tag late ${tier.cls}">${escapeHtml(tier.label)}</span>`
+            : `<span class="delay-tag on-time ${tier.cls}">Planowo</span>`
+          }
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  rowsContainer.querySelectorAll('.fav-mini-row').forEach(rowEl => {
+    rowEl.addEventListener('click', async () => {
+      state.lineContextStation = null;
+      state.currentStation = { name: stationName, id: stationId || stationName };
+      if (elements.currentStationName) elements.currentStationName.textContent = stationName;
+      switchView('station');
+      await setStation(stationName, stationId);
+    });
+  });
+}
+
+async function fetchStationMiniBoard(stName, stId, rowsContainer, token) {
+  const cacheKey = stName.toLowerCase();
+  const cached = homeFavBoardCache.get(cacheKey);
+  const nowTs = Date.now();
+  if (cached && (nowTs - cached.ts) < 45000) {
+    if (token === homeFavRenderToken) {
+      renderMiniBoardRows(rowsContainer, cached.departures, stName, cached.id || stId);
+    }
+    return;
+  }
+
+  try {
+    const resolvedId = await resolveStationIdForMiniBoard(stName, stId);
+    const now = new Date();
+    const h = String(now.getHours()).padStart(2, '0');
+    const m = String(now.getMinutes()).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    const mo = String(now.getMonth() + 1).padStart(2, '0');
+    const y = now.getFullYear();
+    const url = `/api/departures?id=${encodeURIComponent(resolvedId)}&name=${encodeURIComponent(stName)}&operator_filter=all&time=${h}:${m}&date=${d}${mo}${y}${h}${m}`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    const deps = data.departures || [];
+    homeFavBoardCache.set(cacheKey, { ts: Date.now(), departures: deps, id: resolvedId });
+    if (token === homeFavRenderToken) {
+      renderMiniBoardRows(rowsContainer, deps, stName, resolvedId);
+    }
+  } catch (err) {
+    if (token === homeFavRenderToken) {
+      rowsContainer.innerHTML = `<div class="fav-mini-empty">Nie udało się pobrać odjazdów na żywo. Kliknij nazwę stacji, aby spróbować ponownie.</div>`;
+    }
+  }
+}
+
+function renderHomeFavorites() {
+  if (!elements.homeFavoritesSection || !elements.homeFavoritesList) return;
+
+  homeFavRenderToken++;
+  const currentToken = homeFavRenderToken;
+  elements.homeFavoritesSection.style.display = 'block';
   elements.homeFavoritesList.innerHTML = '';
 
-  // Render station favorites
-  (state.favorites.stations || []).forEach((st) => {
-    const pill = document.createElement('button');
-    pill.type = 'button';
-    pill.className = 'home-fav-pill';
-    pill.innerHTML = `
-      <span class="fav-type-badge">STACJA</span>
-      <span>${st.name}</span>
-    `;
-    pill.addEventListener('click', async () => {
-      state.lineContextStation = null;
-      state.currentStation = { name: st.name, id: st.id || st.name };
-      if (elements.currentStationName) elements.currentStationName.textContent = st.name;
-      switchView('station');
-      await setStation(st.name, st.id);
-    });
-    elements.homeFavoritesList.appendChild(pill);
-  });
+  const stations = state.favorites.stations || [];
+  const routes = state.favorites.routes || [];
 
-  // Render route favorites
-  (state.favorites.routes || []).forEach((rt) => {
-    const pill = document.createElement('button');
-    pill.type = 'button';
-    pill.className = 'home-fav-pill';
-    pill.innerHTML = `
-      <span class="fav-type-badge">TRASA</span>
-      <span>${rt.from} ➔ ${rt.to}</span>
+  if (stations.length === 0 && routes.length === 0) {
+    // Brak ulubionych -> zachęta przypięcia pierwszej stacji bezpośrednio na górze
+    const emptyWrap = document.createElement('div');
+    emptyWrap.className = 'fav-onboarding-strip';
+    emptyWrap.innerHTML = `
+      <p class="fav-onboarding-text">Przypnij swoją codzienną stację, aby widzieć najbliższe odjazdy od razu po otwarciu aplikacji:</p>
+      <div class="fav-onboarding-chips">
+        <button type="button" class="fav-quick-pin-btn" data-st="Warszawa Śródmieście" data-id="5100069">+ Warszawa Śródmieście</button>
+        <button type="button" class="fav-quick-pin-btn" data-st="Warszawa Zachodnia" data-id="5100067">+ Warszawa Zachodnia</button>
+        <button type="button" class="fav-quick-pin-btn" data-st="Warszawa Centralna" data-id="5100065">+ Warszawa Centralna</button>
+        <button type="button" class="fav-quick-pin-btn fav-quick-pin-more" id="favQuickSearchBtn">Inna stacja...</button>
+      </div>
     `;
-    pill.addEventListener('click', () => {
-      if (elements.routeFromInput) elements.routeFromInput.value = rt.from;
-      if (elements.routeToInput) elements.routeToInput.value = rt.to;
-      state.routeFrom.name = rt.from;
-      state.routeTo.name = rt.to;
-      switchView('route');
-      fetchRouteConnections();
+    emptyWrap.querySelectorAll('.fav-quick-pin-btn[data-st]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        toggleFavoriteStation(btn.dataset.st, btn.dataset.id);
+        renderHomeFavorites();
+      });
     });
-    elements.homeFavoritesList.appendChild(pill);
-  });
+    const moreBtn = emptyWrap.querySelector('#favQuickSearchBtn');
+    if (moreBtn) {
+      moreBtn.addEventListener('click', () => openFavoritesModal());
+    }
+    elements.homeFavoritesList.appendChild(emptyWrap);
+    return;
+  }
+
+  // Renderuj ulubione stacje jako żywe MINI-TABLICE (max 3 równolegle dla szybkości)
+  if (stations.length > 0) {
+    const boardsWrap = document.createElement('div');
+    boardsWrap.className = 'fav-mini-boards-grid';
+
+    stations.slice(0, 3).forEach((st) => {
+      const board = document.createElement('div');
+      board.className = 'fav-mini-board';
+      board.innerHTML = `
+        <button type="button" class="fav-mini-board-header" title="Otwórz pełną tablicę stacji ${escapeHtml(st.name)}">
+          <span class="fav-mini-station-name">${escapeHtml(st.name)}</span>
+          <span class="fav-mini-open-link">Pełna tablica ➔</span>
+        </button>
+        <div class="fav-mini-board-rows">
+          <div class="fav-mini-skeleton"></div>
+          <div class="fav-mini-skeleton"></div>
+        </div>
+      `;
+
+      const headerBtn = board.querySelector('.fav-mini-board-header');
+      headerBtn.addEventListener('click', async () => {
+        state.lineContextStation = null;
+        state.currentStation = { name: st.name, id: st.id || st.name };
+        if (elements.currentStationName) elements.currentStationName.textContent = st.name;
+        switchView('station');
+        await setStation(st.name, st.id);
+      });
+
+      const rowsContainer = board.querySelector('.fav-mini-board-rows');
+      boardsWrap.appendChild(board);
+      fetchStationMiniBoard(st.name, st.id, rowsContainer, currentToken);
+    });
+
+    elements.homeFavoritesList.appendChild(boardsWrap);
+
+    if (stations.length > 3) {
+      const restWrap = document.createElement('div');
+      restWrap.className = 'home-favs-extra-row';
+      stations.slice(3).forEach(st => {
+        const pill = document.createElement('button');
+        pill.type = 'button';
+        pill.className = 'home-fav-pill';
+        pill.textContent = st.name;
+        pill.addEventListener('click', async () => {
+          state.lineContextStation = null;
+          state.currentStation = { name: st.name, id: st.id || st.name };
+          if (elements.currentStationName) elements.currentStationName.textContent = st.name;
+          switchView('station');
+          await setStation(st.name, st.id);
+        });
+        restWrap.appendChild(pill);
+      });
+      elements.homeFavoritesList.appendChild(restWrap);
+    }
+  }
+
+  // Renderuj ulubione relacje A -> B poniżej mini-tablic
+  if (routes.length > 0) {
+    const routesRow = document.createElement('div');
+    routesRow.className = 'home-fav-routes-strip';
+    routes.forEach((rt) => {
+      const pill = document.createElement('button');
+      pill.type = 'button';
+      pill.className = 'home-fav-route-link';
+      pill.innerHTML = `
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <circle cx="5" cy="17" r="3"/><circle cx="19" cy="7" r="3"/><path d="M8 17h3a3 3 0 0 0 3-3v-4a3 3 0 0 1 3-3h-1"/>
+        </svg>
+        <span>${escapeHtml(rt.from)} ➔ ${escapeHtml(rt.to)}</span>
+      `;
+      pill.addEventListener('click', () => {
+        if (elements.routeFromInput) elements.routeFromInput.value = rt.from;
+        if (elements.routeToInput) elements.routeToInput.value = rt.to;
+        state.routeFrom.name = rt.from;
+        state.routeTo.name = rt.to;
+        switchView('route');
+        fetchRouteConnections();
+      });
+      routesRow.appendChild(pill);
+    });
+    elements.homeFavoritesList.appendChild(routesRow);
+  }
 }
 
 function renderFavoritesModal() {
@@ -3062,14 +3309,15 @@ function renderDepartures(departures) {
 
     const isLate = Boolean(dep.is_late || (dep.delay_minutes && dep.delay_minutes > 0));
     const countdownStr = getMinutesUntil(dep.estimated_time || dep.scheduled_time, isLate);
+    const tier = getDelayTierInfo(dep.delay_minutes);
 
     let delayHtml = '';
     if (countdownStr === 'odjechał') {
       delayHtml = `<span class="delay-tag departed">Odjechał</span>`;
     } else if (isLate && dep.delay_minutes > 0) {
-      delayHtml = `<span class="delay-tag late">+${dep.delay_minutes} min</span>`;
+      delayHtml = `<span class="delay-tag late ${tier.cls}">${escapeHtml(tier.label)}</span>`;
     } else {
-      delayHtml = `<span class="delay-tag on-time">O czasie</span>`;
+      delayHtml = `<span class="delay-tag on-time ${tier.cls}">Planowo</span>`;
     }
 
     const countdownBadge = getCountdownBadge(dep.estimated_time || dep.scheduled_time, isLate, dep.delay_minutes);
@@ -3087,7 +3335,7 @@ function renderDepartures(departures) {
         </div>
         <div class="dep-main-col">
           <div class="dep-carrier-wrap">
-            <span class="line-badge ${lineClass}">${displayLine}</span>
+            <span class="sip-line-plate line-badge ${lineClass}">${displayLine}</span>
             ${taborLabel ? `<span class="train-number-text">${taborLabel}</span>` : ''}
             <span class="countdown-bullet">•</span>
             ${countdownBadge}
@@ -4003,15 +4251,6 @@ function renderDisruptions(disruptions = null) {
 
   updateDisruptionsTabsUI();
 
-  if (elements.statsOpBtns) {
-    elements.statsOpBtns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.statsTrainsOperator = btn.dataset.statsOp || 'all';
-        renderDailyTrainsStats();
-      });
-    });
-  }
-
   // 1. Render Home Screen Disruption Pill & Delayed Lines Badges
   if (elements.homeDisruptionsNotice) {
     elements.homeDisruptionsNotice.style.display = 'flex';
@@ -4166,19 +4405,18 @@ function renderHomeDelays() {
     });
   }
 
-  // Sort by delay_minutes descending
-  delayedTrains.sort((a, b) => (b.delay_minutes || 0) - (a.delay_minutes || 0));
-
-  const totalDelayedTrains = delaysData.total_delayed_trains || delayedTrains.length;
+  // Deduplikacja pociągów (jeden wpis z najgorszym opóźnieniem i listą stacji)
+  const uniqueDelayedTrains = deduplicateDelayedTrains(delayedTrains);
+  const totalDelayedTrains = uniqueDelayedTrains.length;
   const updatedAt = delaysData.updated_at || '';
-  const top3Trains = delayedTrains.slice(0, 3);
-  const top3Stations = stationsList.slice(0, 3);
+  const top3Trains = uniqueDelayedTrains.slice(0, 3);
+  const top3Stations = stationsList.filter(s => s.trains_count > 0).slice(0, 4);
 
   if (totalDelayedTrains > 0) {
     elements.homeDelaysCard.classList.remove('all-clear');
     if (elements.homeDelaysCardIcon) {
       elements.homeDelaysCardIcon.innerHTML = `
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.2">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
           <circle cx="12" cy="12" r="10"/>
           <polyline points="12 6 12 12 16 14"/>
         </svg>
@@ -4197,7 +4435,7 @@ function renderHomeDelays() {
 
     let bodyHtml = `<div class="home-delays-grid">`;
 
-    // Kolumna 1: Top 3 opóźnione pociągi
+    // Sekcja 1: Największe opóźnienia (bez duplikatów)
     bodyHtml += `
       <div class="home-delays-col">
         <div class="home-delays-col-header">
@@ -4210,62 +4448,75 @@ function renderHomeDelays() {
         const op = tr.operator || (line.startsWith('S') ? 'skm' : (line.startsWith('R') || line === 'RL' ? 'km' : 'other'));
         const trainDisplayNum = tr.train_number ? tr.train_number : formatTrainName(tr.carrier, '', op);
         const dest = escapeHtml(tr.direction || 'stacja docelowa');
-        const stName = tr.station ? escapeHtml(tr.station) : '';
-        const schedTime = tr.scheduled_time || '';
-        const delayBadge = escapeHtml(tr.delay_text || `+${tr.delay_minutes || 0} min`);
+        const tier = getDelayTierInfo(tr.delay_minutes);
+
+        let stationMetaHtml = '';
+        if (tr._stationsList && tr._stationsList.length > 1) {
+          const joined = tr._stationsList
+            .map(s => s.time ? `${escapeHtml(s.name)} (${escapeHtml(s.time)})` : escapeHtml(s.name))
+            .join(' • ');
+          stationMetaHtml = `<span class="home-delays-st-tag">stacje: ${joined}</span>`;
+        } else {
+          const stName = tr.station ? escapeHtml(tr.station) : '';
+          const schedTime = tr.scheduled_time || '';
+          stationMetaHtml = `
+            ${stName ? `<span class="home-delays-st-tag">stacja: ${stName}</span>` : ''}
+            ${(stName && schedTime) ? `<span class="home-delays-sub-dot">•</span>` : ''}
+            ${schedTime ? `<span class="home-delays-sched-tag">planowo ${escapeHtml(schedTime)}</span>` : ''}
+          `;
+        }
 
         bodyHtml += `
           <div class="home-delays-train-item">
             <div class="home-delays-train-row1">
               <div class="home-delays-train-primary">
-                <span class="line-badge ${op.toLowerCase()}">${escapeHtml(line)}</span>
+                <span class="sip-line-plate line-badge ${op.toLowerCase()}">${escapeHtml(line)}</span>
                 <span class="home-delays-train-name">${escapeHtml(trainDisplayNum)}</span>
                 <span class="home-delays-train-arrow">➔</span>
                 <span class="home-delays-train-dest" title="${dest}">${dest}</span>
               </div>
-              <span class="home-delays-time-badge">${delayBadge}</span>
+              <span class="home-delays-time-badge ${tier.cls}">${escapeHtml(tier.label)}</span>
             </div>
-            ${(stName || schedTime) ? `
-              <div class="home-delays-train-row2">
-                ${stName ? `<span class="home-delays-st-tag">stacja: ${stName}</span>` : ''}
-                ${(stName && schedTime) ? `<span class="home-delays-sub-dot">•</span>` : ''}
-                ${schedTime ? `<span class="home-delays-sched-tag">planowo: ${schedTime}</span>` : ''}
-              </div>
-            ` : ''}
+            ${stationMetaHtml ? `<div class="home-delays-train-row2">${stationMetaHtml}</div>` : ''}
           </div>
         `;
       });
     } else {
-      bodyHtml += `<div style="font-size: 0.75rem; color: #94a3b8; padding: 4px 0;">Brak opóźnionych pociągów</div>`;
+      bodyHtml += `<div class="home-delays-empty-note">Brak opóźnionych pociągów</div>`;
     }
     bodyHtml += `</div>`;
 
-    // Kolumna 2: Top 3 stacje z opóźnieniami
+    // Sekcja 2: Stacje z opóźnieniami (w zwartym układzie bez pustej przestrzeni)
     bodyHtml += `
       <div class="home-delays-col home-delays-col-stations" role="button" title="Kliknij, aby otworzyć opóźnienia wg stacji">
         <div class="home-delays-col-header">
-          <span>Stacje z opóźnieniami (${top3Stations.length})</span>
-          <span style="font-size: 0.68rem; color: #93c5fd; font-weight: 700; text-transform: none;">zobacz stacje ➔</span>
+          <span>Węzły z opóźnieniami (${top3Stations.length})</span>
+          <span class="home-delays-col-action">zobacz stacje ➔</span>
         </div>
     `;
     if (top3Stations.length > 0) {
       top3Stations.forEach(st => {
         const countWord = st.trains_count === 1 ? 'pociąg' : (st.trains_count < 5 ? 'pociągi' : 'pociągów');
+        const stTier = getDelayTierInfo(st.max_delay_minutes);
         bodyHtml += `
           <div class="home-delays-station-item" data-station="${escapeHtml(st.station_name)}" title="Sprawdź opóźnienia na stacji ${escapeHtml(st.station_name)}">
             <div class="home-delays-station-left">
-              <span class="home-delays-station-icon">STN</span>
+              <span class="home-delays-station-icon" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M3 20h18M5 20V8l7-4 7 4v12M9 20v-6h6v6"/>
+                </svg>
+              </span>
               <span class="home-delays-station-name" title="${escapeHtml(st.station_name)}">${escapeHtml(st.station_name)}</span>
             </div>
             <div class="home-delays-station-meta">
               <span class="home-delays-station-count">${st.trains_count} ${countWord}</span>
-              <span class="home-delays-time-badge">maks. ${escapeHtml(st.max_delay_text || '')}</span>
+              <span class="home-delays-time-badge ${stTier.cls}">maks. +${st.max_delay_minutes || 0} min</span>
             </div>
           </div>
         `;
       });
     } else {
-      bodyHtml += `<div style="font-size: 0.75rem; color: #94a3b8; padding: 4px 0;">Wszystkie stacje na bieżąco</div>`;
+      bodyHtml += `<div class="home-delays-empty-note">Wszystkie węzły bez większych opóźnień</div>`;
     }
     bodyHtml += `</div></div>`;
 
@@ -4286,14 +4537,14 @@ function renderHomeDelays() {
     elements.homeDelaysCard.classList.add('all-clear');
     if (elements.homeDelaysCardIcon) {
       elements.homeDelaysCardIcon.innerHTML = `
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
           <polyline points="22 4 12 14.01 9 11.01"/>
         </svg>
       `;
     }
     if (elements.homeDelaysCardTitle) {
-      elements.homeDelaysCardTitle.textContent = 'Bieżące opóźnienia pociągów';
+      elements.homeDelaysCardTitle.textContent = 'Bieżące opóźnienia';
     }
     if (elements.homeDelaysCardBadge) {
       elements.homeDelaysCardBadge.textContent = 'Punktualnie';
@@ -4302,12 +4553,12 @@ function renderHomeDelays() {
       elements.homeDelaysCardBtnLabel.textContent = 'Szczegóły ▾';
     }
     elements.homeDelaysCardBody.innerHTML = `
-      <div style="display: flex; align-items: center; gap: 8px; font-size: 0.82rem; color: #a7f3d0; font-weight: 600;">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-        <span>Wszystkie monitorowane pociągi KM i SKM kursują punktualnie</span>
+      <div class="home-delays-allclear-row">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        <span>Monitorowane pociągi KM i SKM kursują punktualnie</span>
       </div>
-      <div class="home-delays-footer-info" style="margin-top: 6px;">
-        <span>${updatedAt ? `Pomiar na żywo z: ${updatedAt} • ` : ''}Monitoring 4 głównych węzłów (co 60 s)</span>
+      <div class="home-delays-footer-info">
+        <span>${updatedAt ? `Pomiar z: ${updatedAt} • ` : ''}Monitoring 4 głównych węzłów (co 60 s)</span>
       </div>
     `;
   }
@@ -4318,17 +4569,22 @@ function renderDelayedTrainPillWithStops(tr, key, opFallback = 'km') {
   const line = tr.line || 'KM';
   const op = (tr.operator || (line.startsWith('S') ? 'skm' : (line.startsWith('R') || line === 'RL' ? 'km' : opFallback))).toLowerCase();
   const trainLabel = formatTrainName(tr.carrier, tr.train_number, op);
-  const platLabel = tr.platform ? `<span class="delayed-train-plat">peron ${escapeHtml(tr.platform)}</span>` : '';
+  const platRaw = (tr.platform || '').toString().trim();
+  const platText = platRaw ? (/peron/i.test(platRaw) ? platRaw.toLowerCase() : `peron ${platRaw}`) : '';
+  const platLabel = platText ? `<span class="delayed-train-plat">${escapeHtml(platText)}</span>` : '';
   const stationName = tr.station || tr.station_name || '';
-  const stLabel = stationName ? `<span class="delayed-train-station">(${escapeHtml(stationName)})</span>` : '';
+  const stLabel = (tr._stationsList && tr._stationsList.length > 1)
+    ? `<span class="delayed-train-station">(${tr._stationsList.map(s => escapeHtml(s.name)).join(' • ')})</span>`
+    : (stationName ? `<span class="delayed-train-station">(${escapeHtml(stationName)})</span>` : '');
   const detailsUrl = tr.details_link || '';
   const delayMin = tr.delay_minutes || 0;
+  const tier = getDelayTierInfo(delayMin);
 
   return `
     <div class="delayed-train-pill" style="display: flex; flex-direction: column; align-items: stretch; gap: 6px;">
       <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
         <div class="delayed-train-pill-info">
-          <span class="line-badge ${op}">${escapeHtml(line)}</span>
+          <span class="sip-line-plate line-badge ${op}">${escapeHtml(line)}</span>
           <span class="delayed-train-name">${escapeHtml(trainLabel)}</span>
           <span class="delayed-train-arrow">➔</span>
           <span class="delayed-train-dest" title="${dest}">${dest}</span>
@@ -4338,7 +4594,7 @@ function renderDelayedTrainPillWithStops(tr, key, opFallback = 'km') {
         <div class="delayed-train-pill-timing">
           <span class="delayed-train-sched">${tr.scheduled_time || ''}</span>
           ${tr.estimated_time && tr.estimated_time !== tr.scheduled_time ? `<span class="delayed-train-est">➔ ${tr.estimated_time}</span>` : ''}
-          <span class="delayed-train-badge">+Δ ${tr.delay_text}</span>
+          <span class="delayed-train-badge ${tier.cls}">${escapeHtml(tier.label)}</span>
         </div>
       </div>
 
@@ -4444,7 +4700,8 @@ function renderDisruptionsModalContent() {
   const delayedLines = state.delayedLines || [];
   const delaysData = state.delaysData || {};
   const stationsList = delaysData.stations || [];
-  const totalDelayedTrains = delaysData.total_delayed_trains || delayedLines.reduce((acc, l) => acc + (l.trains_count || 1), 0);
+  const uniqueAllTrains = deduplicateDelayedTrains(delaysData.delayed_trains || []);
+  const totalDelayedTrains = uniqueAllTrains.length > 0 ? uniqueAllTrains.length : (delaysData.total_delayed_trains || delayedLines.reduce((acc, l) => acc + (l.trains_count || 1), 0));
 
   let html = `
     <div class="delays-view-controls">
@@ -4501,15 +4758,17 @@ function renderDisruptionsModalContent() {
     if (displayedLines.length > 0) {
       html += `<div class="delayed-lines-container">`;
       displayedLines.forEach((dl) => {
+        const uniqueLineTrains = deduplicateDelayedTrains(dl.trains || []);
+        const lineCount = uniqueLineTrains.length > 0 ? uniqueLineTrains.length : (dl.trains_count || 0);
         let trainsHtml = '';
-        if (dl.trains && dl.trains.length > 0) {
+        if (uniqueLineTrains.length > 0) {
           trainsHtml = `
             <div class="delayed-trains-sublist">
               <div class="delayed-trains-sublist-header">
-                <span class="delayed-trains-sublist-title">Opóźnione pociągi na linii (${dl.trains.length}):</span>
+                <span class="delayed-trains-sublist-title">Opóźnione pociągi na linii (${uniqueLineTrains.length}):</span>
               </div>
               <div class="delayed-trains-sublist-items">
-                ${dl.trains.map((tr, trIdx) => renderDelayedTrainPillWithStops(tr, `line_${dl.line}_${trIdx}`, dl.operator)).join('')}
+                ${uniqueLineTrains.map((tr, trIdx) => renderDelayedTrainPillWithStops(tr, `line_${dl.line}_${trIdx}`, dl.operator)).join('')}
               </div>
             </div>
           `;
@@ -4519,9 +4778,9 @@ function renderDisruptionsModalContent() {
           <div class="delayed-line-card">
             <div class="delayed-line-card-header">
               <div class="delayed-line-badge-group">
-                <span class="line-badge ${dl.operator}">${dl.line}</span>
+                <span class="sip-line-plate line-badge ${dl.operator}">${dl.line}</span>
                 <span class="delayed-line-val">+Δ ${dl.delay_text}</span>
-                ${dl.trains_count > 0 ? `<span class="delayed-trains-count-badge">${dl.trains_count} ${dl.trains_count === 1 ? 'pociąg' : (dl.trains_count < 5 ? 'pociągi' : 'pociągów')}</span>` : ''}
+                ${lineCount > 0 ? `<span class="delayed-trains-count-badge">${lineCount} ${lineCount === 1 ? 'pociąg' : (lineCount < 5 ? 'pociągi' : 'pociągów')}</span>` : ''}
               </div>
               ${dl.time_ago ? `<span class="delayed-line-time">${dl.time_ago}</span>` : ''}
             </div>
@@ -4604,7 +4863,7 @@ function renderDisruptionsModalContent() {
             <div class="delayed-line-card">
               <div class="delayed-line-card-header">
                 <div class="delayed-line-badge-group">
-                  <span style="font-weight: 800; font-size: 0.95rem; color: #ffffff;">${escapeHtml(st.station_name)}</span>
+                  <span style="font-weight: 800; font-size: 0.95rem; color: var(--text-primary);">${escapeHtml(st.station_name)}</span>
                   <span class="delayed-line-val">maks. ${escapeHtml(st.max_delay_text || '')}</span>
                   <span class="delayed-trains-count-badge">${st.trains_count} ${st.trains_count === 1 ? 'pociąg' : (st.trains_count < 5 ? 'pociągi' : 'pociągów')}</span>
                 </div>
@@ -4638,7 +4897,7 @@ function renderDisruptionsModalContent() {
             <div class="delayed-line-card">
               <div class="delayed-line-card-header">
                 <div class="delayed-line-badge-group">
-                  <span style="font-weight: 800; font-size: 1rem; color: #ffffff;">Stacja ${escapeHtml(selStation)}</span>
+                  <span style="font-weight: 800; font-size: 1rem; color: var(--text-primary);">Stacja ${escapeHtml(selStation)}</span>
                   <span class="delayed-line-val">maks. ${escapeHtml(stData.max_delay_text || '')}</span>
                   <span class="delayed-trains-count-badge">${selTrains.length} ${selTrains.length === 1 ? 'pociąg' : (selTrains.length < 5 ? 'pociągi' : 'pociągów')}</span>
                 </div>
@@ -5434,6 +5693,24 @@ function setupEventListeners() {
     elements.btnChooseStation.addEventListener('click', (e) => {
       e.preventDefault();
       switchView('station');
+    });
+  }
+
+  // Manage favorites button on Home dominant board
+  if (elements.homeFavManageBtn) {
+    elements.homeFavManageBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      openFavoritesModal();
+    });
+  }
+
+  // Daily stats operator switcher
+  if (elements.statsOpBtns) {
+    elements.statsOpBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.statsTrainsOperator = btn.dataset.statsOp || 'all';
+        renderDailyTrainsStats();
+      });
     });
   }
 

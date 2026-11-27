@@ -135,181 +135,214 @@
     <div id="homeChoiceView" class="home-choice-view">
       <div class="home-choice-wrapper">
 
-        <!-- Belka Statusu Liniowego (Zintegrowany Stan Sieci) -->
-        <div id="homeDisruptionsNotice" class="home-disruptions-notice all-clear" role="button" tabindex="0" title="Stan sieci kolejowej KM & SKM">
-          <div class="home-disruptions-top">
-            <span id="homeDisruptionsIcon" class="status-indicator-badge">
-              <span class="status-beacon"></span>
-            </span>
-            <span id="homeDisruptionsText" class="home-disruptions-status-label">Ruch płynny – brak zakłóceń w aglomeracji</span>
-          </div>
-          <div id="homeDelaysRow" class="home-delays-row" style="display: none;"></div>
-          <span id="homeDisruptionsBtnLabel" class="home-disruptions-btn-label">Raport ▾</span>
-        </div>
+        <!-- LEWA KOLUMNA (PRIORYTET PASAŻERA: KIEDY JEDZIE MÓJ POCIĄG) -->
+        <div class="home-primary-col">
 
-        <!-- Monitor Bieżących Opóźnień (Matryca Live) -->
-        <div id="homeDelaysCard" class="home-delays-card" role="button" tabindex="0" title="Kliknij, aby otworzyć szczegóły opóźnień">
-          <div class="home-delays-card-header">
-            <div class="home-delays-card-title-wrap">
-              <span id="homeDelaysCardIcon" class="home-delays-card-icon">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                  <circle cx="12" cy="12" r="10"/>
-                  <polyline points="12 6 12 12 16 14"/>
+          <!-- 1. DOMINUJĄCA SEKCJA: ULUBIONE STACJE JAKO MINI-TABLICE ODJAZDÓW LIVE -->
+          <section id="homeFavoritesSection" class="home-favs-section sip-dominant-board" aria-label="Najbliższe odjazdy z Twoich ulubionych stacji">
+            <div class="sip-board-topbar">
+              <div class="sip-board-title-group">
+                <svg class="sip-board-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2"/>
+                  <line x1="3" y1="10" x2="21" y2="10"/>
+                  <line x1="8" y1="15" x2="16" y2="15"/>
                 </svg>
-              </span>
-              <span id="homeDelaysCardTitle" class="home-delays-card-title">Bieżące opóźnienia pociągów</span>
-              <span id="homeDelaysCardBadge" class="home-delays-card-badge">Pomiary na żywo</span>
-            </div>
-            <span id="homeDelaysCardBtnLabel" class="home-delays-card-btn-label">Szczegóły ▾</span>
-          </div>
-          <div id="homeDelaysCardBody" class="home-delays-card-body"></div>
-        </div>
-
-        <!-- GŁÓWNY HUB NAWIGACYJNY (Trzy operacje pasażera) -->
-        <div class="choice-cards-container">
-          <!-- 1. Rozkład Stacji (Priorytet peronowy) -->
-          <button type="button" class="choice-card choice-card-primary" id="btnChooseStation" aria-label="Sprawdź tablicę odjazdów stacji">
-            <div class="choice-card-leading">
-              <div class="choice-card-code">DEP</div>
-            </div>
-            <div class="choice-card-body">
-              <div class="choice-card-title-row">
-                <span class="choice-card-title">Tablica odjazdów stacji</span>
-                <span class="choice-card-pill">Odjazdy LIVE</span>
-              </div>
-              <div class="choice-card-desc">
-                Najbliższe pociągi, perony, tory i aktualne opóźnienia na Twojej stacji.
-              </div>
-            </div>
-            <div class="choice-card-arrow">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                <polyline points="9 18 15 12 9 6"></polyline>
-              </svg>
-            </div>
-          </button>
-
-          <!-- 2. Planer Trasy A -> B -->
-          <button type="button" class="choice-card" id="btnChooseRoute" aria-label="Wyszukaj trasę A do B">
-            <div class="choice-card-leading">
-              <div class="choice-card-code">RTE</div>
-            </div>
-            <div class="choice-card-body">
-              <div class="choice-card-title-row">
-                <span class="choice-card-title">Planer przejazdu A ➔ B</span>
-                <span class="choice-card-pill">Relacja</span>
-              </div>
-              <div class="choice-card-desc">
-                Połączenia bezpośrednie i węzłowe z przesiadką, czas jazdy i perony.
-              </div>
-            </div>
-            <div class="choice-card-arrow">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                <polyline points="9 18 15 12 9 6"></polyline>
-              </svg>
-            </div>
-          </button>
-
-          <!-- 3. Katalog Linii SKM & KM -->
-          <button type="button" class="choice-card" id="btnChooseLine" aria-label="Katalog linii SKM i KM">
-            <div class="choice-card-leading">
-              <div class="choice-card-code">LIN</div>
-            </div>
-            <div class="choice-card-body">
-              <div class="choice-card-title-row">
-                <span class="choice-card-title">Katalog linii SKM & KM</span>
-                <span class="choice-card-pill">36 linii</span>
-              </div>
-              <div class="choice-card-desc">
-                Wykaz linii S1–S40, R1–R90, RL, kierunki jazdy oraz schematy stacji.
-              </div>
-            </div>
-            <div class="choice-card-arrow">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                <polyline points="9 18 15 12 9 6"></polyline>
-              </svg>
-            </div>
-          </button>
-        </div>
-
-        <!-- Sekcja Ulubionych na Ekranie Głównym -->
-        <div id="homeFavoritesSection" class="home-favs-section" style="display: none;">
-          <div class="home-favs-title">
-            <svg class="fav-heart-icon-sm" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2">
-              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
-            </svg>
-            <span>Zapisane stacje i relacje</span>
-          </div>
-          <div id="homeFavoritesList" class="home-favs-list"></div>
-        </div>
-
-        <!-- Matryca Dyspozytorska „Pociągi na dziś” -->
-        <section id="homeTrainsStatsSection" class="home-stats-section" aria-label="Statystyka kursowania pociągów">
-          <div class="home-stats-card">
-            <div class="home-stats-header">
-              <div class="home-stats-title-wrap">
-                <div class="home-stats-icon" aria-hidden="true">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                    <line x1="18" y1="20" x2="18" y2="10"/>
-                    <line x1="12" y1="20" x2="12" y2="4"/>
-                    <line x1="6" y1="20" x2="6" y2="14"/>
-                  </svg>
-                </div>
                 <div>
-                  <h3 class="home-stats-title">Ruch pociągów dzisiaj</h3>
-                  <div class="home-stats-subtitle">Stan kursów • <span id="homeStatsTime" class="tabular-time">--:--</span></div>
+                  <h2 class="home-favs-heading">Twoje odjazdy LIVE</h2>
+                  <span class="home-favs-sub">Najbliższe pociągi z zapisanych stacji</span>
+                </div>
+              </div>
+              <button type="button" id="homeFavManageBtn" class="sip-board-manage-btn" title="Zarządzaj ulubionymi stacjami i trasami">
+                <span>Edytuj</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                  <polyline points="9 18 15 12 9 6"/>
+                </svg>
+              </button>
+            </div>
+            <div id="homeFavoritesList" class="home-favs-list"></div>
+          </section>
+
+          <!-- 2. GŁÓWNY HUB NAWIGACYJNY (Bez identycznych pudełek i zaślepek tekstowych) -->
+          <nav class="choice-cards-container" aria-label="Narzędzia pasażera">
+            <!-- 1. Tablica odjazdów stacji -->
+            <button type="button" class="choice-card choice-card-primary" id="btnChooseStation" aria-label="Sprawdź tablicę odjazdów stacji">
+              <div class="choice-card-leading" aria-hidden="true">
+                <svg class="choice-card-svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="4" width="20" height="15" rx="2"/>
+                  <line x1="2" y1="9" x2="22" y2="9"/>
+                  <line x1="6" y1="13" x2="12" y2="13"/>
+                  <line x1="15" y1="13" x2="18" y2="13"/>
+                  <line x1="6" y1="16" x2="10" y2="16"/>
+                  <path d="M7 19v2M17 19v2"/>
+                </svg>
+              </div>
+              <div class="choice-card-body">
+                <div class="choice-card-title-row">
+                  <span class="choice-card-title">Tablica odjazdów stacji</span>
+                  <span class="choice-card-meta">Na żywo • Perony</span>
+                </div>
+                <div class="choice-card-desc">
+                  Dowolna stacja KM i SKM – aktualne odjazdy, tory oraz opóźnienia.
+                </div>
+              </div>
+              <div class="choice-card-arrow" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                  <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+              </div>
+            </button>
+
+            <!-- 2. Planer Trasy A -> B -->
+            <button type="button" class="choice-card" id="btnChooseRoute" aria-label="Wyszukaj trasę A do B">
+              <div class="choice-card-leading" aria-hidden="true">
+                <svg class="choice-card-svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="5" cy="17" r="3"/>
+                  <circle cx="19" cy="7" r="3"/>
+                  <path d="M8 17h3a3 3 0 0 0 3-3v-4a3 3 0 0 1 3-3h-1"/>
+                </svg>
+              </div>
+              <div class="choice-card-body">
+                <div class="choice-card-title-row">
+                  <span class="choice-card-title">Planer przejazdu A ➔ B</span>
+                  <span class="choice-card-meta">Bezpośrednie i z przesiadką</span>
+                </div>
+                <div class="choice-card-desc">
+                  Czas podróży, stacje przesiadkowe i porównanie połączeń.
+                </div>
+              </div>
+              <div class="choice-card-arrow" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                  <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+              </div>
+            </button>
+
+            <!-- 3. Katalog Linii SKM & KM -->
+            <button type="button" class="choice-card" id="btnChooseLine" aria-label="Katalog linii SKM i KM">
+              <div class="choice-card-leading" aria-hidden="true">
+                <svg class="choice-card-svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 6h16"/>
+                  <path d="M4 12h8l4 6h4"/>
+                  <circle cx="7" cy="6" r="2" fill="currentColor"/>
+                  <circle cx="15" cy="6" r="2" fill="currentColor"/>
+                  <circle cx="8" cy="12" r="2" fill="currentColor"/>
+                  <circle cx="17" cy="18" r="2" fill="currentColor"/>
+                </svg>
+              </div>
+              <div class="choice-card-body">
+                <div class="choice-card-title-row">
+                  <span class="choice-card-title">Katalog linii SKM & KM</span>
+                  <span class="choice-card-meta">36 linii S1–S40 / R1–RL</span>
+                </div>
+                <div class="choice-card-desc">
+                  Schematy tras, kierunki jazdy oraz komunikaty przypisane do linii.
+                </div>
+              </div>
+              <div class="choice-card-arrow" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                  <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+              </div>
+            </button>
+          </nav>
+
+          <!-- 3. ZINTEGROWANA OŚ DOBY I BILANS „RUCH POCIĄGÓW DZISIAJ” (Bez 4 KPI boxów) -->
+          <section id="homeTrainsStatsSection" class="home-stats-section" aria-label="Oś doby i statystyka kursowania pociągów">
+            <div class="home-stats-strip">
+              <div class="home-stats-header">
+                <div class="home-stats-title-wrap">
+                  <h3 class="home-stats-title">Oś doby • Ruch pociągów dzisiaj</h3>
+                  <span class="home-stats-subtitle">Stan na godz. <strong id="homeStatsTime" class="tabular-time">--:--</strong></span>
+                </div>
+
+                <!-- Przełącznik przewoźników -->
+                <div class="stats-op-toggle">
+                  <button type="button" class="stats-op-btn active" data-stats-op="all">Razem</button>
+                  <button type="button" class="stats-op-btn" data-stats-op="km">KM</button>
+                  <button type="button" class="stats-op-btn" data-stats-op="skm">SKM</button>
                 </div>
               </div>
 
-              <!-- Przełącznik przewoźników -->
-              <div class="stats-op-toggle">
-                <button type="button" class="stats-op-btn active" data-stats-op="all">Razem</button>
-                <button type="button" class="stats-op-btn" data-stats-op="km">KM</button>
-                <button type="button" class="stats-op-btn" data-stats-op="skm">SKM</button>
+              <!-- Jednolita oś postępu doby -->
+              <div class="stats-progress-wrap">
+                <div class="stats-progress-bar" role="img" aria-label="Proporcja kursów ukończonych, w trasie i oczekujących">
+                  <div class="stats-bar-seg completed" id="statBarCompleted" style="width: 50%;"></div>
+                  <div class="stats-bar-seg transit" id="statBarTransit" style="width: 10%;"></div>
+                  <div class="stats-bar-seg upcoming" id="statBarUpcoming" style="width: 40%;"></div>
+                </div>
+              </div>
+
+              <!-- Zwarty bilans liniowy rozdzielony przegrodami (bez pudełek) -->
+              <div class="stats-ledger">
+                <div class="stats-ledger-item stat-total">
+                  <span class="stat-ledger-num tabular-num" id="statNumTotal">--</span>
+                  <span class="stat-ledger-label">Łącznie w dobie</span>
+                </div>
+                <div class="stats-ledger-item stat-completed">
+                  <div class="stat-ledger-top">
+                    <span class="legend-dot completed" aria-hidden="true"></span>
+                    <span class="stat-ledger-num tabular-num" id="statNumCompleted">--</span>
+                  </div>
+                  <span class="stat-ledger-label" id="statDescCompleted">--% ukończonych</span>
+                  <span class="sr-only" id="legendPctCompleted">--</span>
+                </div>
+                <div class="stats-ledger-item stat-transit">
+                  <div class="stat-ledger-top">
+                    <span class="legend-dot transit" aria-hidden="true"></span>
+                    <span class="stat-ledger-num tabular-num" id="statNumTransit">--</span>
+                  </div>
+                  <span class="stat-ledger-label" id="statDescTransit">--% w trasie</span>
+                  <span class="sr-only" id="legendPctTransit">--</span>
+                </div>
+                <div class="stats-ledger-item stat-upcoming">
+                  <div class="stat-ledger-top">
+                    <span class="legend-dot upcoming" aria-hidden="true"></span>
+                    <span class="stat-ledger-num tabular-num" id="statNumUpcoming">--</span>
+                  </div>
+                  <span class="stat-ledger-label" id="statDescUpcoming">--% przed odjazdem</span>
+                  <span class="sr-only" id="legendPctUpcoming">--</span>
+                </div>
               </div>
             </div>
+          </section>
 
-            <!-- 4 Wskaźniki Liczbowe w Typografii Monospace -->
-            <div class="stats-grid">
-              <div class="stat-box stat-total">
-                <div class="stat-box-label">Zaplanowane</div>
-                <div class="stat-box-num tabular-num" id="statNumTotal">--</div>
-                <div class="stat-box-desc">Łącznie w dobie</div>
-              </div>
+        </div>
 
-              <div class="stat-box stat-completed">
-                <div class="stat-box-label">Ukończone</div>
-                <div class="stat-box-num tabular-num" id="statNumCompleted">--</div>
-                <div class="stat-box-desc" id="statDescCompleted">--% kursów</div>
-              </div>
+        <!-- PRAWA KOLUMNA DYSPOZYTORSKA (DRUGORZĘDNA: STATUS SIECI I OPÓŹNIENIA) -->
+        <aside class="home-secondary-col" aria-label="Status sieci i bieżące opóźnienia">
 
-              <div class="stat-box stat-transit">
-                <div class="stat-box-label">W trasie</div>
-                <div class="stat-box-num tabular-num" id="statNumTransit">--</div>
-                <div class="stat-box-desc" id="statDescTransit">Na szlaku</div>
-              </div>
-
-              <div class="stat-box stat-upcoming">
-                <div class="stat-box-label">Przed odjazdem</div>
-                <div class="stat-box-num tabular-num" id="statNumUpcoming">--</div>
-                <div class="stat-box-desc" id="statDescUpcoming">Oczekujące</div>
-              </div>
+          <!-- Belka Statusu Liniowego (Zintegrowany Stan Sieci) -->
+          <div id="homeDisruptionsNotice" class="home-disruptions-notice all-clear" role="button" tabindex="0" title="Stan sieci kolejowej KM & SKM">
+            <div class="home-disruptions-top">
+              <span id="homeDisruptionsIcon" class="status-indicator-badge">
+                <span class="status-beacon"></span>
+              </span>
+              <span id="homeDisruptionsText" class="home-disruptions-status-label">Ruch płynny – brak zakłóceń w aglomeracji</span>
             </div>
-
-            <!-- Schematyczny Pasek Zajętości Dobowej -->
-            <div class="stats-progress-wrap">
-              <div class="stats-progress-bar">
-                <div class="stats-bar-seg completed" id="statBarCompleted" style="width: 50%;"></div>
-                <div class="stats-bar-seg transit" id="statBarTransit" style="width: 10%;"></div>
-                <div class="stats-bar-seg upcoming" id="statBarUpcoming" style="width: 40%;"></div>
-              </div>
-              <div class="stats-progress-legend">
-                <span class="legend-item"><span class="legend-dot completed"></span> Ukończone (<span id="legendPctCompleted" class="tabular-num">--</span>%)</span>
-                <span class="legend-item"><span class="legend-dot transit"></span> W trasie (<span id="legendPctTransit" class="tabular-num">--</span>%)</span>
-                <span class="legend-item"><span class="legend-dot upcoming"></span> Oczekujące (<span id="legendPctUpcoming" class="tabular-num">--</span>%)</span>
-              </div>
-            </div>
+            <div id="homeDelaysRow" class="home-delays-row" style="display: none;"></div>
+            <span id="homeDisruptionsBtnLabel" class="home-disruptions-btn-label">Komunikaty ▾</span>
           </div>
-        </section>
+
+          <!-- Monitor Bieżących Opóźnień (Zwarty panel boczny) -->
+          <div id="homeDelaysCard" class="home-delays-card" role="button" tabindex="0" title="Kliknij, aby otworzyć szczegóły opóźnień">
+            <div class="home-delays-card-header">
+              <div class="home-delays-card-title-wrap">
+                <span id="homeDelaysCardIcon" class="home-delays-card-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <polyline points="12 6 12 12 16 14"/>
+                  </svg>
+                </span>
+                <span id="homeDelaysCardTitle" class="home-delays-card-title">Bieżące opóźnienia</span>
+                <span id="homeDelaysCardBadge" class="home-delays-card-badge">LIVE</span>
+              </div>
+              <span id="homeDelaysCardBtnLabel" class="home-delays-card-btn-label">Wszystkie ▾</span>
+            </div>
+            <div id="homeDelaysCardBody" class="home-delays-card-body"></div>
+          </div>
+
+        </aside>
+
       </div>
     </div>
 
