@@ -405,14 +405,25 @@ const elements = {
 };
 
 // 0. Changelog & System Preferences (Themes & Map Provider)
-const CURRENT_APP_VERSION = 'v1.0.1';
+const CURRENT_APP_VERSION = 'v1.0.2';
 
 const CHANGELOG = [
+  {
+    version: 'v1.0.2',
+    date: '28 listopada 2026',
+    title: 'Wydanie 1.0.2: Usprawniona aktywacja Web Push i test powiadomień w Radarze',
+    current: true,
+    changes: [
+      'Poprawiono obsługę przycisku „Włącz powiadomienia” w Radarze trasy A ➔ B oraz w oknie powiadomień – prośba o zgodę (Notification.requestPermission) uruchamia się synchronicznie przed wywołaniami asynchronicznymi, zachowując gest kliknięcia w Safari i przeglądarkach mobilnych.',
+      'Dodano przycisk „Wyślij alert testowy” bezpośrednio w oknie Radaru trasy A ➔ B po aktywowaniu kanału Push.',
+      'Wprowadzono czytelne komunikaty przyczyny błędu w razie nieudanej subskrypcji Push oraz automatyczne odświeżanie statusu uprawnień po powrocie z ustawień witryny.'
+    ]
+  },
   {
     version: 'v1.0.1',
     date: '28 listopada 2026',
     title: 'Wydanie 1.0.1: Poprawki kreatora konfiguracji oraz powiadomienie o Radarze trasy',
-    current: true,
+    current: false,
     changes: [
       'Naprawiono kroki 2–5 kreatora konfiguracji SIP: wybór linii SKM/KM/RE do obserwowania, wyszukiwarkę i szybkie żetony ulubionych stacji, wybór częstotliwości odświeżania (w tym tryb ręczny) oraz przycisk zakończenia konfiguracji.',
       'Poprawiono kontrast zaznaczonych linii i zapisanych stacji w kreatorze dla jasnego motywu („Jasny Czysty / Papier Dzienny”) oraz synchronizację wybranych linii z panelem powiadomień.',
@@ -3792,37 +3803,131 @@ function toggleLineSelection(lineId, isChecked, chipElement) {
   }
 }
 
-async function handlePushToggle(enable) {
-  if (!swRegistration || !state.vapidPublicKey) {
-    showPushStatus('Brak gotowości usługi push (wymagany jest protokół HTTPS).', 'error');
-    if (elements.pushToggle) elements.pushToggle.checked = false;
-    return;
+async function requestAndSubscribePush() {
+  if (!('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) {
+    return {
+      ok: false,
+      reason: 'unsupported',
+      message: 'Brak obsługi Web Push w tej przeglądarce lub wymagany jest protokół HTTPS.'
+    };
   }
 
-  if (enable) {
-    const permission = await Notification.requestPermission();
-    if (permission !== 'granted') {
-      showPushStatus('Wymagane jest zezwolenie na powiadomienia w przeglądarce.', 'error');
-      if (elements.pushToggle) elements.pushToggle.checked = false;
-      return;
-    }
-
+  // Wywołaj requestPermission natychmiast przed jakimkolwiek await, aby zachować gest kliknięcia
+  let perm = Notification.permission;
+  if (perm === 'default') {
     try {
+      perm = await Notification.requestPermission();
+    } catch (err) {
+      perm = Notification.permission;
+    }
+  }
+
+  if (perm === 'denied') {
+    return {
+      ok: false,
+      reason: 'denied',
+      message: 'Powiadomienia są zablokowane w ustawieniach witryny przeglądarki.'
+    };
+  }
+  if (perm !== 'granted') {
+    return {
+      ok: false,
+      reason: 'dismissed',
+      message: 'Nie udzielono zgody na powiadomienia w oknie przeglądarki.'
+    };
+  }
+
+  if (!swRegistration) {
+    try {
+      swRegistration = await Promise.race([
+        navigator.serviceWorker.ready,
+        new Promise((resolve) => setTimeout(() => resolve(null), 4000))
+      ]);
+    } catch (e) {}
+  }
+  if (!swRegistration) {
+    return {
+      ok: false,
+      reason: 'sw-missing',
+      message: 'Service Worker nie jest gotowy. Odśwież stronę i upewnij się, że używasz HTTPS.'
+    };
+  }
+
+  if (!state.vapidPublicKey) {
+    try {
+      const res = await fetch('/api/push/vapid-public-key');
+      if (res.ok) {
+        const kd = await res.json();
+        state.vapidPublicKey = kd.publicKey;
+      }
+    } catch (e) {}
+  }
+  if (!state.vapidPublicKey) {
+    return {
+      ok: false,
+      reason: 'vapid-missing',
+      message: 'Brak klucza VAPID po stronie serwera Push.'
+    };
+  }
+
+  try {
+    let sub = await swRegistration.pushManager.getSubscription();
+    if (!sub) {
       const convertedKey = urlBase64ToUint8Array(state.vapidPublicKey);
-      state.pushSubscription = await swRegistration.pushManager.subscribe({
+      sub = await swRegistration.pushManager.subscribe({
         userVisibleOnly: true,
         applicationServerKey: convertedKey
       });
-
-      await savePushToServer();
-      if (elements.testPushBtn) elements.testPushBtn.style.display = 'block';
-      showPushStatus('Powiadomienia zostały włączone pomyślnie!', 'success');
-      updateNotifyBadge(true);
-    } catch (err) {
-      console.error('Subscription error:', err);
-      showPushStatus('Nie udało się zasubskrybować powiadomień.', 'error');
-      if (elements.pushToggle) elements.pushToggle.checked = false;
     }
+    state.pushSubscription = sub;
+    await savePushToServer();
+    if (elements.pushToggle) elements.pushToggle.checked = true;
+    if (elements.testPushBtn) elements.testPushBtn.style.display = 'block';
+    updateNotifyBadge(true);
+    return { ok: true, subscription: sub };
+  } catch (err) {
+    console.error('Push subscription error:', err);
+    return {
+      ok: false,
+      reason: 'subscribe-error',
+      message: `Nie udało się zarejestrować kanału Push (${err && err.message ? err.message : 'błąd przeglądarki'}).`
+    };
+  }
+}
+
+async function sendTestPushAlert(onStatus) {
+  if (!state.pushSubscription) {
+    if (onStatus) onStatus('Brak aktywnej subskrypcji Push na tym urządzeniu.', 'error');
+    return false;
+  }
+  try {
+    if (onStatus) onStatus('Wysyłanie testowego alertu...', 'info');
+    const res = await fetch('/api/push/test', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ subscription: state.pushSubscription })
+    });
+    if (res.ok) {
+      if (onStatus) onStatus('Wysłano testowy alert na to urządzenie!', 'success');
+      return true;
+    }
+    if (onStatus) onStatus('Serwer odrzucił testowy alert Push.', 'error');
+    return false;
+  } catch (err) {
+    if (onStatus) onStatus('Błąd połączenia z serwerem.', 'error');
+    return false;
+  }
+}
+
+async function handlePushToggle(enable) {
+  if (enable) {
+    const result = await requestAndSubscribePush();
+    if (!result.ok) {
+      showPushStatus(result.message || 'Wymagane jest zezwolenie na powiadomienia w przeglądarce.', 'error');
+      if (elements.pushToggle) elements.pushToggle.checked = false;
+      return;
+    }
+    showPushStatus('Powiadomienia zostały włączone pomyślnie!', 'success');
   } else {
     try {
       if (state.pushSubscription) {
@@ -6515,22 +6620,7 @@ function setupEventListeners() {
   if (elements.testPushBtn) {
     elements.testPushBtn.addEventListener('click', async (e) => {
       e.preventDefault();
-      if (!state.pushSubscription) return;
-      try {
-        showPushStatus('Wysyłanie testowego alertu...', 'info');
-        const res = await fetch('/api/push/test', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ subscription: state.pushSubscription })
-        });
-        if (res.ok) {
-          showPushStatus('Wysłano testowy alert na Twój telefon!', 'success');
-        } else {
-          showPushStatus('Błąd podczas wysyłania alertu.', 'error');
-        }
-      } catch (err) {
-        showPushStatus('Błąd połączenia z serwerem.', 'error');
-      }
+      await sendTestPushAlert(showPushStatus);
     });
   }
 
@@ -7361,15 +7451,17 @@ async function checkRouteWatchPushAccess() {
   const titleEl = document.getElementById('rwPermTitle');
   const descEl = document.getElementById('rwPermDesc');
   const enableBtn = document.getElementById('rwEnablePushBtn');
+  const testBtn = document.getElementById('rwTestPushBtn');
   const recheckBtn = document.getElementById('rwRecheckPushBtn');
   const submitBtn = document.getElementById('rwSubmitBtn');
   if (!banner || !titleEl || !descEl) return false;
 
-  const setBannerState = (cls, title, desc, showEnable, showRecheck, canSubmit) => {
+  const setBannerState = (cls, title, desc, showEnable, showRecheck, canSubmit, showTest = false) => {
     banner.className = `rw-perm-banner ${cls}`;
     titleEl.textContent = title;
     descEl.textContent = desc;
     if (enableBtn) enableBtn.style.display = showEnable ? 'inline-flex' : 'none';
+    if (testBtn) testBtn.style.display = showTest ? 'inline-flex' : 'none';
     if (recheckBtn) recheckBtn.style.display = showRecheck ? 'inline-flex' : 'none';
     if (submitBtn) submitBtn.disabled = !canSubmit;
   };
@@ -7405,12 +7497,21 @@ async function checkRouteWatchPushAccess() {
     setBannerState(
       'state-denied',
       'Powiadomienia są zablokowane w przeglądarce',
-      'Odblokuj powiadomienia w ustawieniach witryny (ikona kłódki obok paska adresu URL) i kliknij „Sprawdź ponownie”.',
+      'Przeglądarka blokuje automatyczne pytanie przy statusie „Blokuj”. Kliknij ikonę obok paska adresu URL ➔ Powiadomienia: Zezwól, a następnie „Sprawdź ponownie”.',
       false,
       true,
       false
     );
     return false;
+  }
+
+  if (!swRegistration) {
+    try {
+      swRegistration = await Promise.race([
+        navigator.serviceWorker.ready,
+        new Promise((resolve) => setTimeout(() => resolve(null), 1500))
+      ]);
+    } catch (e) {}
   }
 
   if (swRegistration && !state.pushSubscription) {
@@ -7426,9 +7527,22 @@ async function checkRouteWatchPushAccess() {
       'Urządzenie jest gotowe – otrzymasz alert, gdy pociąg na wybranej trasie złapie opóźnienie.',
       false,
       false,
+      true,
       true
     );
     return true;
+  }
+
+  if (perm === 'granted' && !state.pushSubscription) {
+    setBannerState(
+      'state-prompt',
+      'Zgoda przyznana – aktywuj kanał Push',
+      'Kliknij „Włącz powiadomienia”, aby zarejestrować subskrypcję Push dla tego urządzenia.',
+      true,
+      false,
+      true
+    );
+    return false;
   }
 
   setBannerState(
@@ -7443,47 +7557,33 @@ async function checkRouteWatchPushAccess() {
 }
 
 async function enablePushForRouteWatch() {
-  if (!('Notification' in window) || !('serviceWorker' in navigator)) {
-    await checkRouteWatchPushAccess();
-    return false;
+  const enableBtn = document.getElementById('rwEnablePushBtn');
+  if (enableBtn) {
+    enableBtn.disabled = true;
+    enableBtn.textContent = 'Aktywowanie...';
   }
 
-  if (!swRegistration) {
-    try {
-      swRegistration = await navigator.serviceWorker.ready;
-    } catch (e) {}
-  }
-  if (!state.vapidPublicKey) {
-    try {
-      const res = await fetch('/api/push/vapid-public-key');
-      if (res.ok) {
-        const kd = await res.json();
-        state.vapidPublicKey = kd.publicKey;
-      }
-    } catch (e) {}
+  // requestAndSubscribePush wywołuje Notification.requestPermission() synchronicznie przed await
+  const result = await requestAndSubscribePush();
+
+  if (enableBtn) {
+    enableBtn.disabled = false;
+    enableBtn.textContent = 'Włącz powiadomienia';
   }
 
-  if (!swRegistration || !state.vapidPublicKey) {
-    await checkRouteWatchPushAccess();
-    return false;
-  }
+  await checkRouteWatchPushAccess();
 
-  const perm = await Notification.requestPermission();
-  if (perm === 'granted') {
-    try {
-      const convertedKey = urlBase64ToUint8Array(state.vapidPublicKey);
-      state.pushSubscription = await swRegistration.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: convertedKey
-      });
-      await savePushToServer();
-      if (elements.pushToggle) elements.pushToggle.checked = true;
-      updateNotifyBadge(true);
-    } catch (err) {
-      console.error('Route watch push subscribe error:', err);
+  if (!result.ok) {
+    showRouteWatchFormStatus(result.message || 'Nie udało się włączyć powiadomień Push.', 'error');
+    if (result.reason === 'subscribe-error' || result.reason === 'sw-missing' || result.reason === 'vapid-missing') {
+      const descEl = document.getElementById('rwPermDesc');
+      if (descEl && result.message) descEl.textContent = result.message;
     }
+    return false;
   }
-  return checkRouteWatchPushAccess();
+
+  showRouteWatchFormStatus('Powiadomienia Push aktywne! Możesz wysłać alert testowy lub zapisać radar.', 'success');
+  return true;
 }
 
 function showRouteWatchFormStatus(msg, type) {
@@ -7736,12 +7836,32 @@ function initRouteWatchUI() {
   });
 
   const enableBtn = document.getElementById('rwEnablePushBtn');
+  const testBtn = document.getElementById('rwTestPushBtn');
   const recheckBtn = document.getElementById('rwRecheckPushBtn');
   if (enableBtn) {
     enableBtn.addEventListener('click', () => enablePushForRouteWatch());
   }
+  if (testBtn) {
+    testBtn.addEventListener('click', () => sendTestPushAlert(showRouteWatchFormStatus));
+  }
   if (recheckBtn) {
     recheckBtn.addEventListener('click', () => checkRouteWatchPushAccess());
+  }
+
+  // Automatyczne odświeżenie statusu uprawnień po zmianie w ustawieniach przeglądarki lub powrocie na kartę
+  window.addEventListener('focus', () => {
+    if (elements.routeWatchModal && elements.routeWatchModal.classList.contains('open')) {
+      checkRouteWatchPushAccess();
+    }
+  });
+  if (navigator.permissions && typeof navigator.permissions.query === 'function') {
+    navigator.permissions.query({ name: 'notifications' }).then((status) => {
+      status.onchange = () => {
+        if (elements.routeWatchModal && elements.routeWatchModal.classList.contains('open')) {
+          checkRouteWatchPushAccess();
+        }
+      };
+    }).catch(() => {});
   }
 
   if (elements.closeRouteWatchModalBtn) {
@@ -7770,16 +7890,15 @@ function initRouteWatchUI() {
         return;
       }
 
-      const hasPush = await checkRouteWatchPushAccess();
-      if (!hasPush) {
-        if ('Notification' in window && Notification.permission !== 'denied') {
-          const enabledNow = await enablePushForRouteWatch();
-          if (!enabledNow) {
-            showRouteWatchFormStatus('Włącz powiadomienia Push, aby otrzymywać alerty o opóźnieniach.', 'error');
-            return;
-          }
-        } else {
-          showRouteWatchFormStatus('Brak aktywnego dostępu do powiadomień Push na tym urządzeniu.', 'error');
+      if (!('Notification' in window) || Notification.permission === 'denied') {
+        await checkRouteWatchPushAccess();
+        showRouteWatchFormStatus('Brak aktywnego dostępu do powiadomień Push na tym urządzeniu.', 'error');
+        return;
+      }
+
+      if (Notification.permission !== 'granted' || !state.pushSubscription) {
+        const enabledNow = await enablePushForRouteWatch();
+        if (!enabledNow) {
           return;
         }
       }
