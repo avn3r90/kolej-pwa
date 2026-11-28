@@ -10762,6 +10762,32 @@ html, body {
   border-color: #94a3b8;
 }
 
+[data-theme="light-clean"] .wizard-line-pill.selected {
+  background: #0369a1;
+  border-color: #0369a1;
+  color: #ffffff;
+  box-shadow: none;
+}
+
+[data-theme="light-clean"] .wizard-line-pill.re-pill.selected {
+  background: #b45309;
+  border-color: #b45309;
+  color: #ffffff;
+  box-shadow: none;
+}
+
+[data-theme="light-clean"] .wizard-quick-chip.is-fav {
+  background: #fee2e2;
+  border-color: #dc2626;
+  color: #991b1b;
+}
+
+[data-theme="light-clean"] .wizard-fav-saved-banner {
+  background: #dcfce7;
+  border-color: #16a34a;
+  color: #166534;
+}
+
 
 
 

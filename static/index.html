@@ -21,7 +21,7 @@
   <link rel="icon" type="image/svg+xml" href="/static/icons/icon.svg">
 
   <link rel="stylesheet" href="/static/leaflet.css">
-  <link rel="stylesheet" href="/static/style.css?v=1.0.0">
+  <link rel="stylesheet" href="/static/style.css?v=1.0.1">
 </head>
 <body>
 
@@ -61,7 +61,7 @@
           <span class="brand-title">KOLEJ <span class="brand-accent">LIVE</span></span>
           <span class="brand-sub">SIP WARSZAWA</span>
         </div>
-        <span class="version-badge" id="versionBadge" role="button" tabindex="0" title="Historia wersji (v1.0.0)">v1.0.0</span>
+        <span class="version-badge" id="versionBadge" role="button" tabindex="0" title="Historia wersji (v1.0.1)">v1.0.1</span>
       </div>
 
       <div class="header-actions">
@@ -727,7 +727,7 @@
   <footer class="app-footer">
     <div class="footer-inner">
       <span class="footer-brand">Kolej Live SIP</span>
-      <button id="footerVersionBtn" class="footer-version-btn tabular-num" type="button" title="Historia wersji">v1.0.0</button>
+      <button id="footerVersionBtn" class="footer-version-btn tabular-num" type="button" title="Historia wersji">v1.0.1</button>
       <span class="footer-sep">•</span>
       <button id="openChangelogBtn" class="footer-text-btn" type="button">Historia zmian</button>
       <span class="footer-sep">•</span>
@@ -1181,7 +1181,7 @@
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
             <div>
               <div style="font-weight: 700;">Kolej Live SIP</div>
-              <div style="font-size: 0.8rem; color: var(--text-muted);" id="settingsAppVer">Wersja v1.0.0</div>
+              <div style="font-size: 0.8rem; color: var(--text-muted);" id="settingsAppVer">Wersja v1.0.1</div>
             </div>
             <button type="button" id="openChangelogFromSettingsBtn" class="btn-secondary" style="font-size: 0.82rem; padding: 6px 12px;">
               Rejestr zmian
@@ -1383,28 +1383,34 @@
       <div class="onboarding-body">
         <!-- Krok 1: Motyw -->
         <div class="wizard-step-content" id="wizardStep1">
-          <div class="wizard-step-title">Wybierz wariant graficzny tablicy</div>
-          <div class="wizard-step-desc">Domyślny motyw „Dworcowy SIP” bazuje na bursztynowych wyświetlaczach peronowych:</div>
+          <div class="wizard-step-header">
+            <span class="wizard-step-badge">Krok 1 z 5</span>
+            <h3 class="wizard-step-heading">Wybierz wariant graficzny tablicy</h3>
+            <p class="wizard-step-desc">Domyślny motyw „Dworcowy SIP” bazuje na bursztynowych wyświetlaczach peronowych:</p>
+          </div>
           <div class="wizard-theme-grid" id="wizardThemeGrid"></div>
         </div>
 
         <!-- Krok 2: Mapa -->
         <div class="wizard-step-content" id="wizardStep2" style="display: none;">
-          <div class="wizard-step-title">Wybierz warstwę mapy</div>
-          <div class="wizard-step-desc">Podkład OpenStreetMap idealnie prezentuje perony i linie torów:</div>
-          <div class="wizard-choices-grid">
+          <div class="wizard-step-header">
+            <span class="wizard-step-badge">Krok 2 z 5</span>
+            <h3 class="wizard-step-heading">Wybierz warstwę mapy</h3>
+            <p class="wizard-step-desc">Podkład OpenStreetMap idealnie prezentuje perony i linie torów:</p>
+          </div>
+          <div id="wizardMapChoices" class="wizard-map-choices">
             <div class="wizard-choice-card active" data-map="osm">
-              <input type="radio" name="wizardMap" value="osm" checked>
+              <input type="radio" name="wizardMapRadio" value="osm" checked>
               <div>
-                <div class="choice-title">OpenStreetMap (Zalecana)</div>
-                <div class="choice-desc">Precyzyjne tory kolejowe i perony dworcowe.</div>
+                <div class="wizard-choice-title">OpenStreetMap (Zalecana)</div>
+                <div class="wizard-choice-text">Precyzyjne tory kolejowe, rozjazdy i perony dworcowe.</div>
               </div>
             </div>
             <div class="wizard-choice-card" data-map="google">
-              <input type="radio" name="wizardMap" value="google">
+              <input type="radio" name="wizardMapRadio" value="google">
               <div>
-                <div class="choice-title">Google Maps</div>
-                <div class="choice-desc">Standardowa nawigacja Google Maps.</div>
+                <div class="wizard-choice-title">Google Maps</div>
+                <div class="wizard-choice-text">Standardowa nawigacja Google Maps z punktami węzłowymi stacji.</div>
               </div>
             </div>
           </div>
@@ -1412,44 +1418,101 @@
 
         <!-- Krok 3: Linie -->
         <div class="wizard-step-content" id="wizardStep3" style="display: none;">
-          <div class="wizard-step-title">Wybierz swoje codzienne linie</div>
-          <div class="wizard-step-desc">Zaznacz linie, dla których chcesz otrzymywać alerty o utrudnieniach:</div>
-          
-          <div class="wizard-section-sub">Szybka Kolej Miejska (SKM)</div>
-          <div class="wizard-lines-grid" id="wizardSkmLineGrid"></div>
+          <div class="wizard-step-header">
+            <span class="wizard-step-badge">Krok 3 z 5</span>
+            <h3 class="wizard-step-heading">Wybierz swoje codzienne linie</h3>
+            <p class="wizard-step-desc">Zaznacz linie SKM i KM, dla których chcesz otrzymywać alerty o utrudnieniach:</p>
+          </div>
 
-          <div class="wizard-section-sub" style="margin-top: 14px;">Koleje Mazowieckie (KM)</div>
-          <div class="wizard-lines-grid" id="wizardKmLineGrid"></div>
+          <div class="wizard-lines-box">
+            <div class="wizard-lines-group-label">Szybka Kolej Miejska (SKM)</div>
+            <div class="wizard-lines-pills" id="wizardSkmPills"></div>
+          </div>
+
+          <div class="wizard-lines-box">
+            <div class="wizard-lines-group-label">Koleje Mazowieckie (KM)</div>
+            <div class="wizard-lines-pills" id="wizardKmPills"></div>
+          </div>
+
+          <div class="wizard-lines-box">
+            <div class="wizard-lines-group-label">Przyspieszone / Ekspresy Regionalne (RE)</div>
+            <div class="wizard-lines-pills" id="wizardRePills"></div>
+          </div>
+
+          <div id="wizardLinesSummary" class="wizard-lines-summary"></div>
         </div>
 
         <!-- Krok 4: Stacja domowa -->
         <div class="wizard-step-content" id="wizardStep4" style="display: none;">
-          <div class="wizard-step-title">Ustaw stację domową</div>
-          <div class="wizard-step-desc">Wpisz lub wybierz stację, z której najczęściej odjeżdżasz:</div>
-          <div class="wizard-station-input-wrap">
-            <input type="text" id="wizardStationInput" class="wizard-input" placeholder="Wpisz stację (np. Warszawa Śródmieście)..." autocomplete="off">
-            <div id="wizardStationDropdown" class="autocomplete-dropdown"></div>
+          <div class="wizard-step-header">
+            <span class="wizard-step-badge">Krok 4 z 5</span>
+            <h3 class="wizard-step-heading">Ustaw ulubione stacje</h3>
+            <p class="wizard-step-desc">Wyszukaj lub kliknij stacje, których odjazdy chcesz widzieć od razu na ekranie głównym:</p>
           </div>
-          <div class="wizard-quick-stations-title">Częste stacje aglomeracji:</div>
-          <div class="wizard-quick-stations" id="wizardQuickStations"></div>
+
+          <div class="wizard-station-box">
+            <div class="fav-search-input-wrap">
+              <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input type="text" id="wizardStationInput" class="fav-search-input" placeholder="Wpisz stację (np. Warszawa Śródmieście, Legionowo)..." autocomplete="off">
+              <button type="button" id="wizardStationClearBtn" class="fav-clear-btn" style="display: none;" title="Wyczyść" aria-label="Wyczyść wyszukiwanie">&times;</button>
+            </div>
+            <div id="wizardStationResults" class="fav-search-results-list" style="display: none;"></div>
+            <div id="wizardSavedFavsBanner" class="wizard-fav-saved-banner" style="display: none;"></div>
+          </div>
+
+          <div class="wizard-quick-stations-wrap">
+            <div class="wizard-quick-title">Częste stacje aglomeracji:</div>
+            <div class="wizard-quick-chips" id="wizardQuickChips"></div>
+          </div>
         </div>
 
         <!-- Krok 5: Odświeżanie -->
         <div class="wizard-step-content" id="wizardStep5" style="display: none;">
-          <div class="wizard-step-title">Częstotliwość odświeżania</div>
-          <div class="wizard-step-desc">Jak często tablica odjazdów ma pobierać nowe pomiary w tle:</div>
-          <div class="wizard-intervals-grid" id="wizardIntervalGrid">
-            <button type="button" class="wizard-interval-btn" data-sec="30">30 sekund</button>
-            <button type="button" class="wizard-interval-btn active" data-sec="60">1 minuta (Zalecane)</button>
-            <button type="button" class="wizard-interval-btn" data-sec="120">2 minuty</button>
-            <button type="button" class="wizard-interval-btn" data-sec="300">5 minut</button>
+          <div class="wizard-step-header">
+            <span class="wizard-step-badge">Krok 5 z 5</span>
+            <h3 class="wizard-step-heading">Częstotliwość odświeżania</h3>
+            <p class="wizard-step-desc">Jak często tablica odjazdów ma pobierać nowe pomiary w tle:</p>
+          </div>
+          <div class="wizard-intervals-grid" id="wizardIntervalsGrid">
+            <div class="wizard-interval-item" data-interval="30" role="button" tabindex="0">
+              <div class="wizard-int-time tabular-num">30 s</div>
+              <div class="wizard-int-title">Na żywo</div>
+              <div class="wizard-int-desc">Najczęstsze aktualizacje</div>
+            </div>
+            <div class="wizard-interval-item active" data-interval="60" role="button" tabindex="0">
+              <span class="wizard-int-badge">Zalecane</span>
+              <div class="wizard-int-time tabular-num">1 min</div>
+              <div class="wizard-int-title">Zbalansowane</div>
+              <div class="wizard-int-desc">Optymalne zużycie baterii</div>
+            </div>
+            <div class="wizard-interval-item" data-interval="120" role="button" tabindex="0">
+              <div class="wizard-int-time tabular-num">2 min</div>
+              <div class="wizard-int-title">Oszczędne</div>
+              <div class="wizard-int-desc">Mniej zapytań w tle</div>
+            </div>
+            <div class="wizard-interval-item" data-interval="300" role="button" tabindex="0">
+              <div class="wizard-int-time tabular-num">5 min</div>
+              <div class="wizard-int-title">Spokojne</div>
+              <div class="wizard-int-desc">Lekkie odświeżanie</div>
+            </div>
+            <div class="wizard-interval-item" data-interval="0" role="button" tabindex="0">
+              <div class="wizard-int-time">Ręcznie</div>
+              <div class="wizard-int-title">Tylko na żądanie</div>
+              <div class="wizard-int-desc">Brak automatycznych zapytań</div>
+            </div>
           </div>
         </div>
       </div>
 
       <div class="onboarding-footer">
         <button id="wizardPrevBtn" class="btn-secondary" type="button" style="display: none;">Wstecz</button>
-        <button id="wizardNextBtn" class="btn-primary" type="button">Dalej</button>
+        <div style="margin-left: auto; display: flex; gap: 8px;">
+          <button id="wizardNextBtn" class="btn-primary" type="button">Dalej</button>
+          <button id="wizardFinishBtn" class="btn-primary" type="button" style="display: none;">Zakończ konfigurację</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1531,6 +1594,6 @@
 
   <!-- Skrypty Aplikacji -->
   <script src="/static/leaflet.js"></script>
-  <script src="/static/app.js?v=1.0.0"></script>
+  <script src="/static/app.js?v=1.0.1"></script>
 </body>
 </html>

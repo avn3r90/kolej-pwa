@@ -405,14 +405,26 @@ const elements = {
 };
 
 // 0. Changelog & System Preferences (Themes & Map Provider)
-const CURRENT_APP_VERSION = 'v1.0.0';
+const CURRENT_APP_VERSION = 'v1.0.1';
 
 const CHANGELOG = [
+  {
+    version: 'v1.0.1',
+    date: '28 listopada 2026',
+    title: 'Wydanie 1.0.1: Poprawki kreatora konfiguracji oraz powiadomienie o Radarze trasy',
+    current: true,
+    changes: [
+      'Naprawiono kroki 2–5 kreatora konfiguracji SIP: wybór linii SKM/KM/RE do obserwowania, wyszukiwarkę i szybkie żetony ulubionych stacji, wybór częstotliwości odświeżania (w tym tryb ręczny) oraz przycisk zakończenia konfiguracji.',
+      'Poprawiono kontrast zaznaczonych linii i zapisanych stacji w kreatorze dla jasnego motywu („Jasny Czysty / Papier Dzienny”) oraz synchronizację wybranych linii z panelem powiadomień.',
+      'Dodano jednorazowe okno powitalne informujące o funkcji Radaru trasy A ➔ B z bezpośrednim przejściem do konfiguracji alertu i zapisem stanu obejrzenia bez kolizji z kreatorem.',
+      'Naprawiono zbędne przeładowanie strony przy pierwszej rejestracji Service Workera (controllerchange odświeża teraz wyłącznie przy rzeczywistej aktualizacji wersji).'
+    ]
+  },
   {
     version: 'v1.0.0',
     date: '27 listopada 2026',
     title: 'Wydanie 1.0.0: Nowy interfejs „Peronowy SIP” oraz Radar trasy A ➔ B',
-    current: true,
+    current: false,
     changes: [
       'Całkowity redesign warstwy wizualnej w stylu Systemu Informacji Pasażerskiej (Peronowy SIP): lokalne kroje pisma Albert Sans i Red Hat Mono (cyfry tabelaryczne), zero emoji, spójne ikony SVG oraz stacyjny zegar sekundowy.',
       'Mini-tablice ulubionych stacji na górze ekranu głównego pokazujące 3 najbliższe odjazdy na żywo bez konieczności przechodzenia dalej.',
@@ -7163,6 +7175,9 @@ function toggleWizardLine(lineId) {
   const linesJson = JSON.stringify(state.observedLines);
   localStorage.setItem("kolej_observed_lines", linesJson);
   setCookie("kolej_observed_lines", linesJson, 365);
+  if (typeof renderLinesList === "function") {
+    renderLinesList();
+  }
   if (state.pushSubscription) {
     savePushToServer().catch(() => {});
   }
