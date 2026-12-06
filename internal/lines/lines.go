@@ -40,7 +40,7 @@ func init() {
 }
 
 func loadLinesData() {
-	paths := []string{"static/lines_data.json", "../static/lines_data.json"}
+	paths := []string{"static/lines_data.json", "../static/lines_data.json", "../../static/lines_data.json"}
 	for _, p := range paths {
 		b, err := os.ReadFile(p)
 		if err == nil {
@@ -58,35 +58,116 @@ func loadLinesData() {
 	}
 }
 
+func mergeOverlayIntoLine(l CommuterLine, overlays []OverlayDirection) CommuterLine {
+	if len(overlays) == 0 {
+		return l
+	}
+	dirs := make([]Direction, len(l.Directions))
+	copy(dirs, l.Directions)
+
+	existing := make(map[string]bool, len(dirs))
+	for _, d := range dirs {
+		existing[normalizeStationName(d.Direction)] = true
+		existing[normalizeStationName(d.To)] = true
+	}
+
+	for _, ov := range overlays {
+		norm := normalizeStationName(ov.Direction)
+		if existing[norm] {
+			continue
+		}
+		existing[norm] = true
+		from := ov.SampleFrom
+		if from == "" {
+			from = "Warszawa"
+		}
+		dirs = append(dirs, Direction{
+			ID:        "dyn_" + sanitizeID(l.ID+"_"+ov.Direction),
+			Direction: ov.Direction,
+			From:      from,
+			To:        ov.Direction,
+			Summary:   "Wariant wykryty automatycznie (" + ov.Source + ")",
+			Stations:  ov.Stations,
+		})
+	}
+	l.Directions = dirs
+	return l
+}
+
+func synthesizeDynamicLine(lineID string, overlays []OverlayDirection) CommuterLine {
+	op := "KM"
+	color := "#16a34a"
+	if len(overlays) > 0 && overlays[0].Operator != "" {
+		op = overlays[0].Operator
+	}
+	if op == "SKM" {
+		color = "#e11d48"
+	}
+	base := CommuterLine{
+		ID:          lineID,
+		Operator:    op,
+		Name:        "Linia " + lineID,
+		Route:       "Trasa wykryta automatycznie",
+		Via:         "dane live Bilkom",
+		Color:       color,
+		Description: "Linia wykryta automatycznie przez monitor rozkładu jazdy.",
+		KeyStations: []string{},
+		Directions:  []Direction{},
+	}
+	return mergeOverlayIntoLine(base, overlays)
+}
+
 func GetAllLines(operator string) []CommuterLine {
+	overlayMap := GetPromotedOverlayDirections()
+
 	linesMu.RLock()
 	defer linesMu.RUnlock()
 
 	opClean := strings.ToLower(strings.TrimSpace(operator))
-	if opClean == "" || opClean == "all" {
-		res := make([]CommuterLine, len(allLines))
-		copy(res, allLines)
-		return res
+	seen := make(map[string]bool, len(allLines))
+	var res []CommuterLine
+
+	for _, l := range allLines {
+		seen[strings.ToUpper(l.ID)] = true
+		if opClean != "" && opClean != "all" && strings.ToLower(l.Operator) != opClean {
+			continue
+		}
+		res = append(res, mergeOverlayIntoLine(l, overlayMap[strings.ToUpper(l.ID)]))
 	}
 
-	var res []CommuterLine
-	for _, l := range allLines {
-		if strings.ToLower(l.Operator) == opClean {
-			res = append(res, l)
+	// Include completely new lines discovered & promoted in overlay
+	for id, ovs := range overlayMap {
+		if seen[id] {
+			continue
 		}
+		synth := synthesizeDynamicLine(id, ovs)
+		if opClean != "" && opClean != "all" && strings.ToLower(synth.Operator) != opClean {
+			continue
+		}
+		res = append(res, synth)
 	}
+
 	return res
 }
 
 func GetLineByID(lineID string) (*CommuterLine, bool) {
-	linesMu.RLock()
-	defer linesMu.RUnlock()
+	upperID := strings.ToUpper(strings.TrimSpace(lineID))
+	overlayMap := GetPromotedOverlayDirections()
 
-	l, ok := linesMap[strings.ToUpper(lineID)]
-	if !ok {
-		return nil, false
+	linesMu.RLock()
+	l, ok := linesMap[upperID]
+	linesMu.RUnlock()
+
+	if ok {
+		merged := mergeOverlayIntoLine(l, overlayMap[upperID])
+		return &merged, true
 	}
-	return &l, true
+
+	if ovs, hasOv := overlayMap[upperID]; hasOv && len(ovs) > 0 {
+		synth := synthesizeDynamicLine(upperID, ovs)
+		return &synth, true
+	}
+	return nil, false
 }
 
 // Strict alert filtering: prevents R8 alert from bleeding into R80, R81, R82

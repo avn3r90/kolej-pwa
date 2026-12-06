@@ -9,6 +9,13 @@ import (
 )
 
 // HandlePanelRoutes registers /panel endpoints and protects them with session cookie auth.
+var scheduleSectionProvider func() string
+
+// RegisterScheduleSectionProvider registers an optional HTML card builder for the /panel dashboard.
+func RegisterScheduleSectionProvider(fn func() string) {
+	scheduleSectionProvider = fn
+}
+
 func HandlePanelPage(w http.ResponseWriter, r *http.Request) {
 	cookie, err := r.Cookie("telemetry_session")
 	isAuth := err == nil && ValidateSessionToken(cookie.Value)
@@ -252,6 +259,11 @@ func renderLoginPage(w http.ResponseWriter, r *http.Request) {
 func renderDashboardPage(w http.ResponseWriter, r *http.Request, s *DashboardStats) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.WriteHeader(http.StatusOK)
+
+	scheduleSection := ""
+	if scheduleSectionProvider != nil {
+		scheduleSection = scheduleSectionProvider()
+	}
 
 	// Build Station rows
 	maxStCnt := 1
@@ -722,6 +734,8 @@ func renderDashboardPage(w http.ResponseWriter, r *http.Request, s *DashboardSta
       </div>
     </div>
 
+    %s
+
     <!-- Live Activity Feed -->
     <div class="panel-card" style="margin-top: 10px;">
       <div class="card-head">
@@ -775,6 +789,7 @@ func renderDashboardPage(w http.ResponseWriter, r *http.Request, s *DashboardSta
 		stHtml,
 		rtHtml,
 		ctHtml,
+		scheduleSection,
 		feedHtml,
 	)
 

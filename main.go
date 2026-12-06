@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/json"
 	"fmt"
+	"html"
 	"log"
 	"net/http"
 	"os"
@@ -30,7 +31,7 @@ import (
 	"kolej-pwa/internal/watcher"
 )
 
-const AppVersion = "1.0.2"
+const AppVersion = "1.0.4"
 
 func writeJSON(w http.ResponseWriter, status int, data interface{}) {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
@@ -53,6 +54,7 @@ func main() {
 	r := setupRouter()
 
 	// Background workers
+	telemetry.RegisterScheduleSectionProvider(renderWatcherPanelCard)
 	push.StartPushNotificationWorker()
 	watcher.StartLineWatcherWorker()
 
@@ -351,13 +353,35 @@ func setupRouter() *chi.Mux {
 			result = append(result, item)
 		}
 
+		ver := lines.GetCatalogVersion()
+		w.Header().Set("X-Catalog-Version", ver.Version)
 		cache.DefaultCache.Set(cacheKey, result, 30*time.Second)
 		writeJSON(w, http.StatusOK, result)
 	})
 
-	// Lines catalog
+	// Lines catalog version (ETag / overlay status)
+	r.Get("/api/lines-version", func(w http.ResponseWriter, r *http.Request) {
+		ver := lines.GetCatalogVersion()
+		w.Header().Set("ETag", ver.ETag)
+		w.Header().Set("Cache-Control", "no-cache")
+		if match := r.Header.Get("If-None-Match"); match != "" && match == ver.ETag {
+			w.WriteHeader(http.StatusNotModified)
+			return
+		}
+		writeJSON(w, http.StatusOK, ver)
+	})
+
+	// Lines catalog (with ETag & dynamic SQLite overlay)
 	r.Get("/api/lines", func(w http.ResponseWriter, r *http.Request) {
 		op := r.URL.Query().Get("operator")
+		ver := lines.GetCatalogVersion()
+		w.Header().Set("ETag", ver.ETag)
+		w.Header().Set("X-Catalog-Version", ver.Version)
+		w.Header().Set("Cache-Control", "no-cache")
+		if (op == "" || strings.EqualFold(op, "all")) && r.Header.Get("If-None-Match") == ver.ETag {
+			w.WriteHeader(http.StatusNotModified)
+			return
+		}
 		allL := lines.GetAllLines(op)
 		writeJSON(w, http.StatusOK, allL)
 	})
@@ -576,4 +600,52 @@ func setupRouter() *chi.Mux {
 
 func init() {
 	_ = strconv.Itoa(0)
+}
+
+func renderWatcherPanelCard() string {
+	st := watcher.GetScheduleStatus()
+	rows := ""
+	if len(st.DetectedDrifts) == 0 {
+		rows = `<tr><td colspan="6" style="color:var(--muted); text-align:center;">Brak wykrytych rozbieżności tras lub nowych kierunków.</td></tr>`
+	} else {
+		for _, d := range st.DetectedDrifts {
+			badge := `<span style="color:#f59e0b;font-weight:600;">Obserwowany</span>`
+			if d.Promoted {
+				badge = `<span style="color:#10b981;font-weight:600;">Promowany (Overlay)</span>`
+			}
+			rows += fmt.Sprintf(
+				`<tr><td><strong>%s</strong></td><td>%s</td><td>%s</td><td>%s</td><td>%dx</td><td>%s</td></tr>`,
+				html.EscapeString(d.LineID), html.EscapeString(d.DriftType), html.EscapeString(d.Direction), html.EscapeString(d.Horizon), d.Occurrences, badge,
+			)
+		}
+	}
+
+	return fmt.Sprintf(`
+    <div class="panel-card" style="margin-top: 10px;">
+      <div class="card-head">
+        <h2>🧭 Monitor Rozkładu &amp; Look-ahead (D+3 / D+7)</h2>
+        <span style="font-size: 0.74rem; color: var(--muted);">Katalog v%s (overlay: %d) • Live: %s • Look-ahead: %s</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Linia</th>
+              <th>Typ</th>
+              <th>Kierunek</th>
+              <th>Horyzont</th>
+              <th>Wystąpienia</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>%s</tbody>
+        </table>
+      </div>
+    </div>`,
+		st.CatalogVersion.Version,
+		st.CatalogVersion.OverlayDirectionsCount,
+		st.LastChecked,
+		st.LastLookaheadChecked,
+		rows,
+	)
 }

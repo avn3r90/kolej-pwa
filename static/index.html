@@ -8,7 +8,7 @@
 <html lang="pl" data-theme="cyber-dark">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
   <title>Kolej Live – Tablica Odjazdów SKM & KM</title>
 
   <!-- PWA Meta Tags -->
@@ -21,7 +21,7 @@
   <link rel="icon" type="image/svg+xml" href="/static/icons/icon.svg">
 
   <link rel="stylesheet" href="/static/leaflet.css">
-  <link rel="stylesheet" href="/static/style.css?v=1.0.2">
+  <link rel="stylesheet" href="/static/style.css?v=1.0.4">
 </head>
 <body>
 
@@ -47,8 +47,8 @@
   <!-- Główny Nagłówek SIP (Station Display Header) -->
   <header class="sip-header">
     <div class="header-top">
-      <div class="brand" id="brandBtn" role="button" tabindex="0" title="Kolej Live - Ekran główny">
-        <div class="brand-emblem" aria-hidden="true">
+      <button type="button" class="brand" id="brandBtn" title="Kolej Live - Ekran główny">
+        <span class="brand-emblem" aria-hidden="true">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <rect x="4" y="3" width="16" height="15" rx="2"/>
             <line x1="4" y1="11" x2="20" y2="11"/>
@@ -56,23 +56,38 @@
             <circle cx="16" cy="15" r="1.5" fill="currentColor"/>
             <path d="M8 18l-2 3M16 18l2 3M9 3v2M15 3v2"/>
           </svg>
-        </div>
-        <div class="brand-name-wrap">
+        </span>
+        <span class="brand-name-wrap">
           <span class="brand-title">KOLEJ <span class="brand-accent">LIVE</span></span>
           <span class="brand-sub">SIP WARSZAWA</span>
-        </div>
-        <span class="version-badge" id="versionBadge" role="button" tabindex="0" title="Historia wersji (v1.0.2)">v1.0.2</span>
-      </div>
+        </span>
+      </button>
+
+      <!-- Nawigacja główna Desktop -->
+      <nav class="desktop-nav" aria-label="Nawigacja główna">
+        <button type="button" class="desktop-nav-btn is-active" data-nav-view="home" aria-current="page">
+          <span>Pulpit</span>
+        </button>
+        <button type="button" class="desktop-nav-btn" data-nav-view="station">
+          <span>Tablica</span>
+        </button>
+        <button type="button" class="desktop-nav-btn" data-nav-view="route">
+          <span>Trasa A ➔ B</span>
+        </button>
+        <button type="button" class="desktop-nav-btn" data-nav-view="lines">
+          <span>Linie</span>
+        </button>
+      </nav>
 
       <div class="header-actions">
-        <!-- Zegar systemowy SIP czasu urzędowego -->
+        <!-- Zegar systemowy SIP czasu urzędowego (HH:MM, widoczny na desktopie) -->
         <div class="sip-live-clock" id="headerLiveClock" aria-label="Czas odjazdów" title="Czas urzędowy GUM (Polska)">
           <span class="live-dot" aria-hidden="true"></span>
-          <span class="sip-clock-digits" id="headerClockDigits">--:--:--</span>
+          <span class="sip-clock-digits" id="headerClockDigits">--:--</span>
         </div>
 
         <!-- Ulubione (Ikona serca SVG) -->
-        <button id="favHeaderBtn" class="header-btn fav-header-btn" aria-label="Twoje ulubione stacje i trasy" title="Twoje ulubione">
+        <button type="button" id="favHeaderBtn" class="header-btn fav-header-btn" aria-label="Twoje ulubione stacje i trasy" title="Twoje ulubione">
           <svg class="header-heart-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
           </svg>
@@ -80,7 +95,7 @@
         </button>
 
         <!-- Powiadomienia (Ikona dzwonka SVG) -->
-        <button id="notifyBtn" class="header-btn" aria-label="Obserwowane linie i powiadomienia" title="Powiadomienia o utrudnieniach">
+        <button type="button" id="notifyBtn" class="header-btn" aria-label="Obserwowane linie i powiadomienia" title="Powiadomienia o utrudnieniach">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
             <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
@@ -89,7 +104,7 @@
         </button>
 
         <!-- Ustawienia (Zębatka SVG) -->
-        <button id="settingsBtn" class="header-btn" aria-label="Ustawienia" title="Ustawienia aplikacji, motyw i mapa">
+        <button type="button" id="settingsBtn" class="header-btn" aria-label="Ustawienia" title="Ustawienia aplikacji, motyw i mapa">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="3"></circle>
             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
@@ -97,7 +112,7 @@
         </button>
 
         <!-- Odśwież -->
-        <button id="refreshBtn" class="header-btn" aria-label="Odśwież rozkład">
+        <button type="button" id="refreshBtn" class="header-btn" aria-label="Odśwież rozkład" title="Odśwież rozkład">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
           </svg>
@@ -162,7 +177,7 @@
             <div id="homeFavoritesList" class="home-favs-list"></div>
           </section>
 
-          <!-- 2. GŁÓWNY HUB NAWIGACYJNY (Bez identycznych pudełek i zaślepek tekstowych) -->
+          <!-- 2. GŁÓWNY HUB NAWIGACYJNY (Uproszczony: ikona + tytuł + max 1 linia opisu) -->
           <nav class="choice-cards-container" aria-label="Narzędzia pasażera">
             <!-- 1. Tablica odjazdów stacji -->
             <button type="button" class="choice-card choice-card-primary" id="btnChooseStation" aria-label="Sprawdź tablicę odjazdów stacji">
@@ -179,11 +194,8 @@
               <div class="choice-card-body">
                 <div class="choice-card-title-row">
                   <span class="choice-card-title">Tablica odjazdów stacji</span>
-                  <span class="choice-card-meta">Na żywo • Perony</span>
                 </div>
-                <div class="choice-card-desc">
-                  Dowolna stacja KM i SKM – aktualne odjazdy, tory oraz opóźnienia.
-                </div>
+                <div class="choice-card-desc">Aktualne odjazdy, perony i opóźnienia dowolnej stacji.</div>
               </div>
               <div class="choice-card-arrow" aria-hidden="true">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
@@ -204,11 +216,8 @@
               <div class="choice-card-body">
                 <div class="choice-card-title-row">
                   <span class="choice-card-title">Planer przejazdu A ➔ B</span>
-                  <span class="choice-card-meta">Bezpośrednie i z przesiadką</span>
                 </div>
-                <div class="choice-card-desc">
-                  Czas podróży, stacje przesiadkowe i porównanie połączeń.
-                </div>
+                <div class="choice-card-desc">Połączenia bezpośrednie i z 1 przesiadką.</div>
               </div>
               <div class="choice-card-arrow" aria-hidden="true">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
@@ -231,12 +240,9 @@
               </div>
               <div class="choice-card-body">
                 <div class="choice-card-title-row">
-                  <span class="choice-card-title">Katalog linii SKM & KM</span>
-                  <span class="choice-card-meta">36 linii S1–S40 / R1–RL</span>
+                  <span class="choice-card-title">Katalog linii SKM &amp; KM</span>
                 </div>
-                <div class="choice-card-desc">
-                  Schematy tras, kierunki jazdy oraz komunikaty przypisane do linii.
-                </div>
+                <div class="choice-card-desc">Trasy, kierunki i komunikaty dla 36 linii.</div>
               </div>
               <div class="choice-card-arrow" aria-hidden="true">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
@@ -257,11 +263,8 @@
               <div class="choice-card-body">
                 <div class="choice-card-title-row">
                   <span class="choice-card-title">Radar trasy A ➔ B</span>
-                  <span class="choice-card-meta" id="routeWatchHomeMeta">Alerty opóźnień • Jednorazowe</span>
                 </div>
-                <div class="choice-card-desc">
-                  Powiadomienia o opóźnionych pociągach dla wybranej daty i przedziału godzin.
-                </div>
+                <div class="choice-card-desc" id="routeWatchHomeMeta">Alerty opóźnień • Jednorazowe</div>
               </div>
               <div class="choice-card-arrow" aria-hidden="true">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
@@ -723,11 +726,48 @@
     </div>
   </main>
 
+  <!-- Stały dolny pasek nawigacji na mobile -->
+  <nav id="mobileBottomNav" class="mobile-bottom-nav" aria-label="Nawigacja mobilna">
+    <button type="button" class="mobile-nav-btn is-active" data-nav-view="home" aria-current="page">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 10.5L12 3l9 7.5"/>
+        <path d="M5 9.5V20h14V9.5"/>
+      </svg>
+      <span>Pulpit</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-nav-view="station">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="2" y="4" width="20" height="14" rx="2"/>
+        <line x1="2" y1="9" x2="22" y2="9"/>
+        <line x1="6" y1="13" x2="12" y2="13"/>
+        <path d="M7 18v2M17 18v2"/>
+      </svg>
+      <span>Tablica</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-nav-view="route">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="5" cy="17" r="3"/>
+        <circle cx="19" cy="7" r="3"/>
+        <path d="M8 17h3a3 3 0 0 0 3-3v-4a3 3 0 0 1 3-3h-1"/>
+      </svg>
+      <span>Trasa A ➔ B</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-nav-view="lines">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 6h16"/>
+        <path d="M4 12h8l4 6h4"/>
+        <circle cx="7" cy="6" r="2" fill="currentColor"/>
+        <circle cx="17" cy="18" r="2" fill="currentColor"/>
+      </svg>
+      <span>Linie</span>
+    </button>
+  </nav>
+
   <!-- Pasek Stopki -->
   <footer class="app-footer">
     <div class="footer-inner">
       <span class="footer-brand">Kolej Live SIP</span>
-      <button id="footerVersionBtn" class="footer-version-btn tabular-num" type="button" title="Historia wersji">v1.0.2</button>
+      <button id="footerVersionBtn" class="footer-version-btn tabular-num" type="button" title="Historia wersji">v1.0.4</button>
       <span class="footer-sep">•</span>
       <button id="openChangelogBtn" class="footer-text-btn" type="button">Historia zmian</button>
       <span class="footer-sep">•</span>
@@ -1181,8 +1221,8 @@
         <div class="settings-block" style="margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--border-color);">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
             <div>
-              <div style="font-weight: 700;">Kolej Live SIP</div>
-              <div style="font-size: 0.8rem; color: var(--text-muted);" id="settingsAppVer">Wersja v1.0.2</div>
+              <div style="font-weight: 700;">Kolej Live SIP <button type="button" class="version-badge" id="versionBadge" title="Historia wersji (v1.0.4)">v1.0.4</button></div>
+              <div style="font-size: 0.8rem; color: var(--text-muted);" id="settingsAppVer">Wersja v1.0.4</div>
             </div>
             <button type="button" id="openChangelogFromSettingsBtn" class="btn-secondary" style="font-size: 0.82rem; padding: 6px 12px;">
               Rejestr zmian
@@ -1595,6 +1635,6 @@
 
   <!-- Skrypty Aplikacji -->
   <script src="/static/leaflet.js"></script>
-  <script src="/static/app.js?v=1.0.2"></script>
+  <script src="/static/app.js?v=1.0.4"></script>
 </body>
 </html>

@@ -31,8 +31,8 @@ func TestHealth(t *testing.T) {
 	if data["app"] != "Kolej Live" {
 		t.Errorf("expected app 'Kolej Live', got '%v'", data["app"])
 	}
-	if data["version"] != "v1.0.2" {
-		t.Errorf("expected version 'v1.0.2', got '%v'", data["version"])
+	if data["version"] != "v"+AppVersion {
+		t.Errorf("expected version 'v%s', got '%v'", AppVersion, data["version"])
 	}
 }
 

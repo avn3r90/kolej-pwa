@@ -172,7 +172,7 @@ func main() {
 		}
 	}
 
-	outTar := "kolej-pwa-v1.0.2.tar.gz"
+	outTar := "kolej-pwa-v1.0.3.tar.gz"
 	if err := packTarGz(outTar); err != nil {
 		log.Fatalf("Pack error: %v", err)
 	}

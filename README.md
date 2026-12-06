@@ -1,10 +1,10 @@
-# Kolej Warszawska – SKM & KM Live (Go & PWA v1.0.2)
+# Kolej Warszawska – SKM & KM Live (Go & PWA v1.0.4)
 
 Lekka, nowoczesna i ultra-wydajna aplikacja webowa typu PWA (Progressive Web App) z **backendem przepisanym w całości do języka Go** do śledzenia odjazdów na żywo, opóźnień, peronów/torów, wyszukiwarki linii, statystyk dobowych, **ulubionych stacji i tras z serduszkiem (❤️) w Cookies**, **powiadomień push o utrudnieniach dla obserwowanych linii** dla **Szybkiej Kolei Miejskiej (SKM)** i **Kolei Mazowieckich (KM)**.
 
 ---
 
-## ⚡ Backend w Go & Optymalizacja pod Raspberry Pi & Homelab (v1.0.2)
+## ⚡ Backend w Go & Optymalizacja pod Raspberry Pi & Homelab (v1.0.4)
 
 Backend aplikacji to w 100% czysty kod w **języku Go** (Zero-CGO Stack, `chi`, `modernc.org/sqlite`, `goquery`, `webpush-go`):
 * **Czysty Go – zero Pythona:** Cały kod, testy integracyjne (`go test ./...`) oraz narzędzia kompilacji i paczkowania (`cmd/builder`) działają w natywnym Go.
@@ -16,7 +16,9 @@ Backend aplikacji to w 100% czysty kod w **języku Go** (Zero-CGO Stack, `chi`, 
 
 ---
 
-## 🚆 Główne Funkcje (Wersja 1.0.2)
+## 🚆 Główne Funkcje (Wersja 1.0.4)
+
+* **Monitor Rozkładu Look-ahead (D+3 / D+7) i dynamiczny overlay SQLite (NOWOŚĆ w v1.0.3):** Nocny skaner w tle (ok. 03:00 czasu warszawskiego + co 30 min w trybie live) weryfikuje tablice 4 głównych stacji węzłowych na 3 i 7 dni naprzód, wykrywając nowe linie, kierunki końcowe oraz zmiany postojów. Powtarzalne warianty (≥ 3 obserwacje) są automatycznie zapisywane w `data/lines_overlay.db` i dołączane do `/api/lines`, a katalog udostępnia wersjonowanie przez `/api/lines-version` oraz nagłówek `ETag` (`304 Not Modified`).
 
 * **Precyzyjny widok stacji trasy na żywo na smartfonach:** Rozdzielenie godzin przyjazdu i odjazdu w parserze Bilkom eliminuje sklejanie czasów (np. 15:1415:14), a responsywny układ z elastyczną kolumną stacji i stałą kolumną czasu zapobiega ucinaniu godzin i peronów na wąskich ekranach.
 * **Responsywny dwuliniowy układ opóźnień na smartfonach:** Pełna czytelność na ekranach mobilnych (<640px) – relacja docelowa, oznaczenie linii i badge opóźnienia w górnym wierszu, stacja pomiaru i godzina w dolnym.
@@ -68,12 +70,12 @@ Backend aplikacji to w 100% czysty kod w **języku Go** (Zero-CGO Stack, `chi`, 
 ---
 
 ## 🚀 Architektura i Zużycie Zasobów
-* **Backend:** Python 3 (FastAPI + HTTPX + PyWebPush + SQLite) z asynchronicznym cache'em w pamięci RAM, kompresją GZip w locie oraz trwałą pulą Keep-Alive.
+* **Backend:** Go 1.23 (`chi`, `goquery`, `webpush-go`, `modernc.org/sqlite`) z cache'em w pamięci RAM oraz trwałą pulą połączeń HTTP.
 * **Healthcheck & Monitoring:** Natywne endpointy `/health` i `/api/health` z automatycznym testem `wget` w Docker i Docker Compose co 30s.
 * **Frontend:** Czysty Vanilla JS + HTML5 + CSS (zero node_modules, zero webpacka, zero bundlerów).
 * **PWA:** Pełne wsparcie dla instalacji na ekranie telefonu (iOS/Android) z Service Workerem.
-* **Baza danych:** Wbudowane SQLite (`data/push.db`) – zero konfiguracji baz zewnętrznych.
-* **Zużycie RAM na Alpine Linux:** **~30–50 MB**.
+* **Baza danych:** Wbudowane SQLite (`data/push.db`, `data/lines_overlay.db`, `internal/telemetry/data/telemetry.db`) – zero konfiguracji baz zewnętrznych.
+* **Zużycie RAM na Alpine Linux:** **~15–20 MB**.
 
 ---
 
@@ -84,7 +86,7 @@ Backend aplikacji to w 100% czysty kod w **języku Go** (Zero-CGO Stack, `chi`, 
 1. **Wypakuj projekt w `/opt/kolej-pwa`:**
    ```sh
    mkdir -p /opt/kolej-pwa
-   tar -xzf kolej-pwa-v1.0.2.tar.gz -C /opt/kolej-pwa
+   tar -xzf kolej-pwa-v1.0.3.tar.gz -C /opt/kolej-pwa
    cd /opt/kolej-pwa
    ```
 
@@ -122,7 +124,7 @@ Proste uruchomienie za pomocą `docker compose` (dzięki `.dockerignore` i preko
 
 ```sh
 # 1. Wypakuj paczkę projektu:
-mkdir -p /opt/kolej-pwa && tar -xzf /opt/kolej-pwa-v1.0.2.tar.gz -C /opt/kolej-pwa
+mkdir -p /opt/kolej-pwa && tar -xzf /opt/kolej-pwa-v1.0.3.tar.gz -C /opt/kolej-pwa
 cd /opt/kolej-pwa
 
 # 2. Uruchom kontener:

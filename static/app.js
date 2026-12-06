@@ -405,14 +405,36 @@ const elements = {
 };
 
 // 0. Changelog & System Preferences (Themes & Map Provider)
-const CURRENT_APP_VERSION = 'v1.0.2';
+const CURRENT_APP_VERSION = 'v1.0.4';
 
 const CHANGELOG = [
+  {
+    version: 'v1.0.4',
+    date: '6 grudnia 2026',
+    title: 'Wydanie 1.0.4: Kompleksowe dopracowanie UI/UX, dostępności i hierarchii mobilnej',
+    current: true,
+    changes: [
+      'Wprowadzono ujednoliconą skalę typografii (--text-xs..--text-2xl), odstępów (--space-1..--space-8) i promieni (--radius-*), odblokowano zoom (viewport) oraz dodano globalny stan :focus-visible i obsługę safe-area.',
+      'Dodano stałą nawigację (dolny pasek na mobile, zakładki w nagłówku na desktopie), uproszczono nagłówek i ekran główny (najbliższe odjazdy z ulubionej stacji → status sieci → akcje poboczne).',
+      'Zwiększono cele dotykowe do min. 44×44px, poprawiono kontrast w motywie jasnym (light-clean) oraz dopracowano widoki stacji, planera A ➔ B, katalogu linii i modali.'
+    ]
+  },
+  {
+    version: 'v1.0.3',
+    date: '6 grudnia 2026',
+    title: 'Wydanie 1.0.3: Monitor rozkładu Look-ahead (D+3 / D+7) i samouczący się overlay linii',
+    current: false,
+    changes: [
+      'Dodano nocny skan wyprzedzający (Look-ahead D+3 oraz D+7 o 03:00) w watcherze backendu wykrywający nadchodzące zmiany kierunków, nowe linie oraz objazdy jeszcze przed ich wejściem w życie.',
+      'Wdrożono dynamiczny overlay SQLite (data/lines_overlay.db) dla katalogu linii (/api/lines, /api/lines-status) — nowe kierunki i linie powtarzające się co najmniej 3 razy są automatycznie dołączane do katalogu bez modyfikacji static/lines_data.json.',
+      'Dodano wersjonowanie katalogu linii (/api/lines-version oraz nagłówki ETag / 304 Not Modified na /api/lines) usprawniające synchronizację zmian rozkładowych.'
+    ]
+  },
   {
     version: 'v1.0.2',
     date: '28 listopada 2026',
     title: 'Wydanie 1.0.2: Usprawniona aktywacja Web Push i test powiadomień w Radarze',
-    current: true,
+    current: false,
     changes: [
       'Poprawiono obsługę przycisku „Włącz powiadomienia” w Radarze trasy A ➔ B oraz w oknie powiadomień – prośba o zgodę (Notification.requestPermission) uruchamia się synchronicznie przed wywołaniami asynchronicznymi, zachowując gest kliknięcia w Safari i przeglądarkach mobilnych.',
       'Dodano przycisk „Wyślij alert testowy” bezpośrednio w oknie Radaru trasy A ➔ B po aktywowaniu kanału Push.',
@@ -1864,11 +1886,10 @@ function startHeaderClock() {
     const now = new Date();
     const h = String(now.getHours()).padStart(2, '0');
     const m = String(now.getMinutes()).padStart(2, '0');
-    const s = String(now.getSeconds()).padStart(2, '0');
-    el.textContent = `${h}:${m}:${s}`;
+    el.textContent = `${h}:${m}`;
   };
   update();
-  setInterval(update, 1000);
+  setInterval(update, 10000);
 }
 
 function bootstrap() {
@@ -2549,6 +2570,18 @@ function closeFavoritesModal(syncHistory = true) {
   if (!isAnyModalOpen()) document.body.style.overflow = '';
 }
 
+function syncPrimaryNavState(viewName) {
+  document.querySelectorAll('[data-nav-view]').forEach((btn) => {
+    const isActive = btn.dataset.navView === viewName;
+    btn.classList.toggle('is-active', isActive);
+    if (isActive) {
+      btn.setAttribute('aria-current', 'page');
+    } else {
+      btn.removeAttribute('aria-current');
+    }
+  });
+}
+
 // 2. View Switcher (Home Choice vs Station View vs Route View)
 function switchView(viewName, pushHistory = true) {
   if (pushHistory && viewName !== state.activeView) {
@@ -2556,6 +2589,7 @@ function switchView(viewName, pushHistory = true) {
   }
   state.activeView = viewName;
   localStorage.setItem('kolej_active_view', viewName);
+  syncPrimaryNavState(viewName);
 
   if (elements.homeChoiceView) elements.homeChoiceView.style.display = 'none';
   if (elements.stationView) elements.stationView.style.display = 'none';
@@ -5840,6 +5874,18 @@ function returnToLineStations() {
 
 // 10. Event Listeners Setup
 function setupEventListeners() {
+  // Primary Navigation (Desktop top nav + Mobile bottom nav)
+  document.querySelectorAll('[data-nav-view]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      const targetView = btn.dataset.navView;
+      if (targetView) {
+        closeAllModals();
+        switchView(targetView);
+      }
+    });
+  });
+
   // Brand Logo -> Go to Home Choice Screen
   if (elements.brandBtn) {
     elements.brandBtn.addEventListener('click', (e) => {
