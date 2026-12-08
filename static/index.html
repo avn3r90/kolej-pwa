@@ -21,7 +21,7 @@
   <link rel="icon" type="image/svg+xml" href="/static/icons/icon.svg">
 
   <link rel="stylesheet" href="/static/leaflet.css">
-  <link rel="stylesheet" href="/static/style.css?v=1.0.4">
+  <link rel="stylesheet" href="/static/style.css?v=1.0.5">
 </head>
 <body>
 
@@ -593,6 +593,61 @@
           <button type="button" class="route-sample-pill" data-from="Warszawa Gdańska" data-to="Legionowo">Gdańska ➔ Legionowo</button>
         </div>
 
+        <!-- Pasek Wyboru Daty i Czasu (Kiedy jedziesz A ➔ B?) -->
+        <div class="station-datetime-bar route-datetime-bar" id="routeDateTimeBar">
+          <div class="dt-pills-row">
+            <button type="button" class="dt-pill active" id="routeDtBtnNow" data-mode="now">
+              <span class="live-dot-mini"></span>
+              <span>Teraz (LIVE)</span>
+            </button>
+            <button type="button" class="dt-pill" id="routeDtBtnToday" data-mode="today">
+              <span>Dziś</span>
+            </button>
+            <button type="button" class="dt-pill" id="routeDtBtnTomorrow" data-mode="tomorrow">
+              <span>Jutro</span>
+            </button>
+            <button type="button" class="dt-pill" id="routeDtBtnCustom" data-mode="custom">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                <line x1="16" y1="2" x2="16" y2="6"/>
+                <line x1="8" y1="2" x2="8" y2="6"/>
+                <line x1="3" y1="10" x2="21" y2="10"/>
+              </svg>
+              <span>Kalendarz</span>
+            </button>
+          </div>
+
+          <div class="dt-inputs-panel" id="routeDtInputsPanel" style="display: none;">
+            <div class="dt-input-item">
+              <label for="routeDtDateInput">Data przejazdu:</label>
+              <input type="date" id="routeDtDateInput" class="dt-date-input">
+            </div>
+            <div class="dt-input-item">
+              <label for="routeDtHourSelect">Od godziny:</label>
+              <div class="dt-time-24h-wrap">
+                <select id="routeDtHourSelect" class="dt-select-24h" aria-label="Godzina"></select>
+                <span class="dt-time-colon">:</span>
+                <select id="routeDtMinuteSelect" class="dt-select-24h" aria-label="Minuta"></select>
+                <input type="hidden" id="routeDtTimeInput" class="dt-time-input" value="12:00">
+              </div>
+            </div>
+            <button type="button" id="routeDtApplyBtn" class="dt-apply-btn">Zastosuj</button>
+            <button type="button" id="routeDtCancelBtn" class="dt-cancel-btn">Anuluj</button>
+          </div>
+
+          <div class="dt-active-banner" id="routeDtActiveBanner" style="display: none;">
+            <div class="dt-banner-content">
+              <span class="dt-banner-icon">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              </span>
+              <span class="dt-banner-text" id="routeDtBannerText">--</span>
+            </div>
+            <button type="button" id="routeDtBannerResetBtn" class="dt-banner-reset" title="Przywróć bieżący czas na żywo">
+              <span>Wróć do LIVE</span>
+            </button>
+          </div>
+        </div>
+
         <div class="route-actions-row">
           <button type="button" id="routeSearchBtn" class="route-submit-btn">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
@@ -767,7 +822,7 @@
   <footer class="app-footer">
     <div class="footer-inner">
       <span class="footer-brand">Kolej Live SIP</span>
-      <button id="footerVersionBtn" class="footer-version-btn tabular-num" type="button" title="Historia wersji">v1.0.4</button>
+      <button id="footerVersionBtn" class="footer-version-btn tabular-num" type="button" title="Historia wersji">v1.0.5</button>
       <span class="footer-sep">•</span>
       <button id="openChangelogBtn" class="footer-text-btn" type="button">Historia zmian</button>
       <span class="footer-sep">•</span>
@@ -1221,8 +1276,8 @@
         <div class="settings-block" style="margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--border-color);">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
             <div>
-              <div style="font-weight: 700;">Kolej Live SIP <button type="button" class="version-badge" id="versionBadge" title="Historia wersji (v1.0.4)">v1.0.4</button></div>
-              <div style="font-size: 0.8rem; color: var(--text-muted);" id="settingsAppVer">Wersja v1.0.4</div>
+              <div style="font-weight: 700;">Kolej Live SIP <button type="button" class="version-badge" id="versionBadge" title="Historia wersji (v1.0.5)">v1.0.5</button></div>
+              <div style="font-size: 0.8rem; color: var(--text-muted);" id="settingsAppVer">Wersja v1.0.5</div>
             </div>
             <button type="button" id="openChangelogFromSettingsBtn" class="btn-secondary" style="font-size: 0.82rem; padding: 6px 12px;">
               Rejestr zmian
@@ -1635,6 +1690,6 @@
 
   <!-- Skrypty Aplikacji -->
   <script src="/static/leaflet.js"></script>
-  <script src="/static/app.js?v=1.0.4"></script>
+  <script src="/static/app.js?v=1.0.5"></script>
 </body>
 </html>

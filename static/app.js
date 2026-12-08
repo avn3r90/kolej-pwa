@@ -405,14 +405,24 @@ const elements = {
 };
 
 // 0. Changelog & System Preferences (Themes & Map Provider)
-const CURRENT_APP_VERSION = 'v1.0.4';
+const CURRENT_APP_VERSION = 'v1.0.5';
 
 const CHANGELOG = [
+  {
+    version: 'v1.0.5',
+    date: '8 grudnia 2026',
+    title: 'Wydanie 1.0.5: Naprawa filtra daty/godziny na tablicy stacji oraz termin wyjazdu w planerze A ➔ B',
+    current: true,
+    changes: [
+      'Naprawiono pobieranie odjazdów na tablicy stacji dla wybranej daty i godziny (Teraz, Dziś, Jutro, Kalendarz) — zapytania uwzględniają wybrany termin zamiast bieżącego czasu, a kursy z przyszłych dni nie wyświetlają błędnego statusu „odjechał”.',
+      'Dodano wybór daty i godziny przejazdu bezpośrednio w planerze Trasa A ➔ B (z synchronizacją terminu między tablicą stacji i planerem oraz automatycznym odświeżaniem wyników).'
+    ]
+  },
   {
     version: 'v1.0.4',
     date: '6 grudnia 2026',
     title: 'Wydanie 1.0.4: Kompleksowe dopracowanie UI/UX, dostępności i hierarchii mobilnej',
-    current: true,
+    current: false,
     changes: [
       'Wprowadzono ujednoliconą skalę typografii (--text-xs..--text-2xl), odstępów (--space-1..--space-8) i promieni (--radius-*), odblokowano zoom (viewport) oraz dodano globalny stan :focus-visible i obsługę safe-area.',
       'Dodano stałą nawigację (dolny pasek na mobile, zakładki w nagłówku na desktopie), uproszczono nagłówek i ekran główny (najbliższe odjazdy z ulubionej stacji → status sieci → akcje poboczne).',
@@ -2666,26 +2676,7 @@ async function fetchRouteConnections() {
   if (elements.routeResultsCount) elements.routeResultsCount.textContent = 'Szukanie...';
 
   try {
-    let timeParam;
-    let dateParam;
-
-    const isCustomTime = state.scheduleFilter && state.scheduleFilter.mode !== 'now' && state.scheduleFilter.date && state.scheduleFilter.time;
-    if (isCustomTime) {
-      timeParam = state.scheduleFilter.time;
-      const [yyyy, mm, dd] = state.scheduleFilter.date.split('-');
-      const [hh, min] = state.scheduleFilter.time.split(':');
-      dateParam = `${dd}${mm}${yyyy}${hh}${min}`;
-    } else {
-      const now = new Date();
-      const h = String(now.getHours()).padStart(2, '0');
-      const m = String(now.getMinutes()).padStart(2, '0');
-      timeParam = `${h}:${m}`;
-      const d = String(now.getDate()).padStart(2, '0');
-      const mo = String(now.getMonth() + 1).padStart(2, '0');
-      const y = now.getFullYear();
-      dateParam = `${d}${mo}${y}${h}${m}`;
-    }
-
+    const { timeParam, dateParam } = getScheduleQueryParams();
     const fromIdParam = state.routeFrom.name === fromVal ? state.routeFrom.id : '';
     const toIdParam = state.routeTo.name === toVal ? state.routeTo.id : '';
 
@@ -2792,7 +2783,8 @@ function renderRouteConnections(connections, fromName, toName, routeData) {
     }
 
     const isLate = Boolean(conn.is_late || (conn.delay_minutes && conn.delay_minutes > 0));
-    const countdownStr = getMinutesUntil(conn.estimated_departure_time || conn.departure_time, isLate);
+    const futureDate = getActiveFutureScheduleDate();
+    const countdownStr = getMinutesUntil(conn.estimated_departure_time || conn.departure_time, isLate, futureDate);
 
     let delayHtml = '';
     if (countdownStr === 'odjechał') {
@@ -2803,7 +2795,7 @@ function renderRouteConnections(connections, fromName, toName, routeData) {
       delayHtml = `<span class="delay-tag on-time">O czasie</span>`;
     }
 
-    const countdownBadge = getCountdownBadge(conn.estimated_departure_time || conn.departure_time, isLate, conn.delay_minutes);
+    const countdownBadge = getCountdownBadge(conn.estimated_departure_time || conn.departure_time, isLate, conn.delay_minutes, futureDate);
     const taborLabel = (!conn.is_transfer && conn.train_number) ? `nr ${conn.train_number}` : '';
     const intermediateStops = (conn.stops && conn.stops.length > 2) ? conn.stops.slice(1, -1) : [];
 
@@ -3117,7 +3109,46 @@ function parseTimeToMinutes(timeStr) {
   return h * 60 + m;
 }
 
-function getMinutesUntil(timeStr, isLate = false) {
+function getPolandDateStr(offsetDays = 0) {
+  const d = getPolandNow();
+  if (offsetDays !== 0) d.setDate(d.getDate() + offsetDays);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function getActiveFutureScheduleDate() {
+  if (!state.scheduleFilter || state.scheduleFilter.mode === 'now' || !state.scheduleFilter.date) return null;
+  const todayStr = getPolandDateStr(0);
+  return state.scheduleFilter.date !== todayStr ? state.scheduleFilter.date : null;
+}
+
+function getScheduleQueryParams() {
+  const isCustomTime = state.scheduleFilter && state.scheduleFilter.mode !== 'now' && state.scheduleFilter.date && state.scheduleFilter.time;
+  if (isCustomTime) {
+    const timeParam = state.scheduleFilter.time;
+    const [yyyy, mm, dd] = state.scheduleFilter.date.split('-');
+    const [hh, min] = state.scheduleFilter.time.split(':');
+    return {
+      timeParam,
+      dateParam: `${dd}${mm}${yyyy}${hh}${min}`
+    };
+  }
+  const now = new Date();
+  const h = String(now.getHours()).padStart(2, '0');
+  const m = String(now.getMinutes()).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  const mo = String(now.getMonth() + 1).padStart(2, '0');
+  const y = now.getFullYear();
+  return {
+    timeParam: `${h}:${m}`,
+    dateParam: `${d}${mo}${y}${h}${m}`
+  };
+}
+
+function getMinutesUntil(timeStr, isLate = false, scheduledDate = null) {
+  if (scheduledDate) return 'planowo';
   const trainTotalMin = parseTimeToMinutes(timeStr);
   if (trainTotalMin === null) return '--';
 
@@ -3157,7 +3188,18 @@ function getMinutesUntil(timeStr, isLate = false) {
   return mins === 0 ? `${hours}h` : `${hours}h ${mins}m`;
 }
 
-function getCountdownBadge(timeStr, isLate = false, delayMinutes = 0) {
+function getCountdownBadge(timeStr, isLate = false, delayMinutes = 0, scheduledDate = null) {
+  if (scheduledDate) {
+    const tomorrowStr = getPolandDateStr(1);
+    let label = scheduledDate;
+    if (scheduledDate === tomorrowStr) {
+      label = 'Jutro';
+    } else if (scheduledDate.includes('-')) {
+      const [, mm, dd] = scheduledDate.split('-');
+      label = `${dd}.${mm}`;
+    }
+    return `<span class="countdown-badge normal-white" data-future="true">${escapeHtml(label)}</span>`;
+  }
   const trainTotalMin = parseTimeToMinutes(timeStr);
   if (trainTotalMin === null) {
     return `<span class="countdown-badge normal-white">--</span>`;
@@ -3223,14 +3265,7 @@ async function fetchDepartures(isBackground = false) {
   }
 
   try {
-    const now = new Date();
-    const h = String(now.getHours()).padStart(2, '0');
-    const m = String(now.getMinutes()).padStart(2, '0');
-    const timeParam = `${h}:${m}`;
-    const d = String(now.getDate()).padStart(2, '0');
-    const mo = String(now.getMonth() + 1).padStart(2, '0');
-    const y = now.getFullYear();
-    const dateParam = `${d}${mo}${y}${h}${m}`;
+    const { timeParam, dateParam } = getScheduleQueryParams();
     const filterParam = state.operatorFilter === 'delayed' ? 'all' : state.operatorFilter;
 
     const url = `/api/departures?id=${encodeURIComponent(state.currentStation.id)}&name=${encodeURIComponent(state.currentStation.name)}&operator_filter=${filterParam}&time=${timeParam}&date=${dateParam}`;
@@ -3428,7 +3463,8 @@ function renderDepartures(departures) {
     }
 
     const isLate = Boolean(dep.is_late || (dep.delay_minutes && dep.delay_minutes > 0));
-    const countdownStr = getMinutesUntil(dep.estimated_time || dep.scheduled_time, isLate);
+    const futureDate = getActiveFutureScheduleDate();
+    const countdownStr = getMinutesUntil(dep.estimated_time || dep.scheduled_time, isLate, futureDate);
     const tier = getDelayTierInfo(dep.delay_minutes);
 
     let delayHtml = '';
@@ -3440,7 +3476,7 @@ function renderDepartures(departures) {
       delayHtml = `<span class="delay-tag on-time ${tier.cls}">Planowo</span>`;
     }
 
-    const countdownBadge = getCountdownBadge(dep.estimated_time || dep.scheduled_time, isLate, dep.delay_minutes);
+    const countdownBadge = getCountdownBadge(dep.estimated_time || dep.scheduled_time, isLate, dep.delay_minutes, futureDate);
     const taborLabel = dep.carrier || (dep.train_number ? `nr ${dep.train_number}` : '');
     const isFavTrain = isTrainServingFavorite(dep);
     const favHeartBadge = isFavTrain ? `<span class=\"train-fav-badge\" title=\"Pociąg jedzie do Twojej ulubionej stacji (${escapeHtml(dep.direction)})!\">★</span>` : '';
@@ -6704,10 +6740,10 @@ function setupEventListeners() {
 // DATETIME PICKER WIDGET LOGIC (STATION)
 // =========================================
 
-function init24hTimePicker() {
-  const hSel = document.getElementById('dtHourSelect');
-  const mSel = document.getElementById('dtMinuteSelect');
-  const tInput = document.getElementById('dtTimeInput');
+function init24hTimePicker(prefix = 'dt') {
+  const hSel = document.getElementById(`${prefix}HourSelect`);
+  const mSel = document.getElementById(`${prefix}MinuteSelect`);
+  const tInput = document.getElementById(`${prefix}TimeInput`);
   if (!hSel || !mSel || !tInput) return;
 
   if (hSel.options.length === 0) {
@@ -6740,10 +6776,10 @@ function init24hTimePicker() {
   mSel.addEventListener('change', syncHidden);
 }
 
-function set24hTime(timeStr) {
-  const hSel = document.getElementById('dtHourSelect');
-  const mSel = document.getElementById('dtMinuteSelect');
-  const tInput = document.getElementById('dtTimeInput');
+function set24hTime(timeStr, prefix = 'dt') {
+  const hSel = document.getElementById(`${prefix}HourSelect`);
+  const mSel = document.getElementById(`${prefix}MinuteSelect`);
+  const tInput = document.getElementById(`${prefix}TimeInput`);
   if (!timeStr || !timeStr.includes(':')) return;
   const parts = timeStr.split(':');
   const h = String(parseInt(parts[0], 10) || 0).padStart(2, '0');
@@ -6754,136 +6790,158 @@ function set24hTime(timeStr) {
 }
 
 function initDateTimeWidget() {
-  init24hTimePicker();
-  const getTodayStr = () => {
-    const d = getPolandNow();
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
-    return `${y}-${m}-${day}`;
-  };
+  const configs = [
+    { prefix: 'dt', kind: 'station', labelPrefix: 'Odjazdy' },
+    { prefix: 'routeDt', kind: 'route', labelPrefix: 'Połączenia' }
+  ];
 
-  const getTomorrowStr = () => {
-    const d = getPolandNow();
-    d.setDate(d.getDate() + 1);
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
-    return `${y}-${m}-${day}`;
-  };
+  configs.forEach(cfg => init24hTimePicker(cfg.prefix));
 
   const getCurrentTimeStr = () => {
     const d = getPolandNow();
     return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
   };
 
-  const updateWidgetUI = () => {
+  const getEls = (prefix) => ({
+    btnNow: document.getElementById(`${prefix}BtnNow`),
+    btnToday: document.getElementById(`${prefix}BtnToday`),
+    btnTomorrow: document.getElementById(`${prefix}BtnTomorrow`),
+    btnCustom: document.getElementById(`${prefix}BtnCustom`),
+    inputsPanel: document.getElementById(`${prefix}InputsPanel`),
+    dateInput: document.getElementById(`${prefix}DateInput`),
+    timeInput: document.getElementById(`${prefix}TimeInput`),
+    applyBtn: document.getElementById(`${prefix}ApplyBtn`),
+    cancelBtn: document.getElementById(`${prefix}CancelBtn`),
+    activeBanner: document.getElementById(`${prefix}ActiveBanner`),
+    bannerText: document.getElementById(`${prefix}BannerText`),
+    bannerResetBtn: document.getElementById(`${prefix}BannerResetBtn`)
+  });
+
+  const updateAllWidgetsUI = () => {
     const mode = state.scheduleFilter.mode;
     const isCustom = mode !== 'now';
 
-    if (elements.dtBtnNow) elements.dtBtnNow.classList.toggle('active', mode === 'now');
-    if (elements.dtBtnToday) elements.dtBtnToday.classList.toggle('active', mode === 'today');
-    if (elements.dtBtnTomorrow) elements.dtBtnTomorrow.classList.toggle('active', mode === 'tomorrow');
-    if (elements.dtBtnCustom) elements.dtBtnCustom.classList.toggle('active', mode === 'custom');
+    configs.forEach((cfg) => {
+      const ui = getEls(cfg.prefix);
+      if (ui.btnNow) ui.btnNow.classList.toggle('active', mode === 'now');
+      if (ui.btnToday) ui.btnToday.classList.toggle('active', mode === 'today');
+      if (ui.btnTomorrow) ui.btnTomorrow.classList.toggle('active', mode === 'tomorrow');
+      if (ui.btnCustom) ui.btnCustom.classList.toggle('active', mode === 'custom');
 
-    if (elements.dtActiveBanner && elements.dtBannerText) {
-      if (isCustom) {
-        elements.dtActiveBanner.style.display = 'flex';
-        let dayLabel = state.scheduleFilter.date;
-        if (mode === 'tomorrow') {
-          dayLabel = `Jutro (${state.scheduleFilter.date})`;
-        } else if (mode === 'today') {
-          dayLabel = `Dziś (${state.scheduleFilter.date})`;
-        }
-        elements.dtBannerText.textContent = `Odjazdy: ${dayLabel} od godz. ${state.scheduleFilter.time}`;
-      } else {
-        elements.dtActiveBanner.style.display = 'none';
+      if (isCustom && state.scheduleFilter.date && state.scheduleFilter.time) {
+        if (ui.dateInput) ui.dateInput.value = state.scheduleFilter.date;
+        if (ui.timeInput) ui.timeInput.value = state.scheduleFilter.time;
+        set24hTime(state.scheduleFilter.time, cfg.prefix);
       }
+
+      if (ui.activeBanner && ui.bannerText) {
+        if (isCustom) {
+          ui.activeBanner.style.display = 'flex';
+          let dayLabel = state.scheduleFilter.date;
+          if (mode === 'tomorrow') {
+            dayLabel = `Jutro (${state.scheduleFilter.date})`;
+          } else if (mode === 'today') {
+            dayLabel = `Dziś (${state.scheduleFilter.date})`;
+          }
+          ui.bannerText.textContent = `${cfg.labelPrefix}: ${dayLabel} od godz. ${state.scheduleFilter.time}`;
+        } else {
+          ui.activeBanner.style.display = 'none';
+        }
+      }
+    });
+  };
+
+  const setFilterMode = (mode, date, time, sourceKind) => {
+    state.scheduleFilter = { mode, date, time };
+    updateAllWidgetsUI();
+    configs.forEach((cfg) => {
+      const ui = getEls(cfg.prefix);
+      if (ui.inputsPanel) ui.inputsPanel.style.display = 'none';
+    });
+
+    if (sourceKind === 'route') {
+      const fromVal = elements.routeFromInput ? elements.routeFromInput.value.trim() : '';
+      const toVal = elements.routeToInput ? elements.routeToInput.value.trim() : '';
+      if (fromVal && toVal) {
+        fetchRouteConnections();
+      }
+    } else {
+      fetchDepartures();
     }
   };
 
-  const setFilterMode = (mode, date, time) => {
-    state.scheduleFilter = { mode, date, time };
-    updateWidgetUI();
-    if (elements.dtInputsPanel) elements.dtInputsPanel.style.display = 'none';
-    fetchDepartures();
-  };
+  configs.forEach((cfg) => {
+    const ui = getEls(cfg.prefix);
+    if (!ui.btnNow && !ui.btnCustom) return;
 
-  const resetToNow = () => {
-    setFilterMode('now', null, null);
-  };
+    if (ui.btnNow) {
+      ui.btnNow.addEventListener('click', () => setFilterMode('now', null, null, cfg.kind));
+    }
 
-  if (elements.dtBtnNow) {
-    elements.dtBtnNow.addEventListener('click', () => {
-      resetToNow();
-    });
-  }
+    if (ui.btnToday) {
+      ui.btnToday.addEventListener('click', () => {
+        const today = getPolandDateStr(0);
+        const curTime = getCurrentTimeStr();
+        if (ui.dateInput) ui.dateInput.value = today;
+        if (ui.timeInput) ui.timeInput.value = curTime;
+        set24hTime(curTime, cfg.prefix);
+        setFilterMode('today', today, curTime, cfg.kind);
+      });
+    }
 
-  if (elements.dtBtnToday) {
-    elements.dtBtnToday.addEventListener('click', () => {
-      const today = getTodayStr();
-      const curTime = getCurrentTimeStr();
-      if (elements.dtDateInput) elements.dtDateInput.value = today;
-      if (elements.dtTimeInput) elements.dtTimeInput.value = curTime;
-      set24hTime(curTime);
-      if (elements.dtInputsPanel) elements.dtInputsPanel.style.display = 'flex';
-      setFilterMode('today', today, curTime);
-    });
-  }
+    if (ui.btnTomorrow) {
+      ui.btnTomorrow.addEventListener('click', () => {
+        const tomorrow = getPolandDateStr(1);
+        const defaultTime = getCurrentTimeStr();
+        if (ui.dateInput) ui.dateInput.value = tomorrow;
+        if (ui.timeInput) ui.timeInput.value = defaultTime;
+        set24hTime(defaultTime, cfg.prefix);
+        setFilterMode('tomorrow', tomorrow, defaultTime, cfg.kind);
+      });
+    }
 
-  if (elements.dtBtnTomorrow) {
-    elements.dtBtnTomorrow.addEventListener('click', () => {
-      const tomorrow = getTomorrowStr();
-      const defaultTime = getCurrentTimeStr();
-      if (elements.dtDateInput) elements.dtDateInput.value = tomorrow;
-      if (elements.dtTimeInput) elements.dtTimeInput.value = defaultTime;
-      set24hTime(defaultTime);
-      if (elements.dtInputsPanel) elements.dtInputsPanel.style.display = 'flex';
-      setFilterMode('tomorrow', tomorrow, defaultTime);
-    });
-  }
+    if (ui.btnCustom) {
+      ui.btnCustom.addEventListener('click', () => {
+        if (ui.inputsPanel) {
+          const isOpen = ui.inputsPanel.style.display !== 'none';
+          ui.inputsPanel.style.display = isOpen ? 'none' : 'flex';
+        }
+        if (ui.dateInput && !ui.dateInput.value) ui.dateInput.value = getPolandDateStr(1);
+        if (ui.timeInput && !ui.timeInput.value) ui.timeInput.value = getCurrentTimeStr();
+        set24hTime(ui.timeInput ? ui.timeInput.value : getCurrentTimeStr(), cfg.prefix);
+      });
+    }
 
-  if (elements.dtBtnCustom) {
-    elements.dtBtnCustom.addEventListener('click', () => {
-      if (elements.dtInputsPanel) {
-        const isOpen = elements.dtInputsPanel.style.display !== 'none';
-        elements.dtInputsPanel.style.display = isOpen ? 'none' : 'flex';
-      }
-      if (elements.dtDateInput && !elements.dtDateInput.value) elements.dtDateInput.value = getTomorrowStr();
-      if (elements.dtTimeInput && !elements.dtTimeInput.value) elements.dtTimeInput.value = getCurrentTimeStr();
-      set24hTime(elements.dtTimeInput ? elements.dtTimeInput.value : getCurrentTimeStr());
-    });
-  }
+    if (ui.applyBtn) {
+      ui.applyBtn.addEventListener('click', () => {
+        const dVal = ui.dateInput ? ui.dateInput.value : '';
+        const tVal = ui.timeInput ? ui.timeInput.value : '';
+        if (!dVal || !tVal) {
+          alert('Podaj datę i godzinę.');
+          return;
+        }
+        const today = getPolandDateStr(0);
+        const tomorrow = getPolandDateStr(1);
+        let m = 'custom';
+        if (dVal === today) m = 'today';
+        else if (dVal === tomorrow) m = 'tomorrow';
 
-  if (elements.dtApplyBtn) {
-    elements.dtApplyBtn.addEventListener('click', () => {
-      const dVal = elements.dtDateInput ? elements.dtDateInput.value : '';
-      const tVal = elements.dtTimeInput ? elements.dtTimeInput.value : '';
-      if (!dVal || !tVal) {
-        alert('Podaj datę i godzinę.');
-        return;
-      }
-      const today = getTodayStr();
-      const tomorrow = getTomorrowStr();
-      let m = 'custom';
-      if (dVal === today) m = 'today';
-      else if (dVal === tomorrow) m = 'tomorrow';
+        setFilterMode(m, dVal, tVal, cfg.kind);
+      });
+    }
 
-      setFilterMode(m, dVal, tVal);
-    });
-  }
+    if (ui.cancelBtn) {
+      ui.cancelBtn.addEventListener('click', () => {
+        if (ui.inputsPanel) ui.inputsPanel.style.display = 'none';
+      });
+    }
 
-  if (elements.dtCancelBtn) {
-    elements.dtCancelBtn.addEventListener('click', () => {
-      if (elements.dtInputsPanel) elements.dtInputsPanel.style.display = 'none';
-    });
-  }
-
-  if (elements.dtBannerResetBtn) {
-    elements.dtBannerResetBtn.addEventListener('click', () => {
-      resetToNow();
-    });
-  }
+    if (ui.bannerResetBtn) {
+      ui.bannerResetBtn.addEventListener('click', () => {
+        setFilterMode('now', null, null, cfg.kind);
+      });
+    }
+  });
 }
 
 // =========================================
