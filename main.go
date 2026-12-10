@@ -31,7 +31,7 @@ import (
 	"kolej-pwa/internal/watcher"
 )
 
-const AppVersion = "1.0.7"
+const AppVersion = "1.0.8"
 
 func writeJSON(w http.ResponseWriter, status int, data interface{}) {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")

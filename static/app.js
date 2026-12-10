@@ -405,14 +405,23 @@ const elements = {
 };
 
 // 0. Changelog & System Preferences (Themes & Map Provider)
-const CURRENT_APP_VERSION = 'v1.0.7';
+const CURRENT_APP_VERSION = 'v1.0.8';
 
 const CHANGELOG = [
+  {
+    version: 'v1.0.8',
+    date: '10 grudnia 2026',
+    title: 'Wydanie 1.0.8: Niebieskie oznaczenie ekspresowych linii Kolei Mazowieckich (RE)',
+    current: true,
+    changes: [
+      'Wszystkie pociągi ekspresowe Kolei Mazowieckich (RE1–RE91) otrzymały spójny niebieski/błękitny kolor oznaczeń linii na tablicy stacji, mini-tablicach ulubionych, w planerze A ➔ B, katalogu linii oraz w ustawieniach powiadomień (z wariantem kontrastowym dla motywu light-clean).'
+    ]
+  },
   {
     version: 'v1.0.7',
     date: '10 grudnia 2026',
     title: 'Wydanie 1.0.7: Wyraźne rozróżnienie kolorów „odjazd teraz” i „opóźniony”',
-    current: true,
+    current: false,
     changes: [
       'Punktualne odjazdy na tablicy i w planerze dla statusu „odjazd teraz” oraz „za 1 min” otrzymały wyróżnienie w kolorze cyjanu (.departing-cyan), z zachowaniem wysokiego kontrastu w motywie light-clean.',
       'Kolor czerwony (.urgent-red) jest teraz zarezerwowany wyłącznie dla pociągów opóźnionych.'
@@ -2196,6 +2205,15 @@ function deduplicateDelayedTrains(trains) {
 const homeFavBoardCache = new Map();
 let homeFavRenderToken = 0;
 
+function getLineBadgeClass(operator, lineName) {
+  const line = String(lineName || '').toUpperCase().trim();
+  if (operator === 'SKM' || line.startsWith('S')) return 'skm';
+  if (line.startsWith('RE')) return 're';
+  if (operator === 'KM' || line.startsWith('R') || line === 'KM' || line === 'RL') return 'km';
+  if (operator === 'IC') return 'ic';
+  return 'other';
+}
+
 async function resolveStationIdForMiniBoard(stName, stId) {
   if (stId && stId !== stName && /^\d+$/.test(String(stId))) return stId;
   const popular = (state.popularStationsList || []).find(s => s.name.toLowerCase() === stName.toLowerCase());
@@ -2235,9 +2253,7 @@ function renderMiniBoardRows(rowsContainer, departures, stationName, stationId) 
   rowsContainer.innerHTML = upcoming.map(dep => {
     const isLate = Boolean(dep.is_late || (dep.delay_minutes && dep.delay_minutes > 0));
     const displayLine = dep.line || dep.operator || 'KM';
-    let lineClass = 'other';
-    if (dep.operator === 'SKM' || displayLine.startsWith('S')) lineClass = 'skm';
-    else if (dep.operator === 'KM' || displayLine.startsWith('R') || displayLine === 'KM' || displayLine === 'RL') lineClass = 'km';
+    const lineClass = getLineBadgeClass(dep.operator, displayLine);
 
     const targetTime = dep.estimated_time || dep.scheduled_time;
     const countdownBadge = getCountdownBadge(targetTime, isLate, dep.delay_minutes);
@@ -2792,15 +2808,8 @@ function renderRouteConnections(connections, fromName, toName, routeData) {
     card.className = 'conn-card';
 
     // Carrier badge styling
-    let badgeClass = 'other';
     const displayLine = conn.line || conn.operator || 'POCIĄG';
-    if (conn.operator === 'SKM' || (displayLine && displayLine.startsWith('S'))) {
-      badgeClass = 'skm';
-    } else if (conn.operator === 'KM' || (displayLine && (displayLine.startsWith('R') || displayLine === 'KM' || displayLine === 'RL' || displayLine.startsWith('RE')))) {
-      badgeClass = 'km';
-    } else if (conn.operator === 'IC') {
-      badgeClass = 'ic';
-    }
+    const badgeClass = getLineBadgeClass(conn.operator, displayLine);
 
     const isLate = Boolean(conn.is_late || (conn.delay_minutes && conn.delay_minutes > 0));
     const futureDate = getActiveFutureScheduleDate();
@@ -3471,16 +3480,8 @@ function renderDepartures(departures) {
     const card = document.createElement('div');
     card.className = 'departure-card';
 
-    let lineClass = 'other';
     const displayLine = dep.line || dep.operator || 'POCIĄG';
-
-    if (dep.operator === 'SKM' || (dep.line && dep.line.startsWith('S'))) {
-      lineClass = 'skm';
-    } else if (dep.operator === 'KM' || (dep.line && (dep.line.startsWith('R') || dep.line === 'KM' || dep.line === 'RL' || dep.line.startsWith('RE')))) {
-      lineClass = 'km';
-    } else if (dep.operator === 'IC') {
-      lineClass = 'ic';
-    }
+    const lineClass = getLineBadgeClass(dep.operator, displayLine);
 
     const isLate = Boolean(dep.is_late || (dep.delay_minutes && dep.delay_minutes > 0));
     const futureDate = getActiveFutureScheduleDate();
@@ -3852,9 +3853,7 @@ function renderLinesList() {
     const item = document.createElement('div');
     item.className = `line-chip ${isSelected ? 'selected' : ''}`;
 
-    let badgeClass = 'other';
-    if (line.operator === 'SKM') badgeClass = 'skm';
-    else if (line.operator === 'KM') badgeClass = 'km';
+    const badgeClass = getLineBadgeClass(line.operator, line.id);
 
     item.innerHTML = `
       <div class="line-chip-left">
@@ -5832,7 +5831,10 @@ function selectDirection(dirId) {
   if (elements.lineStationsStep) elements.lineStationsStep.style.display = 'block';
 
   const isSkm = state.selectedLine.operator.toUpperCase() === 'SKM';
-  const badgeClass = isSkm ? 'skm' : 'km';
+  const lineId = String(state.selectedLine.id || '').toUpperCase();
+  const isRe = lineId.startsWith('RE');
+  const isRl = lineId === 'RL';
+  const badgeClass = isSkm ? 'skm' : (isRe ? 're' : (isRl ? 'rl' : 'km'));
 
   if (elements.lineDirectionSummaryCard) {
     elements.lineDirectionSummaryCard.innerHTML = `
