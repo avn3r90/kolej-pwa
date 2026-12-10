@@ -2006,7 +2006,16 @@ main {
   box-shadow: 0 0 8px rgba(250, 204, 21, 0.2);
 }
 
-/* < 2 min: CZERWONY POGRUBIONY (w tym odjazd teraz) */
+/* < 2 min (punktualny, w tym odjazd teraz): CYJAN */
+.countdown-badge.departing-cyan {
+  color: #38bdf8;
+  font-weight: 800;
+  background: rgba(56, 189, 248, 0.2);
+  border: 1px solid rgba(56, 189, 248, 0.65);
+  animation: pulseCyan 2s infinite ease-in-out;
+}
+
+/* Opóźniony / < 2 min przy opóźnieniu: CZERWONY POGRUBIONY */
 .countdown-badge.urgent-red {
   color: #f87171;
   font-weight: 900;
@@ -2014,6 +2023,22 @@ main {
   border: 1px solid rgba(239, 68, 68, 0.6);
   text-shadow: 0 0 8px rgba(239, 68, 68, 0.5);
   animation: pulseUrgent 2s infinite ease-in-out;
+}
+
+@keyframes pulseCyan {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 8px 1px rgba(56, 189, 248, 0.5);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .countdown-badge.departing-cyan,
+  .countdown-badge.urgent-red {
+    animation: none;
+  }
 }
 
 /* Odjechał: szary stonowany */
@@ -5019,6 +5044,14 @@ input:checked + .slider:before {
   border: 1px solid rgba(245, 158, 11, 0.5) !important;
   text-shadow: none !important;
   box-shadow: none !important;
+}
+
+[data-theme="light-clean"] .countdown-badge.departing-cyan {
+  color: #0369a1;
+  background: #e0f2fe;
+  border-color: #0284c7;
+  text-shadow: none;
+  box-shadow: none;
 }
 
 [data-theme="light-clean"] .countdown-badge.urgent-red {
@@ -11200,6 +11233,14 @@ html, body {
   color: #92400e;
   background: #fef3c7;
   border-color: #f59e0b;
+  text-shadow: none;
+  box-shadow: none;
+}
+
+[data-theme="light-clean"] .countdown-badge.departing-cyan {
+  color: #0369a1;
+  background: #e0f2fe;
+  border-color: #0284c7;
   text-shadow: none;
   box-shadow: none;
 }

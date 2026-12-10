@@ -405,14 +405,24 @@ const elements = {
 };
 
 // 0. Changelog & System Preferences (Themes & Map Provider)
-const CURRENT_APP_VERSION = 'v1.0.6';
+const CURRENT_APP_VERSION = 'v1.0.7';
 
 const CHANGELOG = [
+  {
+    version: 'v1.0.7',
+    date: '10 grudnia 2026',
+    title: 'Wydanie 1.0.7: Wyraźne rozróżnienie kolorów „odjazd teraz” i „opóźniony”',
+    current: true,
+    changes: [
+      'Punktualne odjazdy na tablicy i w planerze dla statusu „odjazd teraz” oraz „za 1 min” otrzymały wyróżnienie w kolorze cyjanu (.departing-cyan), z zachowaniem wysokiego kontrastu w motywie light-clean.',
+      'Kolor czerwony (.urgent-red) jest teraz zarezerwowany wyłącznie dla pociągów opóźnionych.'
+    ]
+  },
   {
     version: 'v1.0.6',
     date: '10 grudnia 2026',
     title: 'Wydanie 1.0.6: Precyzyjny filtr komunikatów kolejowych WTP (bez metra i MZA/tramwajów)',
-    current: true,
+    current: false,
     changes: [
       'Poprawiono filtrowanie komunikatów z kanału WTP/ZTM — odfiltrowano komunikaty dotyczące metra (M1/M2), tramwajów oraz autobusów MZA, które wcześniej mogły przechodzić przez ogólne słowa kluczowe (np. „pociągi metra” lub „tory”).',
       'Komunikaty o awariach kolejowych (SKM, KM, PKP, linia średnicowa) nadal są wyświetlane, nawet jeśli wspominają o wzajemnym honorowaniu biletów w komunikacji miejskiej.'
@@ -3249,7 +3259,7 @@ function getCountdownBadge(timeStr, isLate = false, delayMinutes = 0, scheduledD
     }
     if (diff < 2) {
       const text = diff <= 0 ? 'odjazd teraz' : 'za 1 min';
-      return `<span class="countdown-badge urgent-red" ${badgeAttrs}>${text}</span>`;
+      return `<span class="countdown-badge departing-cyan" ${badgeAttrs}>${text}</span>`;
     }
     if (diff < 5) {
       return `<span class="countdown-badge warning-yellow" ${badgeAttrs}>za ${diff} min</span>`;
@@ -5510,7 +5520,7 @@ function startCountdownTicker() {
           b.className = 'countdown-badge departed';
           b.textContent = 'odjechał';
         } else if (diff < 2) {
-          b.className = 'countdown-badge urgent-red';
+          b.className = 'countdown-badge departing-cyan';
           b.textContent = diff <= 0 ? 'odjazd teraz' : 'za 1 min';
         } else if (diff < 5) {
           b.className = 'countdown-badge warning-yellow';
