@@ -46,11 +46,20 @@ var (
 	reHTMLTag  = regexp.MustCompile(`<[^>]+>`)
 	reSpaces   = regexp.MustCompile(`\s+`)
 
-	railKeywords = []string{
-		"skm", "s1", "s2", "s3", "s4", "s40", "koleje mazowieckie", "km",
-		"kolej", "pociąg", "pociągi", "tor", "tory", "trakcyjn", "warszawa zachodnia",
-		"warszawa wschodnia", "warszawa centralna", "warszawa śródmieście", "średnic",
+	// Twarde sygnały jednoznacznie wskazujące na kolej aglomeracyjną / SKM / KM
+	strictRailPatterns = []*regexp.Regexp{
+		regexp.MustCompile(`(?i)\bskm\b`),
+		regexp.MustCompile(`(?i)\bs[1-4]0?\b`),
+		regexp.MustCompile(`(?i)kolej(e|i|ach|om)?\s+mazowieck`),
+		regexp.MustCompile(`\bKM\b`),
+		regexp.MustCompile(`(?i)\b(pkp|plk|wkd)\b`),
+		regexp.MustCompile(`(?i)\b(linia|linii|linią|linie|ruch|ruchu|przewoz(y|ów)|stacj(a|i|ę|e)|przystank(u|ów)|szlak(u|ów))\s+kolejow`),
+		regexp.MustCompile(`(?i)\bpociąg(i|ów|ami|u)?\s+(skm|km|kolej|mazowieck|podmiejsk)`),
+		regexp.MustCompile(`(?i)średnicow(a|ej|ym|y)\b`),
 	}
+
+	// Wykluczenia transportu miejskiego (metro, tramwaje, autobusy) bez twardych sygnałów kolejowych
+	nonRailTransportPattern = regexp.MustCompile(`(?i)\b(metro|metra|metrze|metrem|m1|m2|tramwaj\p{L}*|autobus\p{L}*|mza)\b`)
 
 	resolvedPatterns = []*regexp.Regexp{
 		regexp.MustCompile(`(?i)\bzakończon[oay]\b`),
@@ -174,6 +183,26 @@ func formatTimeAgo(pubTime time.Time, now time.Time) (string, string, bool, stri
 	return formatted, timeAgo, isYesterday, dayLabel
 }
 
+func isRailDisruption(title, desc string) bool {
+	combined := title + " " + desc
+	hasStrictRail := false
+	for _, pat := range strictRailPatterns {
+		if pat.MatchString(combined) {
+			hasStrictRail = true
+			break
+		}
+	}
+	if hasStrictRail {
+		return true
+	}
+	if nonRailTransportPattern.MatchString(combined) {
+		return false
+	}
+	// Ogólne słowo "kolej..." (np. kolej podmiejska) dopuszczamy tylko,
+	// gdy komunikat nie dotyczy metra/tramwajów/autobusów.
+	return regexp.MustCompile(`(?i)\bkolej\p{L}*\b`).MatchString(combined)
+}
+
 func fetchWTPDisruptions() []Disruption {
 	url := "https://www.wtp.waw.pl/feed/?post_type=impediment"
 	req, err := http.NewRequest("GET", url, nil)
@@ -198,18 +227,9 @@ func fetchWTPDisruptions() []Disruption {
 		cleanDesc := cleanHTML(item.Description)
 		combined := strings.ToLower(item.Title + " " + cleanDesc)
 
-		isRail := false
-		for _, kw := range railKeywords {
-			pat := `(?i)\b` + regexp.QuoteMeta(kw) + `\b`
-			if matched, _ := regexp.MatchString(pat, combined); matched {
-				isRail = true
-				break
-			}
-		}
-
-		if isRail {
+		if isRailDisruption(item.Title, cleanDesc) {
 			fallback := []string{"SKM"}
-			if strings.Contains(combined, "koleje mazowieckie") || strings.Contains(combined, " km ") {
+			if strings.Contains(combined, "koleje mazowieckie") || regexp.MustCompile(`\bKM\b`).MatchString(item.Title+" "+cleanDesc) {
 				fallback = []string{"KM"}
 			}
 			lines := detectAffectedLines(item.Title, cleanDesc, fallback)

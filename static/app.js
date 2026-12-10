@@ -405,14 +405,24 @@ const elements = {
 };
 
 // 0. Changelog & System Preferences (Themes & Map Provider)
-const CURRENT_APP_VERSION = 'v1.0.5';
+const CURRENT_APP_VERSION = 'v1.0.6';
 
 const CHANGELOG = [
+  {
+    version: 'v1.0.6',
+    date: '10 grudnia 2026',
+    title: 'Wydanie 1.0.6: Precyzyjny filtr komunikatów kolejowych WTP (bez metra i MZA/tramwajów)',
+    current: true,
+    changes: [
+      'Poprawiono filtrowanie komunikatów z kanału WTP/ZTM — odfiltrowano komunikaty dotyczące metra (M1/M2), tramwajów oraz autobusów MZA, które wcześniej mogły przechodzić przez ogólne słowa kluczowe (np. „pociągi metra” lub „tory”).',
+      'Komunikaty o awariach kolejowych (SKM, KM, PKP, linia średnicowa) nadal są wyświetlane, nawet jeśli wspominają o wzajemnym honorowaniu biletów w komunikacji miejskiej.'
+    ]
+  },
   {
     version: 'v1.0.5',
     date: '8 grudnia 2026',
     title: 'Wydanie 1.0.5: Naprawa filtra daty/godziny na tablicy stacji oraz termin wyjazdu w planerze A ➔ B',
-    current: true,
+    current: false,
     changes: [
       'Naprawiono pobieranie odjazdów na tablicy stacji dla wybranej daty i godziny (Teraz, Dziś, Jutro, Kalendarz) — zapytania uwzględniają wybrany termin zamiast bieżącego czasu, a kursy z przyszłych dni nie wyświetlają błędnego statusu „odjechał”.',
       'Dodano wybór daty i godziny przejazdu bezpośrednio w planerze Trasa A ➔ B (z synchronizacją terminu między tablicą stacji i planerem oraz automatycznym odświeżaniem wyników).'
