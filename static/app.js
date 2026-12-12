@@ -405,14 +405,24 @@ const elements = {
 };
 
 // 0. Changelog & System Preferences (Themes & Map Provider)
-const CURRENT_APP_VERSION = 'v1.0.8';
+const CURRENT_APP_VERSION = 'v1.0.9';
 
 const CHANGELOG = [
+  {
+    version: 'v1.0.9',
+    date: '12 grudnia 2026',
+    title: 'Wydanie 1.0.9: Gotowość na rozkład jazdy 2026/2027 (nowe relacje RL oraz linia SKM S30)',
+    current: true,
+    changes: [
+      'Zaktualizowano w katalogu linii rozdzieloną od 13 grudnia 2026 r. linię lotniskową RL (Warszawa Lotnisko Chopina ⇄ Warszawa Centralna/Wschodnia oraz Góra Kalwaria ⇄ Modlin przez Zachodnią p. 9, Młynów i Gdańską).',
+      'Przygotowano rozpoznawanie oraz powiadomienia dla nowej linii SKM S30 (wchodzącej w II etapie zmian od 17 stycznia 2027 r.).'
+    ]
+  },
   {
     version: 'v1.0.8',
     date: '10 grudnia 2026',
     title: 'Wydanie 1.0.8: Niebieskie oznaczenie ekspresowych linii Kolei Mazowieckich (RE)',
-    current: true,
+    current: false,
     changes: [
       'Wszystkie pociągi ekspresowe Kolei Mazowieckich (RE1–RE91) otrzymały spójny niebieski/błękitny kolor oznaczeń linii na tablicy stacji, mini-tablicach ulubionych, w planerze A ➔ B, katalogu linii oraz w ustawieniach powiadomień (z wariantem kontrastowym dla motywu light-clean).'
     ]
@@ -7072,7 +7082,7 @@ const WIZARD_THEMES = [
   { id: "light-clean", title: "Jasny Czysty", sub: "Minimalizm dzienny", swatchClass: "light-clean-swatch" }
 ];
 
-const WIZARD_SKM_LINES = ["S1", "S2", "S3", "S4", "S40"];
+const WIZARD_SKM_LINES = ["S1", "S2", "S3", "S30", "S4", "S40"];
 const WIZARD_KM_LINES = [
   "R1", "R2", "R3", "R6", "R7", "R8", "R9", "RL",
   "R21", "R31", "R60", "R61", "R62", "R80", "R81", "R82", "R90", "R91"

@@ -57,6 +57,12 @@ func TestIsRailDisruption(t *testing.T) {
 			desc:  "Wprowadzono wzajemne honorowanie biletów ZTM/KM w metrze M1 i M2 oraz autobusach.",
 			want:  true,
 		},
+		{
+			name:  "SKM S30 disruption should be included",
+			title: "Utrudnienia w kursowaniu pociągów SKM linii S30",
+			desc:  "Pociągi linii S30 na odcinku Legionowo – Warszawa Targówek mogą być opóźnione.",
+			want:  true,
+		},
 	}
 
 	for _, tc := range tests {
@@ -65,5 +71,16 @@ func TestIsRailDisruption(t *testing.T) {
 				t.Fatalf("isRailDisruption(%q, %q) = %v, want %v", tc.title, tc.desc, got, tc.want)
 			}
 		})
+	}
+}
+
+func TestDetectAffectedLinesS30(t *testing.T) {
+	lines := detectAffectedLines(
+		"Utrudnienia na linii S30",
+		"Pociągi SKM S30 do stacji Warszawa Targówek kursują z opóźnieniem.",
+		[]string{"SKM"},
+	)
+	if len(lines) != 1 || lines[0] != "S30" {
+		t.Fatalf("detectAffectedLines(...) = %v, want [S30]", lines)
 	}
 }
