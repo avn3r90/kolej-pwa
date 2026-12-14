@@ -61,8 +61,32 @@ var (
 
 	normalizedMap   = make(map[string]string)
 	preNormalized   [][2]string
+	extIDCacheMu    sync.RWMutex
+	extIDCache      = make(map[string]string)
 	httpClient      = &http.Client{Timeout: 6 * time.Second}
 )
+
+func CacheStationExtID(name, extID string) {
+	norm := NormalizeStationName(name)
+	clean := ExtractExtID(extID)
+	if norm == "" || clean == "" {
+		return
+	}
+	extIDCacheMu.Lock()
+	extIDCache[norm] = clean
+	extIDCacheMu.Unlock()
+}
+
+func GetCachedStationExtID(name string) string {
+	norm := NormalizeStationName(name)
+	if norm == "" {
+		return ""
+	}
+	extIDCacheMu.RLock()
+	id := extIDCache[norm]
+	extIDCacheMu.RUnlock()
+	return id
+}
 
 var PopularStations = []Station{
 	{Name: "Warszawa Centralna", ID: "005100011"},
@@ -165,6 +189,9 @@ func init() {
 		normS := NormalizeStationName(s)
 		normalizedMap[normS] = s
 		preNormalized = append(preNormalized, [2]string{s, normS})
+	}
+	for _, p := range PopularStations {
+		CacheStationExtID(p.Name, p.ID)
 	}
 	loadStationCoords()
 }
@@ -313,6 +340,9 @@ func SearchStations(query string) ([]Station, error) {
 						extID = &extracted
 					}
 				}
+				if extID != nil && *extID != "" {
+					CacheStationExtID(s.Name, *extID)
+				}
 
 				results = append(results, Station{
 					ID:    idStr,
@@ -358,6 +388,9 @@ func SearchStations(query string) ([]Station, error) {
 							if extracted != "" {
 								extID = &extracted
 							}
+						}
+						if extID != nil && *extID != "" {
+							CacheStationExtID(s.Name, *extID)
 						}
 						results = append(results, Station{
 							ID:    idStr,

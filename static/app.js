@@ -405,14 +405,25 @@ const elements = {
 };
 
 // 0. Changelog & System Preferences (Themes & Map Provider)
-const CURRENT_APP_VERSION = 'v1.0.10';
+const CURRENT_APP_VERSION = 'v1.0.11';
 
 const CHANGELOG = [
+  {
+    version: 'v1.0.11',
+    date: '14 grudnia 2026',
+    title: 'Wydanie 1.0.11: Naprawa tablicy stacji przy wyborze przyszłej daty i godziny',
+    current: true,
+    changes: [
+      'Dodano pamięć podręczną identyfikatorów stacji (extId) w backendzie, dzięki czemu zmiana terminu (Dziś / Jutro / Kalendarz) dla przystanków spoza głównej listy nie gubi ID stacji.',
+      'Zablokowano zwracanie cache’a LIVE i syntetycznego fallbacku „na teraz” przy zapytaniach o konkretną przyszłą datę/godzinę oraz wyeliminowano zatruwanie cache’a danymi syntetycznymi.',
+      'Ograniczono liczbę równoległych zapytań szczegółów linii do 18 najbliższych kursów, zmniejszając ryzyko limitów i timeoutów po stronie Bilkomu.'
+    ]
+  },
   {
     version: 'v1.0.10',
     date: '14 grudnia 2026',
     title: 'Wydanie 1.0.10: Aktualizacja trasy SKM S40 i przegląd siatki połączeń 2026/2027',
-    current: true,
+    current: false,
     changes: [
       'Zaktualizowano przebieg i kierunki linii SKM S40 w katalogu linii (z nieaktualnej relacji Piaseczno ⟷ Warszawa Główna na Piaseczno ⟷ Wieliszew / Radzymin przez Warszawę Zachodnią, Młynów, Gdańską, Pragę i Legionowo).',
       'Zweryfikowano wszystkie pozostałe 35 linii SKM (S1–S4) i KM (R1–R91, RE1–RE91, RL) pod kątem rozkładu 2026/2027.'

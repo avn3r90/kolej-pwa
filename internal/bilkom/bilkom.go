@@ -50,7 +50,8 @@ type TrainStop struct {
 }
 
 var (
-	httpClient = &http.Client{Timeout: 9 * time.Second}
+	httpClient       = &http.Client{Timeout: 9 * time.Second}
+	detailHTTPClient = &http.Client{Timeout: 3 * time.Second}
 
 	lineCodeCacheMu sync.RWMutex
 	lineCodeCache   = make(map[string]string)
@@ -187,7 +188,7 @@ func resolveLineForTrain(t DepartureTrain) DepartureTrain {
 		req, err := http.NewRequest("GET", detailsLink, nil)
 		if err == nil {
 			req.Header.Set("User-Agent", "Mozilla/5.0")
-			resp, rErr := httpClient.Do(req)
+			resp, rErr := detailHTTPClient.Do(req)
 			if rErr == nil && resp.StatusCode == 200 {
 				bodyBytes, _ := io.ReadAll(resp.Body)
 				resp.Body.Close()
@@ -225,6 +226,9 @@ func FetchStationBoard(
 	// Sanitize / extract clean numeric extId
 	cleanID := stations.ExtractExtID(stationID)
 	if cleanID == "" && stationName != "" {
+		cleanID = stations.GetCachedStationExtID(stationName)
+	}
+	if cleanID == "" && stationName != "" {
 		stList, _ := stations.SearchStations(stationName)
 		if len(stList) > 0 {
 			cleanID = stations.ExtractExtID(stList[0].ID)
@@ -236,9 +240,13 @@ func FetchStationBoard(
 	}
 	if cleanID != "" {
 		stationID = cleanID
+		if stationName != "" {
+			stations.CacheStationExtID(stationName, cleanID)
+		}
 	}
 
 	warsawNow := timesync.GetWarsawNow()
+	isCustomSchedule := isCustomScheduleQuery(queryTime, queryDate, warsawNow)
 
 	dataStr := warsawNow.Format("020120061504")
 	if len(queryDate) == 12 {
@@ -248,6 +256,13 @@ func FetchStationBoard(
 	timeStr := warsawNow.Format("15:04")
 	if strings.Contains(queryTime, ":") {
 		timeStr = queryTime
+	}
+
+	if stationID == "" {
+		if isCustomSchedule {
+			return []DepartureTrain{}, nil
+		}
+		return getFallbackBoard(stationName), nil
 	}
 
 	params := url.Values{}
@@ -264,6 +279,9 @@ func FetchStationBoard(
 	u := "https://bilkom.pl/stacje/tablica?" + params.Encode()
 	req, err := http.NewRequest("GET", u, nil)
 	if err != nil {
+		if isCustomSchedule {
+			return []DepartureTrain{}, err
+		}
 		return getFallbackBoard(stationName), err
 	}
 	req.Header.Set("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36")
@@ -271,12 +289,18 @@ func FetchStationBoard(
 
 	resp, err := httpClient.Do(req)
 	if err != nil || resp.StatusCode != 200 {
+		if isCustomSchedule {
+			return []DepartureTrain{}, nil
+		}
 		return getFallbackBoard(stationName), nil
 	}
 	defer resp.Body.Close()
 
 	bodyBytes, err := io.ReadAll(resp.Body)
 	if err != nil {
+		if isCustomSchedule {
+			return []DepartureTrain{}, nil
+		}
 		return getFallbackBoard(stationName), nil
 	}
 
@@ -408,12 +432,17 @@ func FetchStationBoard(
 		})
 	}
 
-	// Concurrently resolve lines with bounded workers
+	// Concurrently resolve lines with bounded workers (only first 18 trains hit /podroz/szczegoly to avoid Bilkom throttling)
 	var wg sync.WaitGroup
 	resolvedTrains := make([]DepartureTrain, len(rawTrains))
 	sem := make(chan struct{}, 8)
 
 	for i, t := range rawTrains {
+		if i >= 18 {
+			t.Line = FallbackDeduceLine(t.Operator, t.Direction, t.TrainNumber)
+			resolvedTrains[i] = t
+			continue
+		}
 		wg.Add(1)
 		go func(idx int, tr DepartureTrain) {
 			defer wg.Done()
@@ -424,13 +453,15 @@ func FetchStationBoard(
 	}
 	wg.Wait()
 
-	// Update fallback cache
+	// Update fallback cache only with real LIVE departures (never with custom future/past schedules)
 	if len(resolvedTrains) > 0 {
-		normName := stations.NormalizeStationName(stationName)
-		boardCacheMu.Lock()
-		LastStationBoardCache[normName] = resolvedTrains
-		boardCacheMu.Unlock()
-	} else {
+		if !isCustomSchedule {
+			normName := stations.NormalizeStationName(stationName)
+			boardCacheMu.Lock()
+			LastStationBoardCache[normName] = resolvedTrains
+			boardCacheMu.Unlock()
+		}
+	} else if !isCustomSchedule {
 		fallback := getFallbackBoard(stationName)
 		if len(fallback) > 0 {
 			return fallback, nil
@@ -438,6 +469,34 @@ func FetchStationBoard(
 	}
 
 	return resolvedTrains, nil
+}
+
+func isCustomScheduleQuery(queryTime, queryDate string, now time.Time) bool {
+	if len(queryDate) == 12 {
+		todayPrefix := now.Format("02012006")
+		if queryDate[:8] != todayPrefix {
+			return true
+		}
+		if queryHHMM, err := time.Parse("1504", queryDate[8:12]); err == nil {
+			reqMin := queryHHMM.Hour()*60 + queryHHMM.Minute()
+			nowMin := now.Hour()*60 + now.Minute()
+			diff := reqMin - nowMin
+			if diff < -30 || diff > 30 {
+				return true
+			}
+		}
+	}
+	if strings.Contains(queryTime, ":") {
+		if qt, err := time.Parse("15:04", queryTime); err == nil {
+			reqMin := qt.Hour()*60 + qt.Minute()
+			nowMin := now.Hour()*60 + now.Minute()
+			diff := reqMin - nowMin
+			if diff < -30 || diff > 30 {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 func getFallbackBoard(stationName string) []DepartureTrain {
@@ -513,10 +572,6 @@ func getFallbackBoard(stationName string) []DepartureTrain {
 			Line:          p.Line,
 		})
 	}
-
-	boardCacheMu.Lock()
-	LastStationBoardCache[normName] = fallbackTrains
-	boardCacheMu.Unlock()
 
 	return fallbackTrains
 }
