@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"runtime/debug"
 	"strconv"
 	"strings"
 	"time"
@@ -31,7 +32,7 @@ import (
 	"kolej-pwa/internal/watcher"
 )
 
-const AppVersion = "1.0.11"
+const AppVersion = "1.0.12"
 
 func writeJSON(w http.ResponseWriter, status int, data interface{}) {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
@@ -40,6 +41,9 @@ func writeJSON(w http.ResponseWriter, status int, data interface{}) {
 }
 
 func main() {
+	// Keep Go heap RSS bounded on low-RAM hosts (Raspberry Pi / small VPS)
+	debug.SetMemoryLimit(64 << 20)
+
 	port := os.Getenv("PORT")
 	if port == "" {
 		port = "8000"

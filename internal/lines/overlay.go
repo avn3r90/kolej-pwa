@@ -84,6 +84,9 @@ func InitOverlayDB(dbPath string) error {
 		log.Printf("[lines] Failed to open overlay DB %s: %v", dbPath, err)
 		return err
 	}
+	db.SetMaxOpenConns(1)
+	db.SetMaxIdleConns(1)
+	_, _ = db.Exec("PRAGMA cache_size = -1000; PRAGMA temp_store = MEMORY;")
 
 	schema := `
 	CREATE TABLE IF NOT EXISTS line_directions_overlay (

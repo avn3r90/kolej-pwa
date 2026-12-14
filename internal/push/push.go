@@ -145,6 +145,9 @@ func initDB() {
 		log.Printf("SQLite open note: %v", err)
 		return
 	}
+	db.SetMaxOpenConns(1)
+	db.SetMaxIdleConns(1)
+	_, _ = db.Exec("PRAGMA cache_size = -1000; PRAGMA temp_store = MEMORY;")
 
 	_, _ = db.Exec(`
 		CREATE TABLE IF NOT EXISTS push_subscriptions (

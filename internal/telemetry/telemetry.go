@@ -80,10 +80,11 @@ func initDB() {
 		log.Printf("Telemetry SQLite open note: %v", err)
 		return
 	}
+	db.SetMaxOpenConns(1)
+	db.SetMaxIdleConns(1)
 
-	// Optimize SQLite for concurrent reads/writes
-	_, _ = db.Exec("PRAGMA journal_mode = WAL;")
-	_, _ = db.Exec("PRAGMA synchronous = NORMAL;")
+	// Optimize SQLite for low-RAM concurrent reads/writes
+	_, _ = db.Exec("PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL; PRAGMA cache_size = -1000; PRAGMA temp_store = MEMORY;")
 
 	_, err = db.Exec(`
 		CREATE TABLE IF NOT EXISTS telemetry_visits (

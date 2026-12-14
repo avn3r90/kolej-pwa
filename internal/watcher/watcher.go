@@ -3,6 +3,8 @@ package watcher
 import (
 	"fmt"
 	"log"
+	"runtime"
+	"runtime/debug"
 	"strings"
 	"sync"
 	"time"
@@ -169,6 +171,8 @@ func ScanAndDiscoverLines() {
 	}
 	lastDiscoveryTime = now.Format("2006-01-02 15:04:05")
 	watcherMu.Unlock()
+	runtime.GC()
+	debug.FreeOSMemory()
 }
 
 // RunLookaheadScan queries Bilkom for D+3 and D+7 future timetables at 08:00 morning peak
@@ -199,6 +203,8 @@ func RunLookaheadScan() {
 	lastLookaheadTime = now.Format("2006-01-02 15:04:05")
 	watcherMu.Unlock()
 	log.Printf("[watcher] Completed look-ahead scan (D+3, D+7) at %s", lastLookaheadTime)
+	runtime.GC()
+	debug.FreeOSMemory()
 }
 
 func GetScheduleStatus() ScheduleStatus {

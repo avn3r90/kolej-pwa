@@ -56,6 +56,8 @@ var (
 	lineCodeCacheMu sync.RWMutex
 	lineCodeCache   = make(map[string]string)
 
+	constMaxLineCodeCacheSize = 2000
+
 	boardCacheMu          sync.RWMutex
 	LastStationBoardCache = make(map[string][]DepartureTrain)
 
@@ -174,7 +176,8 @@ func resolveLineForTrain(t DepartureTrain) DepartureTrain {
 	if t.DetailsLink != nil {
 		detailsLink = *t.DetailsLink
 	}
-	cacheKey := fmt.Sprintf("%s_%s_%s", t.Carrier, t.TrainNumber, detailsLink)
+	// Key by stable carrier + train number + direction (never by date-varying detailsLink)
+	cacheKey := fmt.Sprintf("%s_%s_%s", t.Carrier, t.TrainNumber, strings.ToLower(strings.TrimSpace(t.Direction)))
 
 	lineCodeCacheMu.RLock()
 	cached, ok := lineCodeCache[cacheKey]
@@ -197,6 +200,9 @@ func resolveLineForTrain(t DepartureTrain) DepartureTrain {
 					badge := strings.TrimSpace(m[1])
 					if badge != "" {
 						lineCodeCacheMu.Lock()
+						if len(lineCodeCache) >= constMaxLineCodeCacheSize {
+							lineCodeCache = make(map[string]string, 256)
+						}
 						lineCodeCache[cacheKey] = badge
 						lineCodeCacheMu.Unlock()
 						t.Line = badge
@@ -210,6 +216,9 @@ func resolveLineForTrain(t DepartureTrain) DepartureTrain {
 	// Fallback to intelligent deduction
 	fallback := FallbackDeduceLine(t.Operator, t.Direction, t.TrainNumber)
 	lineCodeCacheMu.Lock()
+	if len(lineCodeCache) >= constMaxLineCodeCacheSize {
+		lineCodeCache = make(map[string]string, 256)
+	}
 	lineCodeCache[cacheKey] = fallback
 	lineCodeCacheMu.Unlock()
 	t.Line = fallback

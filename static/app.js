@@ -405,14 +405,25 @@ const elements = {
 };
 
 // 0. Changelog & System Preferences (Themes & Map Provider)
-const CURRENT_APP_VERSION = 'v1.0.11';
+const CURRENT_APP_VERSION = 'v1.0.12';
 
 const CHANGELOG = [
+  {
+    version: 'v1.0.12',
+    date: '14 grudnia 2026',
+    title: 'Wydanie 1.0.12: Optymalizacja zużycia pamięci RAM i stabilność na Raspberry Pi / VPS',
+    current: true,
+    changes: [
+      'Usunięto nieograniczony wzrost mapy lineCodeCache w parserze Bilkom (stabilny klucz przewoźnik + numer pociągu + kierunek oraz twardy limit 2000 wpisów).',
+      'Ograniczono buforowanie pamięci podręcznej (MemoryCache do 500 wpisów + odzyskiwanie bucketów mapy) oraz bufor stron i pulę połączeń w 3 bazach SQLite (lines_overlay.db, push.db, telemetry.db).',
+      'Ustawiono miękki limit pamięci runtime Go (GOMEMLIMIT 64 MiB) oraz zwalnianie pamięci do systemu operacyjnego (FreeOSMemory) po zakończeniu skanów watchera.'
+    ]
+  },
   {
     version: 'v1.0.11',
     date: '14 grudnia 2026',
     title: 'Wydanie 1.0.11: Naprawa tablicy stacji przy wyborze przyszłej daty i godziny',
-    current: true,
+    current: false,
     changes: [
       'Dodano pamięć podręczną identyfikatorów stacji (extId) w backendzie, dzięki czemu zmiana terminu (Dziś / Jutro / Kalendarz) dla przystanków spoza głównej listy nie gubi ID stacji.',
       'Zablokowano zwracanie cache’a LIVE i syntetycznego fallbacku „na teraz” przy zapytaniach o konkretną przyszłą datę/godzinę oraz wyeliminowano zatruwanie cache’a danymi syntetycznymi.',
