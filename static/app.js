@@ -405,14 +405,24 @@ const elements = {
 };
 
 // 0. Changelog & System Preferences (Themes & Map Provider)
-const CURRENT_APP_VERSION = 'v1.0.9';
+const CURRENT_APP_VERSION = 'v1.0.10';
 
 const CHANGELOG = [
+  {
+    version: 'v1.0.10',
+    date: '14 grudnia 2026',
+    title: 'Wydanie 1.0.10: Aktualizacja trasy SKM S40 i przegląd siatki połączeń 2026/2027',
+    current: true,
+    changes: [
+      'Zaktualizowano przebieg i kierunki linii SKM S40 w katalogu linii (z nieaktualnej relacji Piaseczno ⟷ Warszawa Główna na Piaseczno ⟷ Wieliszew / Radzymin przez Warszawę Zachodnią, Młynów, Gdańską, Pragę i Legionowo).',
+      'Zweryfikowano wszystkie pozostałe 35 linii SKM (S1–S4) i KM (R1–R91, RE1–RE91, RL) pod kątem rozkładu 2026/2027.'
+    ]
+  },
   {
     version: 'v1.0.9',
     date: '12 grudnia 2026',
     title: 'Wydanie 1.0.9: Gotowość na rozkład jazdy 2026/2027 (nowe relacje RL oraz linia SKM S30)',
-    current: true,
+    current: false,
     changes: [
       'Zaktualizowano w katalogu linii rozdzieloną od 13 grudnia 2026 r. linię lotniskową RL (Warszawa Lotnisko Chopina ⇄ Warszawa Centralna/Wschodnia oraz Góra Kalwaria ⇄ Modlin przez Zachodnią p. 9, Młynów i Gdańską).',
       'Przygotowano rozpoznawanie oraz powiadomienia dla nowej linii SKM S30 (wchodzącej w II etapie zmian od 17 stycznia 2027 r.).'
