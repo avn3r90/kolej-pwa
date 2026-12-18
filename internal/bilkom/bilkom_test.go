@@ -82,3 +82,12 @@ func TestLineBadgeRegexNamedTrains(t *testing.T) {
 		}
 	}
 }
+
+func TestNormalizeBilkomLineBadge(t *testing.T) {
+	if got := normalizeBilkomLineBadge("S30", "SKM", "Warszawa Lotnisko Chopina"); got != "S3" {
+		t.Fatalf("expected S30 to Lotnisko Chopina before 2027-01-17 to normalize to S3, got %q", got)
+	}
+	if got := normalizeBilkomLineBadge("S30", "SKM", "Warszawa Targówek"); got != "S30" {
+		t.Fatalf("expected S30 to Warszawa Targówek to stay S30, got %q", got)
+	}
+}

@@ -169,6 +169,17 @@ func FallbackDeduceLine(operator string, direction string, trainNumber string) s
 	return operator
 }
 
+func normalizeBilkomLineBadge(badge, operator, direction string) string {
+	b := strings.ToUpper(strings.TrimSpace(badge))
+	if b == "S30" {
+		d := strings.ToLower(direction)
+		if !strings.Contains(d, "targów") && !strings.Contains(d, "targow") && timesync.GetWarsawNow().Format("2006-01-02") < "2027-01-17" {
+			return "S3"
+		}
+	}
+	return b
+}
+
 func resolveLineForTrain(t DepartureTrain) DepartureTrain {
 	if t.Operator != "SKM" && t.Operator != "KM" {
 		t.Line = t.Operator
@@ -186,7 +197,7 @@ func resolveLineForTrain(t DepartureTrain) DepartureTrain {
 	cached, ok := lineCodeCache[cacheKey]
 	lineCodeCacheMu.RUnlock()
 	if ok {
-		t.Line = cached
+		t.Line = normalizeBilkomLineBadge(cached, t.Operator, t.Direction)
 		return t
 	}
 
@@ -200,7 +211,7 @@ func resolveLineForTrain(t DepartureTrain) DepartureTrain {
 				resp.Body.Close()
 				m := reLineBadge.FindStringSubmatch(string(bodyBytes))
 				if len(m) > 1 {
-					badge := strings.TrimSpace(m[1])
+					badge := normalizeBilkomLineBadge(m[1], t.Operator, t.Direction)
 					if badge != "" {
 						lineCodeCacheMu.Lock()
 						if len(lineCodeCache) >= constMaxLineCodeCacheSize {
@@ -459,7 +470,7 @@ func FetchStationBoard(
 		lineCodeCacheMu.RUnlock()
 
 		if hasCached && cachedLine != "" {
-			t.Line = cachedLine
+			t.Line = normalizeBilkomLineBadge(cachedLine, t.Operator, t.Direction)
 			resolvedTrains[i] = t
 			continue
 		}

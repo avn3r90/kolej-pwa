@@ -143,7 +143,7 @@ const state = {
     }
     return t;
   })(),
-  mapProvider: localStorage.getItem('kolej_map_provider') || getCookie('kolej_map_provider') || 'osm',
+  mapProvider: 'osm',
   currentStation: {
     name: localStorage.getItem('kolej_station_name') || 'Warszawa Śródmieście',
     id: localStorage.getItem('kolej_station_id') || 'A=1@O=Warszawa Śródmieście@X=21006509@Y=52229981@U=51@L=5100065@B=1@p=1792585480@'
@@ -405,14 +405,26 @@ const elements = {
 };
 
 // 0. Changelog & System Preferences (Themes & Map Provider)
-const CURRENT_APP_VERSION = 'v1.0.15';
+const CURRENT_APP_VERSION = 'v1.0.16';
 
 const CHANGELOG = [
+  {
+    version: 'v1.0.16',
+    date: '18 grudnia 2026',
+    title: 'Wydanie 1.0.16: Naprawa autoodświeżania, wyłączny OpenStreetMap i poprawki linii S3',
+    current: true,
+    changes: [
+      'Naprawiono automatyczne odświeżanie (wznawianie timera po powrocie z tła/odblokowaniu ekranu oraz cykliczne odświeżanie mini-tablic na Pulpicie).',
+      'Zastąpiono mylące oznaczenie „S30” z Bilkomu na kursach przez Centralną na Lotnisko Chopina właściwym kodem „S3” (do startu nowej linii S30 w dniu 17.01.2027 r.).',
+      'Usunięto Google Maps i wybór dostawcy map — aplikacja korzysta teraz wyłącznie z OpenStreetMap.',
+      'Usprawniono okno nowości po aktualizacji: wyświetla 3 ostatnie wydania i pozostaje otwarte do ręcznego zamknięcia przez użytkownika.'
+    ]
+  },
   {
     version: 'v1.0.15',
     date: '18 grudnia 2026',
     title: 'Wydanie 1.0.15: Rozpoznawanie linii dla pociągów imiennych Kolei Mazowieckich',
-    current: true,
+    current: false,
     changes: [
       'Naprawiono wykrywanie numeru linii w szczegółach kursu Bilkom dla pociągów imiennych Kolei Mazowieckich (np. „RE1 KROSNO”), dzięki czemu na tablicach i w opóźnieniach wyświetlają się z właściwym kodem linii zamiast ogólnego „KM”.'
     ]
@@ -950,16 +962,15 @@ function triggerHalloweenSpook() {
 
 
 function initMapProvider() {
-  state.mapProvider = localStorage.getItem('kolej_map_provider') || 'osm';
-  if (elements.mapOptionOsm) elements.mapOptionOsm.checked = state.mapProvider === 'osm';
-  if (elements.mapOptionGoogle) elements.mapOptionGoogle.checked = state.mapProvider === 'google';
+  state.mapProvider = 'osm';
+  localStorage.setItem('kolej_map_provider', 'osm');
   updateFooterMapInfo();
 }
 
-function setMapProvider(provider) {
-  state.mapProvider = provider === 'google' ? 'google' : 'osm';
-  localStorage.setItem('kolej_map_provider', state.mapProvider);
-  setCookie('kolej_map_provider', state.mapProvider, 365);
+function setMapProvider() {
+  state.mapProvider = 'osm';
+  localStorage.setItem('kolej_map_provider', 'osm');
+  setCookie('kolej_map_provider', 'osm', 365);
   updateFooterMapInfo();
   updateMapTileLayer();
 
@@ -968,7 +979,7 @@ function setMapProvider(provider) {
     const t = elements.routeToInput.value.trim();
     if (f && t) {
       elements.routeMapAllBtn.href = getMapRouteUrl(f, t);
-      elements.routeMapAllBtn.title = state.mapProvider === 'osm' ? 'Pokaż trasę na mapie (OpenStreetMap)' : 'Pokaż trasę na Google Maps';
+      elements.routeMapAllBtn.title = 'Pokaż trasę na mapie (OpenStreetMap)';
     }
   }
 }
@@ -989,7 +1000,7 @@ function setRefreshInterval(seconds) {
   localStorage.setItem('kolej_refresh_interval', state.autoRefreshInterval);
   setCookie('kolej_refresh_interval', state.autoRefreshInterval, 365);
   updateRefreshIntervalButtons();
-  if (state.activeView === 'station') {
+  if (state.activeView === 'station' || state.activeView === 'home') {
     startAutoRefresh();
   }
 }
@@ -1004,31 +1015,23 @@ function updateRefreshIntervalButtons() {
 
 function updateFooterMapInfo() {
   if (elements.footerMapInfo) {
-    elements.footerMapInfo.textContent = state.mapProvider === 'osm' ? 'Mapa: OpenStreetMap (kolej)' : 'Mapa: Google Maps (kolej)';
+    elements.footerMapInfo.textContent = 'Mapa: OpenStreetMap (kolej)';
   }
 }
 
 function getMapRouteUrl(fromName, toName) {
-  const provider = state.mapProvider || 'osm';
-  if (provider === 'osm') {
-    return `https://www.openstreetmap.org/search?query=${encodeURIComponent(fromName + ' stacja kolejowa')}`;
-  }
-  return `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(fromName + ' stacja kolejowa')}&destination=${encodeURIComponent(toName + ' stacja kolejowa')}&travelmode=transit`;
+  return `https://www.openstreetmap.org/search?query=${encodeURIComponent(fromName + ' stacja kolejowa')}`;
 }
 
 function getMapStationUrl(stationName, directionName) {
-  const provider = state.mapProvider || 'osm';
-  if (provider === 'osm') {
-    if (directionName) {
-      return `https://www.openstreetmap.org/search?query=${encodeURIComponent(directionName + ' stacja kolejowa')}`;
-    }
-    return `https://www.openstreetmap.org/search?query=${encodeURIComponent(stationName + ' stacja kolejowa')}`;
+  if (directionName) {
+    return `https://www.openstreetmap.org/search?query=${encodeURIComponent(directionName + ' stacja kolejowa')}`;
   }
-  return `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(stationName + ' stacja kolejowa')}&destination=${encodeURIComponent((directionName || stationName) + ' stacja kolejowa')}&travelmode=transit`;
+  return `https://www.openstreetmap.org/search?query=${encodeURIComponent(stationName + ' stacja kolejowa')}`;
 }
 
 // =========================================================
-// In-App Railway Map Modal (Leaflet OSM & Google Maps) & Live Train Tracker (Variant B)
+// In-App Railway Map Modal (Leaflet OSM) & Live Train Tracker (Variant B)
 // =========================================================
 let railwayMapInstance = null;
 let railwayMapLayers = null;
@@ -1275,18 +1278,10 @@ function updateMapTileLayer() {
     } catch (e) {}
     railwayMapTileLayer = null;
   }
-  if (state.mapProvider === 'google') {
-    railwayMapTileLayer = L.tileLayer('https://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
-      maxZoom: 20,
-      subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
-      attribution: '&copy; Google Maps'
-    });
-  } else {
-    railwayMapTileLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-    });
-  }
+  railwayMapTileLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+  });
   railwayMapTileLayer.addTo(railwayMapInstance);
 }
 
@@ -1595,27 +1590,15 @@ function renderRailwayMapContent(allStops, selectedStops, trainInfo, title) {
     if (elements.mapExternalLink) {
       const first = validSelected[0];
       const last = validSelected[validSelected.length - 1];
-      if (state.mapProvider === 'google') {
-        elements.mapExternalLink.href = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(first.name + ' stacja kolejowa')}&destination=${encodeURIComponent(last.name + ' stacja kolejowa')}&travelmode=transit`;
-        elements.mapExternalLink.innerHTML = `
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-            <polyline points="15 3 21 3 21 9"></polyline>
-            <line x1="10" y1="14" x2="21" y2="3"></line>
-          </svg>
-          <span>Otwórz w Google Maps ↗</span>
-        `;
-      } else {
-        elements.mapExternalLink.href = `https://www.openstreetmap.org/directions?engine=fossgis_osrm_car&route=${first.lat}%2C${first.lon}%3B${last.lat}%2C${last.lon}`;
-        elements.mapExternalLink.innerHTML = `
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-            <polyline points="15 3 21 3 21 9"></polyline>
-            <line x1="10" y1="14" x2="21" y2="3"></line>
-          </svg>
-          <span>Otwórz w OpenStreetMap ↗</span>
-        `;
-      }
+      elements.mapExternalLink.href = `https://www.openstreetmap.org/directions?engine=fossgis_osrm_car&route=${first.lat}%2C${first.lon}%3B${last.lat}%2C${last.lon}`;
+      elements.mapExternalLink.innerHTML = `
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+          <polyline points="15 3 21 3 21 9"></polyline>
+          <line x1="10" y1="14" x2="21" y2="3"></line>
+        </svg>
+        <span>Otwórz w OpenStreetMap ↗</span>
+      `;
     }
   } else {
     // If stops without coords, center on Warsaw
@@ -1692,8 +1675,7 @@ function checkAppUpdateSplash() {
   }
   const lastSeen = localStorage.getItem('kolej_last_seen_version');
   if (lastSeen !== CURRENT_APP_VERSION) {
-    localStorage.setItem('kolej_last_seen_version', CURRENT_APP_VERSION);
-    openChangelogModal(true);
+    openChangelogModal(3);
   }
 }
 
@@ -1907,9 +1889,9 @@ function closeSettingsModal(syncHistory = true) {
   }
 }
 
-function openChangelogModal(onlyLatest = false) {
+function openChangelogModal(limitCount = 0) {
   if (elements.changelogModal) {
-    renderChangelog(onlyLatest);
+    renderChangelog(limitCount);
     navHistory.pushModal('changelog');
     elements.changelogModal.classList.add('open');
     document.body.style.overflow = 'hidden';
@@ -1921,6 +1903,7 @@ function closeChangelogModal(syncHistory = true) {
     history.back();
     return;
   }
+  localStorage.setItem('kolej_last_seen_version', CURRENT_APP_VERSION);
   if (elements.changelogModal) {
     elements.changelogModal.classList.remove('open');
     if (!isAnyModalOpen()) document.body.style.overflow = '';
@@ -1928,16 +1911,17 @@ function closeChangelogModal(syncHistory = true) {
   setTimeout(() => checkRadarPromoPopup(), 250);
 }
 
-function renderChangelog(onlyLatest = false) {
+function renderChangelog(limitCount = 0) {
   if (!elements.changelogModalBody) return;
   elements.changelogModalBody.innerHTML = '';
 
-  const list = (onlyLatest && CHANGELOG.length > 0) ? [CHANGELOG[0]] : CHANGELOG;
+  const showLimited = typeof limitCount === 'number' && limitCount > 0 && CHANGELOG.length > 0;
+  const list = showLimited ? CHANGELOG.slice(0, limitCount) : CHANGELOG;
 
-  if (onlyLatest && CHANGELOG.length > 0) {
+  if (showLimited) {
     const notice = document.createElement('div');
     notice.className = 'changelog-update-banner';
-    notice.textContent = `Zaktualizowano aplikację do wersji ${CHANGELOG[0].version}. Oto lista zmian w tym wydaniu:`;
+    notice.textContent = `Zaktualizowano aplikację do wersji ${CHANGELOG[0].version}. Zmiany z ${list.length} ostatnich wydań:`;
     elements.changelogModalBody.appendChild(notice);
   }
 
@@ -1959,13 +1943,27 @@ function renderChangelog(onlyLatest = false) {
     elements.changelogModalBody.appendChild(card);
   });
 
-  if (onlyLatest && CHANGELOG.length > 1) {
-    const expandBtn = document.createElement('button');
-    expandBtn.type = 'button';
-    expandBtn.className = 'btn-secondary changelog-expand-btn';
-    expandBtn.textContent = 'Pokaż pełną historię wcześniejszych wydań';
-    expandBtn.addEventListener('click', () => renderChangelog(false));
-    elements.changelogModalBody.appendChild(expandBtn);
+  if (showLimited) {
+    const actionsWrap = document.createElement('div');
+    actionsWrap.className = 'changelog-update-actions';
+
+    const ackBtn = document.createElement('button');
+    ackBtn.type = 'button';
+    ackBtn.className = 'btn-primary';
+    ackBtn.textContent = 'OK, rozumiem';
+    ackBtn.addEventListener('click', () => closeChangelogModal());
+    actionsWrap.appendChild(ackBtn);
+
+    if (CHANGELOG.length > limitCount) {
+      const expandBtn = document.createElement('button');
+      expandBtn.type = 'button';
+      expandBtn.className = 'btn-secondary changelog-expand-btn';
+      expandBtn.textContent = 'Pokaż pełną historię wcześniejszych wydań';
+      expandBtn.addEventListener('click', () => renderChangelog(0));
+      actionsWrap.appendChild(expandBtn);
+    }
+
+    elements.changelogModalBody.appendChild(actionsWrap);
   }
 }
 
@@ -2043,7 +2041,6 @@ function bootstrap() {
   updateFavButtonsState();
   updateHeaderFavBadge();
   renderFavoritesModal();
-  checkAppUpdateSplash();
   checkOnboardingWizard();
   
   // Route inputs are blank by default on app startup
@@ -2067,6 +2064,7 @@ function bootstrap() {
   }
 
   switchView(targetView, false);
+  checkAppUpdateSplash();
   if (urlParams.get('station')) {
     setStation(urlParams.get('station'));
   }
@@ -2736,9 +2734,8 @@ function switchView(viewName, pushHistory = true) {
   if (viewName === 'home') {
     if (elements.homeChoiceView) elements.homeChoiceView.style.display = 'flex';
     if (elements.disruptionCard) elements.disruptionCard.style.display = 'none';
-    clearInterval(state.refreshTimer);
-    if (elements.refreshBar) elements.refreshBar.style.width = '100%';
     renderHomeFavorites();
+    startAutoRefresh();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   } else if (viewName === 'station') {
     if (elements.stationView) elements.stationView.style.display = 'block';
@@ -2819,7 +2816,7 @@ async function fetchRouteConnections() {
     if (elements.routeMapAllBtn) {
       elements.routeMapAllBtn.style.display = 'inline-flex';
       elements.routeMapAllBtn.href = getMapRouteUrl(fromVal, toVal);
-      elements.routeMapAllBtn.title = state.mapProvider === 'osm' ? 'Pokaż trasę na OpenStreetMap' : 'Pokaż trasę na Google Maps';
+      elements.routeMapAllBtn.title = 'Pokaż trasę na OpenStreetMap';
     }
     updateFavButtonsState();
   } catch (err) {
@@ -3010,7 +3007,7 @@ function renderRouteConnections(connections, fromName, toName, routeData) {
             <span class="arrow-indicator">▾</span>
           </button>
         ` : '')}
-        <a href="${getMapRouteUrl(conn.from_station, conn.to_station)}" target="_blank" rel="noopener noreferrer" class="conn-action-pill map-pill" title="Pokaż trasę na mapie (${state.mapProvider === 'osm' ? 'OpenStreetMap' : 'Google Maps'})">
+        <a href="${getMapRouteUrl(conn.from_station, conn.to_station)}" target="_blank" rel="noopener noreferrer" class="conn-action-pill map-pill" title="Pokaż trasę na mapie (OpenStreetMap)">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon>
             <line x1="8" y1="2" x2="8" y2="18"></line>
@@ -3631,7 +3628,7 @@ function renderDepartures(departures) {
             <span class="arrow-indicator">▾</span>
           </button>
         ` : ''}
-        <a href="${getMapStationUrl(state.currentStation.name, dep.direction)}" target="_blank" rel="noopener noreferrer" class="dep-map-btn" title="Pokaż trasę na mapie (${state.mapProvider === 'osm' ? 'OpenStreetMap' : 'Google Maps'})">
+        <a href="${getMapStationUrl(state.currentStation.name, dep.direction)}" target="_blank" rel="noopener noreferrer" class="dep-map-btn" title="Pokaż trasę na mapie (OpenStreetMap)">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon>
             <line x1="8" y1="2" x2="8" y2="18"></line>
@@ -5548,10 +5545,10 @@ function startAutoRefresh() {
   state.timerRemaining = state.autoRefreshInterval;
 
   state.refreshTimer = setInterval(() => {
-    if (state.activeView !== 'station') return;
+    if (state.activeView !== 'station' && state.activeView !== 'home') return;
 
-    // Do not auto-advance when inspecting future schedule (tomorrow/calendar)
-    if (state.scheduleFilter && state.scheduleFilter.mode !== 'now') {
+    // Do not auto-advance when inspecting future schedule (tomorrow/calendar) on station board
+    if (state.activeView === 'station' && state.scheduleFilter && state.scheduleFilter.mode !== 'now') {
       if (elements.refreshBar) elements.refreshBar.style.width = '100%';
       return;
     }
@@ -5576,10 +5573,14 @@ function startAutoRefresh() {
 
     if (state.timerRemaining <= 0) {
       resetRefreshTimer();
-      fetchDepartures(true); // background silent refresh without wiping DOM
+      if (state.activeView === 'station') {
+        fetchDepartures(true); // background silent refresh without wiping DOM
+      } else if (state.activeView === 'home') {
+        renderHomeFavorites();
+      }
       fetchDisruptions();
       fetchDelays();
-    fetchDailyTrainsStats();
+      fetchDailyTrainsStats();
     }
   }, 1000);
 }
@@ -6187,14 +6188,17 @@ function setupEventListeners() {
     if (state.theme === 'halloween' && !isHalloweenActive()) {
       applyTheme(localStorage.getItem('kolej_theme_saved_pre_halloween') || 'cyber-dark');
     }
-    if (state.activeView === 'station' && state.selectedStation) {
-      fetchDepartures(state.selectedStation.id, state.selectedStation.name, false);
-      resetRefreshTimer();
+    startCountdownTicker();
+    if (state.activeView === 'station' && state.currentStation && state.currentStation.name) {
+      fetchDepartures(true);
+      startAutoRefresh();
     } else if (state.activeView === 'home') {
+      renderHomeFavorites();
       fetchDisruptions().catch(() => {});
-  fetchDelays().catch(() => {});
-  startDelaysPolling();
+      fetchDelays().catch(() => {});
+      startDelaysPolling();
       fetchDailyTrainsStats().catch(() => {});
+      startAutoRefresh();
     }
   }
 
@@ -6768,19 +6772,6 @@ function setupEventListeners() {
     });
   });
 
-  // Map Provider radio buttons
-  if (elements.mapOptionOsm) {
-    elements.mapOptionOsm.addEventListener('change', () => {
-      setMapProvider('osm');
-    });
-  }
-
-  if (elements.mapOptionGoogle) {
-    elements.mapOptionGoogle.addEventListener('change', () => {
-      setMapProvider('google');
-    });
-  }
-
   // Global Escape key closes any open modal without reopening changelog
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
@@ -7234,7 +7225,7 @@ function initOnboardingWizard() {
   // Next button
   if (elements.wizardNextBtn) {
     elements.wizardNextBtn.addEventListener("click", () => {
-      if (wizardCurrentStep < 5) {
+      if (wizardCurrentStep < 4) {
         renderWizardStep(wizardCurrentStep + 1);
       }
     });
@@ -7252,7 +7243,7 @@ function initOnboardingWizard() {
   stepItems.forEach((item) => {
     item.addEventListener("click", () => {
       const targetStep = parseInt(item.dataset.step, 10);
-      if (targetStep >= 1 && targetStep <= 5) {
+      if (targetStep >= 1 && targetStep <= 4) {
         renderWizardStep(targetStep);
       }
     });
@@ -7266,16 +7257,7 @@ function initOnboardingWizard() {
     });
   }
 
-  // Step 2 Map choices change
-  const mapRadios = document.querySelectorAll('input[name="wizardMapRadio"]');
-  mapRadios.forEach((r) => {
-    r.addEventListener("change", () => {
-      setMapProvider(r.value);
-      renderWizardMaps();
-    });
-  });
-
-  // Step 4 Station search input
+  // Step 3 Station search input
   if (elements.wizardStationInput) {
     let wizardSearchTimer = null;
     elements.wizardStationInput.addEventListener("input", (e) => {
@@ -7351,7 +7333,7 @@ function renderWizardStep(step) {
   wizardCurrentStep = step;
 
   // Toggle step view panels
-  for (let s = 1; s <= 5; s++) {
+  for (let s = 1; s <= 4; s++) {
     const el = document.getElementById(`wizardStep${s}`);
     if (el) el.style.display = s === step ? "block" : "none";
   }
@@ -7369,18 +7351,17 @@ function renderWizardStep(step) {
     elements.wizardPrevBtn.style.display = step > 1 ? "inline-block" : "none";
   }
   if (elements.wizardNextBtn) {
-    elements.wizardNextBtn.style.display = step < 5 ? "inline-block" : "none";
+    elements.wizardNextBtn.style.display = step < 4 ? "inline-block" : "none";
   }
   if (elements.wizardFinishBtn) {
-    elements.wizardFinishBtn.style.display = step === 5 ? "inline-block" : "none";
+    elements.wizardFinishBtn.style.display = step === 4 ? "inline-block" : "none";
   }
 
   // Render specific content
   if (step === 1) renderWizardThemes();
-  else if (step === 2) renderWizardMaps();
-  else if (step === 3) renderWizardLines();
-  else if (step === 4) renderWizardStation();
-  else if (step === 5) renderWizardIntervals();
+  else if (step === 2) renderWizardLines();
+  else if (step === 3) renderWizardStation();
+  else if (step === 4) renderWizardIntervals();
 }
 
 function renderWizardThemes() {
