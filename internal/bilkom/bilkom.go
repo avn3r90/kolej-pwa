@@ -136,7 +136,7 @@ func FallbackDeduceLine(operator string, direction string, trainNumber string) s
 	}
 
 	if operator == "KM" {
-		if strings.Contains(d, "modlin") || (strings.Contains(d, "lotnisk") && strings.Contains(d, "chopina")) {
+		if strings.Contains(d, "modlin") || (strings.Contains(d, "lotnisk") && strings.Contains(d, "chopina")) || strings.HasPrefix(trainNumber, "99") {
 			return "RL"
 		}
 		if strings.Contains(d, "skierniewic") || strings.Contains(d, "żyrard") || strings.Contains(d, "zyrard") || strings.Contains(d, "grodzisk") {
@@ -148,7 +148,7 @@ func FallbackDeduceLine(operator string, direction string, trainNumber string) s
 		if strings.Contains(d, "sochaczew") || strings.Contains(d, "łowicz") || strings.Contains(d, "lowicz") || strings.Contains(d, "kutno") || strings.Contains(d, "błonie") || strings.Contains(d, "blonie") || strings.Contains(d, "płock") || strings.Contains(d, "plock") {
 			return "R3"
 		}
-		if strings.Contains(d, "małkini") || strings.Contains(d, "malkini") || strings.Contains(d, "tłuszcz") || strings.Contains(d, "tluszcz") || strings.Contains(d, "ostrołęk") || strings.Contains(d, "ostrolek") || strings.Contains(d, "wołomin") || strings.Contains(d, "wolomin") || strings.Contains(d, "czyżew") || strings.Contains(d, "czyzew") || strings.Contains(d, "chorzel") {
+		if strings.Contains(d, "małkini") || strings.Contains(d, "malkini") || strings.Contains(d, "tłuszcz") || strings.Contains(d, "tluszcz") || strings.Contains(d, "ostrołęk") || strings.Contains(d, "ostrolek") || strings.Contains(d, "wołomin") || strings.Contains(d, "wolomin") || strings.Contains(d, "czyżew") || strings.Contains(d, "czyzew") || strings.Contains(d, "chorzel") || strings.Contains(d, "wileńsk") || strings.Contains(d, "wilensk") {
 			return "R6"
 		}
 		if strings.Contains(d, "dęblin") || strings.Contains(d, "deblin") || strings.Contains(d, "pilaw") || strings.Contains(d, "celestyn") {
@@ -157,8 +157,11 @@ func FallbackDeduceLine(operator string, direction string, trainNumber string) s
 		if strings.Contains(d, "radom") || strings.Contains(d, "skarżysk") || strings.Contains(d, "skarzysko") || strings.Contains(d, "wark") || strings.Contains(d, "piaseczno") || strings.Contains(d, "góra kalwari") || strings.Contains(d, "gora kalwari") {
 			return "R8"
 		}
-		if strings.Contains(d, "działdow") || strings.Contains(d, "dzialdow") || strings.Contains(d, "mław") || strings.Contains(d, "mlaw") || strings.Contains(d, "ciechan") || strings.Contains(d, "nasielsk") || strings.Contains(d, "modlin") || strings.Contains(d, "nowy dwór") || strings.Contains(d, "nowy dwor") {
+		if strings.Contains(d, "działdow") || strings.Contains(d, "dzialdow") || strings.Contains(d, "mław") || strings.Contains(d, "mlaw") || strings.Contains(d, "ciechan") || strings.Contains(d, "nasielsk") || strings.Contains(d, "nowy dwór") || strings.Contains(d, "nowy dwor") {
 			return "R9"
+		}
+		if strings.Contains(d, "zachodnia peron 9") || strings.HasPrefix(trainNumber, "916") || strings.HasPrefix(trainNumber, "514") || strings.HasPrefix(trainNumber, "516") {
+			return "R90"
 		}
 		return "KM"
 	}
@@ -213,14 +216,16 @@ func resolveLineForTrain(t DepartureTrain) DepartureTrain {
 		}
 	}
 
-	// Fallback to intelligent deduction
+	// Fallback to intelligent deduction (do not cache generic "KM"/"SKM" so future calls can still resolve via Bilkom)
 	fallback := FallbackDeduceLine(t.Operator, t.Direction, t.TrainNumber)
-	lineCodeCacheMu.Lock()
-	if len(lineCodeCache) >= constMaxLineCodeCacheSize {
-		lineCodeCache = make(map[string]string, 256)
+	if fallback != "" && fallback != "KM" && fallback != "SKM" {
+		lineCodeCacheMu.Lock()
+		if len(lineCodeCache) >= constMaxLineCodeCacheSize {
+			lineCodeCache = make(map[string]string, 256)
+		}
+		lineCodeCache[cacheKey] = fallback
+		lineCodeCacheMu.Unlock()
 	}
-	lineCodeCache[cacheKey] = fallback
-	lineCodeCacheMu.Unlock()
 	t.Line = fallback
 	return t
 }
@@ -441,17 +446,31 @@ func FetchStationBoard(
 		})
 	}
 
-	// Concurrently resolve lines with bounded workers (only first 18 trains hit /podroz/szczegoly to avoid Bilkom throttling)
+	// Concurrently resolve lines with bounded workers (use cached badges for free; cap uncached HTTP detail lookups at 24)
 	var wg sync.WaitGroup
 	resolvedTrains := make([]DepartureTrain, len(rawTrains))
 	sem := make(chan struct{}, 8)
+	uncachedLookups := 0
 
 	for i, t := range rawTrains {
-		if i >= 18 {
+		cacheKey := fmt.Sprintf("%s_%s_%s", t.Carrier, t.TrainNumber, strings.ToLower(strings.TrimSpace(t.Direction)))
+		lineCodeCacheMu.RLock()
+		cachedLine, hasCached := lineCodeCache[cacheKey]
+		lineCodeCacheMu.RUnlock()
+
+		if hasCached && cachedLine != "" {
+			t.Line = cachedLine
+			resolvedTrains[i] = t
+			continue
+		}
+
+		if uncachedLookups >= 24 {
 			t.Line = FallbackDeduceLine(t.Operator, t.Direction, t.TrainNumber)
 			resolvedTrains[i] = t
 			continue
 		}
+
+		uncachedLookups++
 		wg.Add(1)
 		go func(idx int, tr DepartureTrain) {
 			defer wg.Done()

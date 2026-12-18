@@ -405,14 +405,24 @@ const elements = {
 };
 
 // 0. Changelog & System Preferences (Themes & Map Provider)
-const CURRENT_APP_VERSION = 'v1.0.12';
+const CURRENT_APP_VERSION = 'v1.0.13';
 
 const CHANGELOG = [
+  {
+    version: 'v1.0.13',
+    date: '18 grudnia 2026',
+    title: 'Wydanie 1.0.13: Precyzyjne oznaczanie linii KM (RL, R90, R6) oraz ukrycie S30 przed startem',
+    current: true,
+    changes: [
+      'Usprawniono rozpoznawanie kodów linii Kolei Mazowieckich (korzystanie z lineCodeCache przed limitem zapytań HTTP, brak zapisu ogólnego „KM” przy błędzie sieci oraz dedukcja RL / R90 / R6 dla kursów w stronę Warszawy).',
+      'Ukryto linię SKM S30 w kreatorze konfiguracji do dnia jej uruchomienia (17 stycznia 2027 r.).'
+    ]
+  },
   {
     version: 'v1.0.12',
     date: '14 grudnia 2026',
     title: 'Wydanie 1.0.12: Optymalizacja zużycia pamięci RAM i stabilność na Raspberry Pi / VPS',
-    current: true,
+    current: false,
     changes: [
       'Usunięto nieograniczony wzrost mapy lineCodeCache w parserze Bilkom (stabilny klucz przewoźnik + numer pociągu + kierunek oraz twardy limit 2000 wpisów).',
       'Ograniczono buforowanie pamięci podręcznej (MemoryCache do 500 wpisów + odzyskiwanie bucketów mapy) oraz bufor stron i pulę połączeń w 3 bazach SQLite (lines_overlay.db, push.db, telemetry.db).',
@@ -7114,7 +7124,9 @@ const WIZARD_THEMES = [
   { id: "light-clean", title: "Jasny Czysty", sub: "Minimalizm dzienny", swatchClass: "light-clean-swatch" }
 ];
 
-const WIZARD_SKM_LINES = ["S1", "S2", "S3", "S30", "S4", "S40"];
+const WIZARD_SKM_LINES = (new Date().toISOString().slice(0, 10) >= '2027-01-17')
+  ? ["S1", "S2", "S3", "S30", "S4", "S40"]
+  : ["S1", "S2", "S3", "S4", "S40"];
 const WIZARD_KM_LINES = [
   "R1", "R2", "R3", "R6", "R7", "R8", "R9", "RL",
   "R21", "R31", "R60", "R61", "R62", "R80", "R81", "R82", "R90", "R91"

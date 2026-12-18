@@ -46,3 +46,21 @@ func TestStationExtIDCache(t *testing.T) {
 		t.Fatalf("GetCachedStationExtID = %q, want 5102099", got)
 	}
 }
+
+func TestFallbackDeduceLineKM(t *testing.T) {
+	cases := []struct {
+		dir string
+		num string
+		want string
+	}{
+		{"Warszawa Okęcie", "99842", "RL"},
+		{"Góra Kalwaria", "99806", "RL"},
+		{"Warszawa Zachodnia peron 9", "91606", "R90"},
+		{"Warszawa Wileńska", "61234", "R6"},
+	}
+	for _, tc := range cases {
+		if got := FallbackDeduceLine("KM", tc.dir, tc.num); got != tc.want {
+			t.Fatalf("FallbackDeduceLine(KM, %q, %q) = %q, want %q", tc.dir, tc.num, got, tc.want)
+		}
+	}
+}
