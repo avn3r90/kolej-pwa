@@ -405,14 +405,25 @@ const elements = {
 };
 
 // 0. Changelog & System Preferences (Themes & Map Provider)
-const CURRENT_APP_VERSION = 'v1.0.13';
+const CURRENT_APP_VERSION = 'v1.0.14';
 
 const CHANGELOG = [
+  {
+    version: 'v1.0.14',
+    date: '18 grudnia 2026',
+    title: 'Wydanie 1.0.14: Podsumowanie łącznych opóźnień, jednorazowe okno nowości i wyrównanie filtra',
+    current: true,
+    changes: [
+      'Dodano podsumowanie „Aktualne, łączne opóźnienie na monitorowanych stacjach” z sumą minut i liczbą pociągów na górze karty i zakładki opóźnień.',
+      'Wprowadzono automatyczne, jednorazowe wyświetlanie listy zmian bieżącego wydania zaraz po uruchomieniu nowszej wersji aplikacji.',
+      'Wyrównano wysokość i wyśrodkowanie przycisku filtra „Opóźnione (N)” względem pozostałych przycisków na tablicy stacji.'
+    ]
+  },
   {
     version: 'v1.0.13',
     date: '18 grudnia 2026',
     title: 'Wydanie 1.0.13: Precyzyjne oznaczanie linii KM (RL, R90, R6) oraz ukrycie S30 przed startem',
-    current: true,
+    current: false,
     changes: [
       'Usprawniono rozpoznawanie kodów linii Kolei Mazowieckich (korzystanie z lineCodeCache przed limitem zapytań HTTP, brak zapisu ogólnego „KM” przy błędzie sieci oraz dedukcja RL / R90 / R6 dla kursów w stronę Warszawy).',
       'Ukryto linię SKM S30 w kreatorze konfiguracji do dnia jej uruchomienia (17 stycznia 2027 r.).'
@@ -1672,7 +1683,8 @@ function checkAppUpdateSplash() {
   }
   const lastSeen = localStorage.getItem('kolej_last_seen_version');
   if (lastSeen !== CURRENT_APP_VERSION) {
-    showUpdateSplash();
+    localStorage.setItem('kolej_last_seen_version', CURRENT_APP_VERSION);
+    openChangelogModal(true);
   }
 }
 
@@ -1886,9 +1898,9 @@ function closeSettingsModal(syncHistory = true) {
   }
 }
 
-function openChangelogModal() {
+function openChangelogModal(onlyLatest = false) {
   if (elements.changelogModal) {
-    renderChangelog();
+    renderChangelog(onlyLatest);
     navHistory.pushModal('changelog');
     elements.changelogModal.classList.add('open');
     document.body.style.overflow = 'hidden';
@@ -1907,11 +1919,20 @@ function closeChangelogModal(syncHistory = true) {
   setTimeout(() => checkRadarPromoPopup(), 250);
 }
 
-function renderChangelog() {
+function renderChangelog(onlyLatest = false) {
   if (!elements.changelogModalBody) return;
   elements.changelogModalBody.innerHTML = '';
 
-  CHANGELOG.forEach((item) => {
+  const list = (onlyLatest && CHANGELOG.length > 0) ? [CHANGELOG[0]] : CHANGELOG;
+
+  if (onlyLatest && CHANGELOG.length > 0) {
+    const notice = document.createElement('div');
+    notice.className = 'changelog-update-banner';
+    notice.textContent = `Zaktualizowano aplikację do wersji ${CHANGELOG[0].version}. Oto lista zmian w tym wydaniu:`;
+    elements.changelogModalBody.appendChild(notice);
+  }
+
+  list.forEach((item) => {
     const card = document.createElement('div');
     card.className = `changelog-card ${item.current ? 'current' : ''}`;
     card.innerHTML = `
@@ -1928,6 +1949,15 @@ function renderChangelog() {
     `;
     elements.changelogModalBody.appendChild(card);
   });
+
+  if (onlyLatest && CHANGELOG.length > 1) {
+    const expandBtn = document.createElement('button');
+    expandBtn.type = 'button';
+    expandBtn.className = 'btn-secondary changelog-expand-btn';
+    expandBtn.textContent = 'Pokaż pełną historię wcześniejszych wydań';
+    expandBtn.addEventListener('click', () => renderChangelog(false));
+    elements.changelogModalBody.appendChild(expandBtn);
+  }
 }
 
 function openTechSpecModal() {
@@ -4729,6 +4759,8 @@ function renderHomeDelays() {
   // Deduplikacja pociągów (jeden wpis z najgorszym opóźnieniem i listą stacji)
   const uniqueDelayedTrains = deduplicateDelayedTrains(delayedTrains);
   const totalDelayedTrains = uniqueDelayedTrains.length;
+  const totalDelayMinutes = uniqueDelayedTrains.reduce((sum, tr) => sum + (Number(tr.delay_minutes) || 0), 0);
+  const maxDelayMinutes = uniqueDelayedTrains.reduce((mx, tr) => Math.max(mx, Number(tr.delay_minutes) || 0), 0);
   const updatedAt = delaysData.updated_at || '';
   const top3Trains = uniqueDelayedTrains.slice(0, 3);
   const top3Stations = stationsList.filter(s => s.trains_count > 0).slice(0, 4);
@@ -4754,7 +4786,18 @@ function renderHomeDelays() {
       elements.homeDelaysCardBtnLabel.textContent = 'Szczegóły ▾';
     }
 
-    let bodyHtml = `<div class="home-delays-grid">`;
+    const totalDelayFormatted = totalDelayMinutes >= 60
+      ? `+${totalDelayMinutes} min (${Math.floor(totalDelayMinutes / 60)}h ${totalDelayMinutes % 60}m)`
+      : `+${totalDelayMinutes} min`;
+
+    let bodyHtml = `
+      <div class="delays-total-summary-bar">
+        <span class="delays-total-label">Aktualne, łączne opóźnienie na monitorowanych stacjach:</span>
+        <span class="delays-total-value tabular-num">${totalDelayFormatted}</span>
+        <span class="delays-total-meta tabular-num">(${totalDelayedTrains} poc. • maks. +${maxDelayMinutes} min)</span>
+      </div>
+      <div class="home-delays-grid">
+    `;
 
     // Sekcja 1: Największe opóźnienia (bez duplikatów)
     bodyHtml += `
@@ -5021,8 +5064,20 @@ function renderDisruptionsModalContent() {
   const stationsList = delaysData.stations || [];
   const uniqueAllTrains = deduplicateDelayedTrains(delaysData.delayed_trains || []);
   const totalDelayedTrains = uniqueAllTrains.length > 0 ? uniqueAllTrains.length : (delaysData.total_delayed_trains || delayedLines.reduce((acc, l) => acc + (l.trains_count || 1), 0));
+  const modalTotalDelayMin = uniqueAllTrains.reduce((sum, tr) => sum + (Number(tr.delay_minutes) || 0), 0);
+  const modalMaxDelayMin = uniqueAllTrains.reduce((mx, tr) => Math.max(mx, Number(tr.delay_minutes) || 0), 0);
+  const modalTotalFormatted = modalTotalDelayMin >= 60
+    ? `+${modalTotalDelayMin} min (${Math.floor(modalTotalDelayMin / 60)}h ${modalTotalDelayMin % 60}m)`
+    : `+${modalTotalDelayMin} min`;
 
   let html = `
+    ${totalDelayedTrains > 0 && modalTotalDelayMin > 0 ? `
+      <div class="delays-total-summary-bar delays-total-summary-modal">
+        <span class="delays-total-label">Aktualne, łączne opóźnienie na monitorowanych stacjach:</span>
+        <span class="delays-total-value tabular-num">${modalTotalFormatted}</span>
+        <span class="delays-total-meta tabular-num">(${totalDelayedTrains} poc. • maks. +${modalMaxDelayMin} min)</span>
+      </div>
+    ` : ''}
     <div class="delays-view-controls">
       <div class="delays-subview-toggle">
         <button type="button" class="delays-subview-btn ${state.delaysSubView === 'lines' ? 'active' : ''}" id="delaysSubViewLinesBtn">
