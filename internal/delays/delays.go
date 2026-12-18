@@ -99,7 +99,7 @@ func GetComprehensiveDelaysSummary() NetworkDelaysSummary {
 		go func(hName, hID string) {
 			defer wg.Done()
 			trains, err := bilkom.FetchStationBoard(hID, hName, false, "", "")
-			if err != nil || len(trains) == 0 {
+			if err != nil || len(trains) == 0 || isFallbackBoard(trains) {
 				return
 			}
 			atomic.AddInt32(&successfulHubs, 1)
@@ -279,6 +279,18 @@ func GetComprehensiveDelaysSummary() NetworkDelaysSummary {
 	return res
 }
 
+func isFallbackBoard(trains []bilkom.DepartureTrain) bool {
+	if len(trains) == 0 {
+		return false
+	}
+	for _, t := range trains {
+		if !t.IsFallback {
+			return false
+		}
+	}
+	return true
+}
+
 func FetchStationDelays(stationName, stationID string) StationDelaySummary {
 	targetID := stations.ExtractExtID(stationID)
 	targetName := stationName
@@ -295,7 +307,7 @@ func FetchStationDelays(stationName, stationID string) StationDelaySummary {
 	}
 
 	trains, err := bilkom.FetchStationBoard(targetID, targetName, false, "", "")
-	if err != nil || len(trains) == 0 {
+	if err != nil || len(trains) == 0 || isFallbackBoard(trains) {
 		norm := stations.NormalizeStationName(targetName)
 		stationDelaysCacheMu.RLock()
 		cached, ok := lastStationDelays[norm]

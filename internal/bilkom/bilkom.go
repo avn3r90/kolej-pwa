@@ -32,6 +32,7 @@ type DepartureTrain struct {
 	RawPlatformTrack string  `json:"raw_platform_track"`
 	DetailsLink      *string `json:"details_link"`
 	Line             string  `json:"line"`
+	IsFallback       bool    `json:"is_fallback,omitempty"`
 }
 
 type TrainStop struct {
@@ -609,6 +610,7 @@ func getFallbackBoard(stationName string) []DepartureTrain {
 			Direction:     p.Direction,
 			Platform:      &platStr,
 			Line:          p.Line,
+			IsFallback:    true,
 		})
 	}
 

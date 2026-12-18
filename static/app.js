@@ -405,14 +405,23 @@ const elements = {
 };
 
 // 0. Changelog & System Preferences (Themes & Map Provider)
-const CURRENT_APP_VERSION = 'v1.0.16';
+const CURRENT_APP_VERSION = 'v1.0.17';
 
 const CHANGELOG = [
+  {
+    version: 'v1.0.17',
+    date: '18 grudnia 2026',
+    title: 'Wydanie 1.0.17: Ochrona pamięci podręcznej opóźnień przed pustymi odpowiedziami Bilkom',
+    current: true,
+    changes: [
+      'Zabezpieczono agregator opóźnień przed nadpisywaniem aktualnych danych zerowymi wynikami z syntetycznej tablicy awaryjnej, gdy Bilkom zwraca puste odpowiedzi lub błędy HTTP 500.'
+    ]
+  },
   {
     version: 'v1.0.16',
     date: '18 grudnia 2026',
     title: 'Wydanie 1.0.16: Naprawa autoodświeżania, wyłączny OpenStreetMap i poprawki linii S3',
-    current: true,
+    current: false,
     changes: [
       'Naprawiono automatyczne odświeżanie (wznawianie timera po powrocie z tła/odblokowaniu ekranu oraz cykliczne odświeżanie mini-tablic na Pulpicie).',
       'Zastąpiono mylące oznaczenie „S30” z Bilkomu na kursach przez Centralną na Lotnisko Chopina właściwym kodem „S3” (do startu nowej linii S30 w dniu 17.01.2027 r.).',
