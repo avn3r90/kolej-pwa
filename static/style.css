@@ -7982,6 +7982,30 @@ input:checked + .slider:before {
   border-radius: 4px;
 }
 
+.delays-projected-badge {
+  font-size: var(--text-xs, 0.75rem);
+  font-weight: 600;
+  color: var(--text-muted);
+  background: rgba(148, 163, 184, 0.12);
+  border: 1px dashed rgba(148, 163, 184, 0.45);
+  padding: 1px 6px;
+  border-radius: var(--radius-xs, 4px);
+}
+
+.delays-section-subtitle {
+  margin-top: 16px;
+  margin-bottom: 4px;
+  font-size: var(--text-xs, 0.75rem);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
 .delayed-trains-sublist {
   display: flex;
   flex-direction: column;

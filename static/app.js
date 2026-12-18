@@ -405,14 +405,24 @@ const elements = {
 };
 
 // 0. Changelog & System Preferences (Themes & Map Provider)
-const CURRENT_APP_VERSION = 'v1.0.17';
+const CURRENT_APP_VERSION = 'v1.0.18';
 
 const CHANGELOG = [
+  {
+    version: 'v1.0.18',
+    date: '18 grudnia 2026',
+    title: 'Wydanie 1.0.18: Prognozowanie opóźnień dla kolejnych stacji na trasie',
+    current: true,
+    changes: [
+      'Dodano wyliczanie prognozowanych opóźnień dla kolejnych stacji na trasie opóźnionych pociągów (na podstawie cache’owanych postojów kursu) bez obciążania Bilkomu odpytywaniem dziesiątek tablic.',
+      'W zakładce opóźnień i na Pulpicie wyraźnie rozdzielono węzły mierzone na żywo od stacji prognozowanych z biegu pociągów.'
+    ]
+  },
   {
     version: 'v1.0.17',
     date: '18 grudnia 2026',
     title: 'Wydanie 1.0.17: Ochrona pamięci podręcznej opóźnień przed pustymi odpowiedziami Bilkom',
-    current: true,
+    current: false,
     changes: [
       'Zabezpieczono agregator opóźnień przed nadpisywaniem aktualnych danych zerowymi wynikami z syntetycznej tablicy awaryjnej, gdy Bilkom zwraca puste odpowiedzi lub błędy HTTP 500.'
     ]
@@ -4878,7 +4888,7 @@ function renderHomeDelays() {
         const countWord = st.trains_count === 1 ? 'pociąg' : (st.trains_count < 5 ? 'pociągi' : 'pociągów');
         const stTier = getDelayTierInfo(st.max_delay_minutes);
         bodyHtml += `
-          <div class="home-delays-station-item" data-station="${escapeHtml(st.station_name)}" title="Sprawdź opóźnienia na stacji ${escapeHtml(st.station_name)}">
+          <div class="home-delays-station-item" data-station="${escapeHtml(st.station_name)}" title="${st.is_projected ? 'Prognoza opóźnienia na trasie dla stacji ' : 'Sprawdź opóźnienia na stacji '}${escapeHtml(st.station_name)}">
             <div class="home-delays-station-left">
               <span class="home-delays-station-icon" aria-hidden="true">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
@@ -4886,6 +4896,7 @@ function renderHomeDelays() {
                 </svg>
               </span>
               <span class="home-delays-station-name" title="${escapeHtml(st.station_name)}">${escapeHtml(st.station_name)}</span>
+              ${st.is_projected ? '<span class="delays-projected-badge" title="Prognoza z biegu pociągów">prognoza</span>' : ''}
             </div>
             <div class="home-delays-station-meta">
               <span class="home-delays-station-count">${st.trains_count} ${countWord}</span>
@@ -5205,6 +5216,9 @@ function renderDisruptionsModalContent() {
     // Subview: Według stacji
     const curStName = state.currentStation ? state.currentStation.name : 'Warszawa Zachodnia';
     const selStation = state.delaysSelectedStation || 'all';
+    const measuredHubsList = stationsList.filter(st => !st.is_projected);
+    const projectedStationsList = stationsList.filter(st => st.is_projected);
+    const pillProjectedList = projectedStationsList.slice(0, 6);
 
     html += `
       <div class="disruptions-category-section delays-section">
@@ -5216,20 +5230,25 @@ function renderDisruptionsModalContent() {
             </svg>
             <span class="disruptions-category-title">Opóźnienia na stacji kolejowej</span>
           </div>
-          <span class="disruptions-category-sub">Wybierz lub wyszukaj dowolną stację, aby sprawdzić jej opóźnione odjazdy</span>
+          <span class="disruptions-category-sub">Węzły mierzone na żywo oraz prognozy dla kolejnych stacji na trasach opóźnionych pociągów</span>
         </div>
 
         <!-- Quick Station Selector Pills -->
         <div class="delays-stations-pills">
           <button type="button" class="delays-station-pill ${selStation === 'all' ? 'active' : ''}" data-station="all">
-            Wszystkie węzły (${totalDelayedTrains})
+            Wszystkie (${totalDelayedTrains})
           </button>
           <button type="button" class="delays-station-pill ${selStation === curStName ? 'active' : ''}" data-station="${escapeHtml(curStName)}">
             ${escapeHtml(curStName)}
           </button>
-          ${stationsList.map(st => `
+          ${measuredHubsList.map(st => `
             <button type="button" class="delays-station-pill ${selStation === st.station_name ? 'active' : ''}" data-station="${escapeHtml(st.station_name)}">
               ${escapeHtml(st.station_name)} (${st.trains_count})
+            </button>
+          `).join('')}
+          ${pillProjectedList.map(st => `
+            <button type="button" class="delays-station-pill ${selStation === st.station_name ? 'active' : ''}" data-station="${escapeHtml(st.station_name)}" title="Prognoza z biegu opóźnionych pociągów">
+              ~ ${escapeHtml(st.station_name)} (${st.trains_count})
             </button>
           `).join('')}
         </div>
@@ -5243,31 +5262,44 @@ function renderDisruptionsModalContent() {
 
     // Render station delayed trains
     if (selStation === 'all') {
-      const delayedHubs = stationsList.filter(st => (st.trains_count > 0) || (st.trains && st.trains.length > 0));
-      if (delayedHubs.length > 0) {
-        html += `<div style="display: flex; flex-direction: column; gap: 12px; margin-top: 12px;">`;
-        delayedHubs.forEach(st => {
-          const trList = Array.isArray(st.trains) ? st.trains : [];
-          html += `
-            <div class="delayed-line-card">
-              <div class="delayed-line-card-header">
-                <div class="delayed-line-badge-group">
-                  <span style="font-weight: 800; font-size: 0.95rem; color: var(--text-primary);">${escapeHtml(st.station_name)}</span>
-                  <span class="delayed-line-val">maks. ${escapeHtml(st.max_delay_text || '')}</span>
-                  <span class="delayed-trains-count-badge">${st.trains_count} ${st.trains_count === 1 ? 'pociąg' : (st.trains_count < 5 ? 'pociągi' : 'pociągów')}</span>
+      const delayedHubs = measuredHubsList.filter(st => (st.trains_count > 0) || (st.trains && st.trains.length > 0));
+      const delayedProjected = projectedStationsList.filter(st => (st.trains_count > 0) || (st.trains && st.trains.length > 0));
+      const renderStationDelayCard = (st, keyPrefix) => {
+        const trList = Array.isArray(st.trains) ? st.trains : [];
+        return `
+          <div class="delayed-line-card">
+            <div class="delayed-line-card-header">
+              <div class="delayed-line-badge-group">
+                <span style="font-weight: 800; font-size: 0.95rem; color: var(--text-primary);">${escapeHtml(st.station_name)}</span>
+                ${st.is_projected ? '<span class="delays-projected-badge" title="Prognoza na podstawie opóźnień wykrytych na węzłach">Prognoza</span>' : ''}
+                <span class="delayed-line-val">maks. ${escapeHtml(st.max_delay_text || '')}</span>
+                <span class="delayed-trains-count-badge">${st.trains_count} ${st.trains_count === 1 ? 'pociąg' : (st.trains_count < 5 ? 'pociągi' : 'pociągów')}</span>
+              </div>
+            </div>
+            ${trList.length > 0 ? `
+              <div class="delayed-trains-sublist" style="margin-top: 4px;">
+                <div class="delayed-trains-sublist-items">
+                  ${trList.map((tr, trIdx) => renderDelayedTrainPillWithStops(tr, `${keyPrefix}_${st.station_name}_${trIdx}`, tr.operator || 'km')).join('')}
                 </div>
               </div>
-              ${trList.length > 0 ? `
-                <div class="delayed-trains-sublist" style="margin-top: 4px;">
-                  <div class="delayed-trains-sublist-items">
-                    ${trList.map((tr, trIdx) => renderDelayedTrainPillWithStops(tr, `hub_${st.station_name}_${trIdx}`, tr.operator || 'km')).join('')}
-                  </div>
-                </div>
-              ` : ''}
-            </div>
-          `;
-        });
-        html += `</div>`;
+            ` : ''}
+          </div>
+        `;
+      };
+
+      if (delayedHubs.length > 0 || delayedProjected.length > 0) {
+        if (delayedHubs.length > 0) {
+          html += `<div class="delays-section-subtitle"><span>Węzły mierzone na żywo (${delayedHubs.length})</span></div>`;
+          html += `<div style="display: flex; flex-direction: column; gap: 12px; margin-top: 8px;">`;
+          delayedHubs.forEach(st => { html += renderStationDelayCard(st, 'hub'); });
+          html += `</div>`;
+        }
+        if (delayedProjected.length > 0) {
+          html += `<div class="delays-section-subtitle"><span>Stacje na trasie opóźnionych pociągów (${delayedProjected.length})</span></div>`;
+          html += `<div style="display: flex; flex-direction: column; gap: 12px; margin-top: 8px;">`;
+          delayedProjected.forEach(st => { html += renderStationDelayCard(st, 'proj'); });
+          html += `</div>`;
+        }
       } else {
         html += `
           <div class="delays-all-clear-box" style="margin-top: 12px;">
@@ -5278,7 +5310,10 @@ function renderDisruptionsModalContent() {
       }
     } else {
       // Specific station selected
-      const stData = state.delaysStationData || (delaysData.by_station ? delaysData.by_station[selStation] : null);
+      const cachedProjSt = delaysData.by_station ? delaysData.by_station[selStation] : null;
+      const stData = (state.delaysStationData && Array.isArray(state.delaysStationData.trains) && state.delaysStationData.trains.length > 0)
+        ? state.delaysStationData
+        : (cachedProjSt || state.delaysStationData);
       const selTrains = (stData && Array.isArray(stData.trains)) ? stData.trains : [];
       if (stData && selTrains.length > 0) {
         html += `
@@ -5287,6 +5322,7 @@ function renderDisruptionsModalContent() {
               <div class="delayed-line-card-header">
                 <div class="delayed-line-badge-group">
                   <span style="font-weight: 800; font-size: 1rem; color: var(--text-primary);">Stacja ${escapeHtml(selStation)}</span>
+                  ${stData.is_projected ? '<span class="delays-projected-badge" title="Prognoza na podstawie opóźnień wykrytych na węzłach">Prognoza z trasy</span>' : ''}
                   <span class="delayed-line-val">maks. ${escapeHtml(stData.max_delay_text || '')}</span>
                   <span class="delayed-trains-count-badge">${selTrains.length} ${selTrains.length === 1 ? 'pociąg' : (selTrains.length < 5 ? 'pociągi' : 'pociągów')}</span>
                 </div>
