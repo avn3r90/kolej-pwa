@@ -72,7 +72,7 @@ var (
 	reDirection   = regexp.MustCompile(`(?s)<div class="direction">\s*([^<]+)\s*</div>`)
 	reTrack       = regexp.MustCompile(`(?s)<div class="track">\s*([^<]+)\s*</div>`)
 	reDetailsLink = regexp.MustCompile(`href=['"](/podroz/szczegoly[^'"]+)['"]`)
-	reLineBadge   = regexp.MustCompile(`title=['"]([A-Z0-9]+)\s*&lt;hr/&gt;`)
+	reLineBadge   = regexp.MustCompile(`title=['"]((?:S[1-9][0-9]?|RE?[1-9][0-9]?|RL))(?:\s+[^'"]*?)?\s*&lt;hr/&gt;`)
 	reHHMM        = regexp.MustCompile(`\b([0-9]{1,2}:[0-9]{2})\b`)
 
 	romanMap = map[string]string{

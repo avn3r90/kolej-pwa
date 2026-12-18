@@ -405,14 +405,23 @@ const elements = {
 };
 
 // 0. Changelog & System Preferences (Themes & Map Provider)
-const CURRENT_APP_VERSION = 'v1.0.14';
+const CURRENT_APP_VERSION = 'v1.0.15';
 
 const CHANGELOG = [
+  {
+    version: 'v1.0.15',
+    date: '18 grudnia 2026',
+    title: 'Wydanie 1.0.15: Rozpoznawanie linii dla pociągów imiennych Kolei Mazowieckich',
+    current: true,
+    changes: [
+      'Naprawiono wykrywanie numeru linii w szczegółach kursu Bilkom dla pociągów imiennych Kolei Mazowieckich (np. „RE1 KROSNO”), dzięki czemu na tablicach i w opóźnieniach wyświetlają się z właściwym kodem linii zamiast ogólnego „KM”.'
+    ]
+  },
   {
     version: 'v1.0.14',
     date: '18 grudnia 2026',
     title: 'Wydanie 1.0.14: Podsumowanie łącznych opóźnień, jednorazowe okno nowości i wyrównanie filtra',
-    current: true,
+    current: false,
     changes: [
       'Dodano podsumowanie „Aktualne, łączne opóźnienie na monitorowanych stacjach” z sumą minut i liczbą pociągów na górze karty i zakładki opóźnień.',
       'Wprowadzono automatyczne, jednorazowe wyświetlanie listy zmian bieżącego wydania zaraz po uruchomieniu nowszej wersji aplikacji.',

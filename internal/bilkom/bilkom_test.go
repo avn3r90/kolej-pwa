@@ -64,3 +64,21 @@ func TestFallbackDeduceLineKM(t *testing.T) {
 		}
 	}
 }
+
+func TestLineBadgeRegexNamedTrains(t *testing.T) {
+	samples := []struct {
+		html string
+		want string
+	}{
+		{`title="RE1   KROSNO&lt;hr/&gt;Dostępne od Żyrardów"`, "RE1"},
+		{`title="R90 &lt;hr/&gt;Koleje Mazowieckie"`, "R90"},
+		{`title="RL &lt;hr/&gt;"`, "RL"},
+		{`title="S30 &lt;hr/&gt;"`, "S30"},
+	}
+	for _, s := range samples {
+		m := reLineBadge.FindStringSubmatch(s.html)
+		if len(m) < 2 || m[1] != s.want {
+			t.Fatalf("reLineBadge(%q) = %v, want %q", s.html, m, s.want)
+		}
+	}
+}

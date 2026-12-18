@@ -1,10 +1,10 @@
-# Kolej Warszawska – SKM & KM Live (Go & PWA v1.0.14)
+# Kolej Warszawska – SKM & KM Live (Go & PWA v1.0.15)
 
 Lekka, nowoczesna i ultra-wydajna aplikacja webowa typu PWA (Progressive Web App) z **backendem przepisanym w całości do języka Go** do śledzenia odjazdów na żywo, opóźnień, peronów/torów, wyszukiwarki linii, statystyk dobowych, **ulubionych stacji i tras z serduszkiem (❤️) w Cookies**, **powiadomień push o utrudnieniach dla obserwowanych linii** dla **Szybkiej Kolei Miejskiej (SKM)** i **Kolei Mazowieckich (KM)**.
 
 ---
 
-## ⚡ Backend w Go & Optymalizacja pod Raspberry Pi & Homelab (v1.0.14)
+## ⚡ Backend w Go & Optymalizacja pod Raspberry Pi & Homelab (v1.0.15)
 
 Backend aplikacji to w 100% czysty kod w **języku Go** (Zero-CGO Stack, `chi`, `modernc.org/sqlite`, `goquery`, `webpush-go`):
 * **Czysty Go – zero Pythona:** Cały kod, testy integracyjne (`go test ./...`) oraz narzędzia kompilacji i paczkowania (`cmd/builder`) działają w natywnym Go.
@@ -16,7 +16,7 @@ Backend aplikacji to w 100% czysty kod w **języku Go** (Zero-CGO Stack, `chi`, 
 
 ---
 
-## 🚆 Główne Funkcje (Wersja 1.0.14)
+## 🚆 Główne Funkcje (Wersja 1.0.15)
 
 * **Monitor Rozkładu Look-ahead (D+3 / D+7) i dynamiczny overlay SQLite (NOWOŚĆ w v1.0.3):** Nocny skaner w tle (ok. 03:00 czasu warszawskiego + co 30 min w trybie live) weryfikuje tablice 4 głównych stacji węzłowych na 3 i 7 dni naprzód, wykrywając nowe linie, kierunki końcowe oraz zmiany postojów. Powtarzalne warianty (≥ 3 obserwacje) są automatycznie zapisywane w `data/lines_overlay.db` i dołączane do `/api/lines`, a katalog udostępnia wersjonowanie przez `/api/lines-version` oraz nagłówek `ETag` (`304 Not Modified`).
 
