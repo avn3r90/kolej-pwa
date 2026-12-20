@@ -91,3 +91,21 @@ func TestNormalizeBilkomLineBadge(t *testing.T) {
 		t.Fatalf("expected S30 to Warszawa Targówek to stay S30, got %q", got)
 	}
 }
+
+func TestAddMinutesHHMMAndStopIndex(t *testing.T) {
+	if got := AddMinutesHHMM("14:55", 10); got != "15:05" {
+		t.Fatalf("AddMinutesHHMM(14:55, 10) = %q, want 15:05", got)
+	}
+	if got := AddMinutesHHMM("14:55", 0); got != "14:55" {
+		t.Fatalf("AddMinutesHHMM(14:55, 0) = %q, want 14:55", got)
+	}
+
+	stops := []TrainStop{
+		{StationName: "Warszawa Zachodnia", Time: "14:20"},
+		{StationName: "Legionowo Przystanek", Time: "14:46"},
+		{StationName: "Legionowo", Time: "14:49"},
+	}
+	if idx := findStopIndexForStation(stops, "Legionowo Przystanek", "14:46"); idx != 1 {
+		t.Fatalf("findStopIndexForStation = %d, want 1", idx)
+	}
+}

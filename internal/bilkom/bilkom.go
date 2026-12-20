@@ -18,21 +18,28 @@ import (
 	"kolej-pwa/internal/timesync"
 )
 
+type NextStopPreview struct {
+	Name string `json:"name"`
+	Time string `json:"time"`
+}
+
 type DepartureTrain struct {
-	Carrier          string  `json:"carrier"`
-	TrainNumber      string  `json:"train_number"`
-	Operator         string  `json:"operator"`
-	ScheduledTime    string  `json:"scheduled_time"`
-	EstimatedTime    string  `json:"estimated_time"`
-	DelayMinutes     int     `json:"delay_minutes"`
-	IsLate           bool    `json:"is_late"`
-	Direction        string  `json:"direction"`
-	Platform         *string `json:"platform"`
-	Track            *string `json:"track"`
-	RawPlatformTrack string  `json:"raw_platform_track"`
-	DetailsLink      *string `json:"details_link"`
-	Line             string  `json:"line"`
-	IsFallback       bool    `json:"is_fallback,omitempty"`
+	Carrier          string            `json:"carrier"`
+	TrainNumber      string            `json:"train_number"`
+	Operator         string            `json:"operator"`
+	ScheduledTime    string            `json:"scheduled_time"`
+	EstimatedTime    string            `json:"estimated_time"`
+	DelayMinutes     int               `json:"delay_minutes"`
+	IsLate           bool              `json:"is_late"`
+	Direction        string            `json:"direction"`
+	Platform         *string           `json:"platform"`
+	Track            *string           `json:"track"`
+	RawPlatformTrack string            `json:"raw_platform_track"`
+	DetailsLink      *string           `json:"details_link"`
+	Line             string            `json:"line"`
+	IsFallback       bool              `json:"is_fallback,omitempty"`
+	NextStops        []NextStopPreview `json:"next_stops,omitempty"`
+	RemainingStops   int               `json:"remaining_stops,omitempty"`
 }
 
 type TrainStop struct {
@@ -61,6 +68,9 @@ var (
 
 	boardCacheMu          sync.RWMutex
 	LastStationBoardCache = make(map[string][]DepartureTrain)
+
+	trainStopsCacheMu sync.RWMutex
+	trainStopsCache   = make(map[string]cachedTrainStops)
 
 	reRowBlocks1 = regexp.MustCompile(`(?s)<div class="timeTableRow">(.*?)</div>\s*</div>\s*</li>`)
 	reRowBlocks2 = regexp.MustCompile(`(?s)<div class="timeTableRow">(.*?)<div class="btnWrapper">`)
@@ -743,4 +753,174 @@ func FetchTrainStops(detailsURL string) ([]TrainStop, error) {
 	})
 
 	return stops, nil
+}
+
+type cachedTrainStops struct {
+	stops     []TrainStop
+	fetchedAt time.Time
+}
+
+const (
+	maxTrainStopsCacheSize = 300
+	trainStopsCacheTTL     = 4 * time.Hour
+)
+
+// FetchTrainStopsCached returns cached train stops for up to 4 hours, bounded to 300 entries.
+func FetchTrainStopsCached(trainNumber, detailsURL string) []TrainStop {
+	if detailsURL == "" {
+		return nil
+	}
+	key := trainNumber
+	if key == "" {
+		key = detailsURL
+	}
+
+	trainStopsCacheMu.RLock()
+	if entry, ok := trainStopsCache[key]; ok && time.Since(entry.fetchedAt) < trainStopsCacheTTL {
+		trainStopsCacheMu.RUnlock()
+		return entry.stops
+	}
+	trainStopsCacheMu.RUnlock()
+
+	stops, err := FetchTrainStops(detailsURL)
+	if err != nil || len(stops) == 0 {
+		return nil
+	}
+
+	trainStopsCacheMu.Lock()
+	if len(trainStopsCache) >= maxTrainStopsCacheSize {
+		now := time.Now()
+		var oldestKey string
+		var oldestTime time.Time
+		for k, v := range trainStopsCache {
+			if now.Sub(v.fetchedAt) >= trainStopsCacheTTL {
+				delete(trainStopsCache, k)
+			} else if oldestKey == "" || v.fetchedAt.Before(oldestTime) {
+				oldestKey = k
+				oldestTime = v.fetchedAt
+			}
+		}
+		if len(trainStopsCache) >= maxTrainStopsCacheSize && oldestKey != "" {
+			delete(trainStopsCache, oldestKey)
+		}
+	}
+	trainStopsCache[key] = cachedTrainStops{
+		stops:     stops,
+		fetchedAt: time.Now(),
+	}
+	trainStopsCacheMu.Unlock()
+
+	return stops
+}
+
+// AddMinutesHHMM adds addMin minutes to an HH:MM string.
+func AddMinutesHHMM(hhmm string, addMin int) string {
+	if hhmm == "" || hhmm == "--:--" || addMin <= 0 {
+		return hhmm
+	}
+	t, err := time.Parse("15:04", hhmm)
+	if err != nil {
+		return hhmm
+	}
+	return t.Add(time.Duration(addMin) * time.Minute).Format("15:04")
+}
+
+func findStopIndexForStation(stops []TrainStop, stationName, schedTime string) int {
+	normSt := stations.NormalizeStationName(stationName)
+	firstMatch := -1
+	for i, st := range stops {
+		if stations.NormalizeStationName(st.StationName) == normSt {
+			if firstMatch < 0 {
+				firstMatch = i
+			}
+			if schedTime != "" && (st.Time == schedTime || (st.DepartureTime != nil && *st.DepartureTime == schedTime) || (st.ArrivalTime != nil && *st.ArrivalTime == schedTime)) {
+				return i
+			}
+		}
+	}
+	return firstMatch
+}
+
+// EnrichNextStops populates up to 3 upcoming stops (with ETA) for the first maxTrains departures.
+func EnrichNextStops(trains []DepartureTrain, currentStationName string, maxTrains int) {
+	if len(trains) == 0 || currentStationName == "" || maxTrains <= 0 {
+		return
+	}
+	limit := len(trains)
+	if limit > maxTrains {
+		limit = maxTrains
+	}
+
+	type idxStops struct {
+		idx   int
+		stops []TrainStop
+	}
+
+	ch := make(chan idxStops, limit)
+	sem := make(chan struct{}, 4)
+	pending := 0
+
+	for i := 0; i < limit; i++ {
+		tr := trains[i]
+		if tr.IsFallback || tr.DetailsLink == nil || *tr.DetailsLink == "" || len(tr.NextStops) > 0 {
+			continue
+		}
+		pending++
+		go func(idx int, tNum, url string) {
+			sem <- struct{}{}
+			stops := FetchTrainStopsCached(tNum, url)
+			<-sem
+			ch <- idxStops{idx: idx, stops: stops}
+		}(i, tr.TrainNumber, *tr.DetailsLink)
+	}
+
+	if pending == 0 {
+		return
+	}
+
+	deadline := time.NewTimer(1400 * time.Millisecond)
+	defer deadline.Stop()
+
+	for received := 0; received < pending; received++ {
+		select {
+		case res := <-ch:
+			if len(res.stops) == 0 {
+				continue
+			}
+			tr := &trains[res.idx]
+			curIdx := findStopIndexForStation(res.stops, currentStationName, tr.ScheduledTime)
+			if curIdx < 0 || curIdx+1 >= len(res.stops) {
+				continue
+			}
+			totalAfter := len(res.stops) - (curIdx + 1)
+			previewCount := totalAfter
+			if previewCount > 3 {
+				previewCount = 3
+			}
+			previews := make([]NextStopPreview, 0, previewCount)
+			for j := curIdx + 1; j < curIdx+1+previewCount; j++ {
+				st := res.stops[j]
+				baseTime := st.Time
+				if st.ArrivalTime != nil && *st.ArrivalTime != "" {
+					baseTime = *st.ArrivalTime
+				} else if st.DepartureTime != nil && *st.DepartureTime != "" {
+					baseTime = *st.DepartureTime
+				}
+				delay := tr.DelayMinutes
+				if st.DelayMinutes > 0 {
+					delay = st.DelayMinutes
+				}
+				previews = append(previews, NextStopPreview{
+					Name: st.StationName,
+					Time: AddMinutesHHMM(baseTime, delay),
+				})
+			}
+			tr.NextStops = previews
+			if totalAfter > previewCount {
+				tr.RemainingStops = totalAfter - previewCount
+			}
+		case <-deadline.C:
+			return
+		}
+	}
 }

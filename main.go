@@ -32,7 +32,7 @@ import (
 	"kolej-pwa/internal/watcher"
 )
 
-const AppVersion = "1.0.18"
+const AppVersion = "1.0.19"
 
 func writeJSON(w http.ResponseWriter, status int, data interface{}) {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
@@ -184,6 +184,10 @@ func setupRouter() *chi.Mux {
 					filtered = append(filtered, t)
 				}
 			}
+		}
+
+		if stName != "" {
+			bilkom.EnrichNextStops(filtered, stName, 8)
 		}
 
 		res := map[string]interface{}{

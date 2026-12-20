@@ -405,14 +405,25 @@ const elements = {
 };
 
 // 0. Changelog & System Preferences (Themes & Map Provider)
-const CURRENT_APP_VERSION = 'v1.0.18';
+const CURRENT_APP_VERSION = 'v1.0.19';
 
 const CHANGELOG = [
+  {
+    version: 'v1.0.19',
+    date: '20 grudnia 2026',
+    title: 'Wydanie 1.0.19: 3 najbliższe stacje na karcie odjazdu i numer toru na Pulpicie',
+    current: true,
+    changes: [
+      'Dodano podgląd 3 najbliższych stacji z godziną dotarcia (z uwzględnieniem opóźnień) bezpośrednio na kartach w zakładce „Tablica” — w jednej linii na PC oraz w czytelnym, zawijanym pasie nad przyciskami na telefonie.',
+      'Rozszerzono mini-tablice ulubionych stacji na Pulpicie o numer toru obok peronu (np. P1/T3).',
+      'Wyeliminowano okresowe komunikaty o braku odjazdów na Pulpicie (korzystanie ze wspólnego cache’u LIVE i ochrona przed nadpisywaniem poprawnych odjazdów pustą odpowiedzią).'
+    ]
+  },
   {
     version: 'v1.0.18',
     date: '18 grudnia 2026',
     title: 'Wydanie 1.0.18: Prognozowanie opóźnień dla kolejnych stacji na trasie',
-    current: true,
+    current: false,
     changes: [
       'Dodano wyliczanie prognozowanych opóźnień dla kolejnych stacji na trasie opóźnionych pociągów (na podstawie cache’owanych postojów kursu) bez obciążania Bilkomu odpytywaniem dziesiątek tablic.',
       'W zakładce opóźnień i na Pulpicie wyraźnie rozdzielono węzły mierzone na żywo od stacji prognozowanych z biegu pociągów.'
@@ -2337,19 +2348,23 @@ async function resolveStationIdForMiniBoard(stName, stId) {
   return stId || stName;
 }
 
-function renderMiniBoardRows(rowsContainer, departures, stationName, stationId) {
+function getUpcomingKmSkmDepartures(departures) {
   const kmSkm = (departures || []).filter(d => d.operator === 'SKM' || d.operator === 'KM');
   const now = new Date();
   const curMin = now.getHours() * 60 + now.getMinutes();
 
-  const upcoming = kmSkm.filter(dep => {
+  return kmSkm.filter(dep => {
     const tStr = dep.estimated_time || dep.scheduled_time;
     const tMin = parseTimeToMinutes(tStr);
     if (tMin === null) return true;
     let diff = tMin - curMin;
     if (now.getHours() >= 21 && (tMin / 60) <= 5) diff += 1440;
     return diff >= -1;
-  }).slice(0, 3);
+  });
+}
+
+function renderMiniBoardRows(rowsContainer, departures, stationName, stationId) {
+  const upcoming = getUpcomingKmSkmDepartures(departures).slice(0, 3);
 
   if (upcoming.length === 0) {
     rowsContainer.innerHTML = `
@@ -2367,6 +2382,9 @@ function renderMiniBoardRows(rowsContainer, departures, stationName, stationId) 
     const countdownBadge = getCountdownBadge(targetTime, isLate, dep.delay_minutes);
     const tier = getDelayTierInfo(dep.delay_minutes);
     const platText = dep.platform ? dep.platform.replace(/peron\s*/i, 'P') : '';
+    const trackText = dep.track ? dep.track.replace(/tor\s*/i, 'T') : '';
+    const platTrackText = [platText, trackText].filter(Boolean).join('/');
+    const platTrackTitle = [dep.platform, dep.track].filter(Boolean).join(', ');
 
     return `
       <div class="sip-departure-strip fav-mini-row" role="button" tabindex="0">
@@ -2377,7 +2395,7 @@ function renderMiniBoardRows(rowsContainer, departures, stationName, stationId) 
         <span class="sip-line-plate line-badge ${lineClass}">${escapeHtml(displayLine)}</span>
         <div class="sip-dir-cell">
           <span class="sip-dir-name">${escapeHtml(dep.direction || 'Kierunek nieznany')}</span>
-          ${platText ? `<span class="sip-mini-plat">${escapeHtml(platText)}</span>` : ''}
+          ${platTrackText ? `<span class="sip-mini-plat" title="${escapeHtml(platTrackTitle)}">${escapeHtml(platTrackText)}</span>` : ''}
         </div>
         <div class="sip-status-cell">
           ${countdownBadge}
@@ -2414,22 +2432,27 @@ async function fetchStationMiniBoard(stName, stId, rowsContainer, token) {
 
   try {
     const resolvedId = await resolveStationIdForMiniBoard(stName, stId);
-    const now = new Date();
-    const h = String(now.getHours()).padStart(2, '0');
-    const m = String(now.getMinutes()).padStart(2, '0');
-    const d = String(now.getDate()).padStart(2, '0');
-    const mo = String(now.getMonth() + 1).padStart(2, '0');
-    const y = now.getFullYear();
-    const url = `/api/departures?id=${encodeURIComponent(resolvedId)}&name=${encodeURIComponent(stName)}&operator_filter=all&time=${h}:${m}&date=${d}${mo}${y}${h}${m}`;
+    const url = `/api/departures?id=${encodeURIComponent(resolvedId)}&name=${encodeURIComponent(stName)}&operator_filter=all`;
     const res = await fetch(url);
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const data = await res.json();
-    const deps = data.departures || [];
-    homeFavBoardCache.set(cacheKey, { ts: Date.now(), departures: deps, id: resolvedId });
+    let deps = data.departures || [];
+    const hasUpcoming = getUpcomingKmSkmDepartures(deps).length > 0;
+    if (!hasUpcoming && cached && (Date.now() - cached.ts) < 300000 && getUpcomingKmSkmDepartures(cached.departures).length > 0) {
+      deps = cached.departures;
+    } else {
+      homeFavBoardCache.set(cacheKey, { ts: Date.now(), departures: deps, id: resolvedId });
+    }
     if (token === homeFavRenderToken) {
       renderMiniBoardRows(rowsContainer, deps, stName, resolvedId);
     }
   } catch (err) {
+    if (cached && (Date.now() - cached.ts) < 300000 && getUpcomingKmSkmDepartures(cached.departures).length > 0) {
+      if (token === homeFavRenderToken) {
+        renderMiniBoardRows(rowsContainer, cached.departures, stName, cached.id || stId);
+      }
+      return;
+    }
     if (token === homeFavRenderToken) {
       rowsContainer.innerHTML = `<div class="fav-mini-empty">Nie udało się pobrać odjazdów na żywo. Kliknij nazwę stacji, aby spróbować ponownie.</div>`;
     }
@@ -3609,6 +3632,23 @@ function renderDepartures(departures) {
     const isFavTrain = isTrainServingFavorite(dep);
     const favHeartBadge = isFavTrain ? `<span class=\"train-fav-badge\" title=\"Pociąg jedzie do Twojej ulubionej stacji (${escapeHtml(dep.direction)})!\">★</span>` : '';
 
+    let nextStopsHtml = '';
+    if (Array.isArray(dep.next_stops) && dep.next_stops.length > 0) {
+      const timeCls = isLate ? 'dep-next-stop-time is-delayed' : 'dep-next-stop-time';
+      const itemsHtml = dep.next_stops.map(ns =>
+        `<span class="dep-next-stop-item"><span class="dep-next-stop-name">${escapeHtml(ns.name)}</span> <span class="${timeCls} tabular-num">${escapeHtml(ns.time)}</span></span>`
+      ).join('<span class="dep-next-stop-sep" aria-hidden="true">→</span>');
+      const remHtml = dep.remaining_stops > 0
+        ? `<span class="dep-next-stops-more">+${dep.remaining_stops}</span>`
+        : '';
+      nextStopsHtml = `
+        <div class="dep-next-stops" title="Najbliższe stacje na trasie">
+          <span class="dep-next-stops-label">Następne:</span>
+          <span class="dep-next-stops-list">${itemsHtml}${remHtml}</span>
+        </div>
+      `;
+    }
+
     card.innerHTML = `
       <div class="dep-card-header">
         <div class="dep-time-col">
@@ -3647,6 +3687,7 @@ function renderDepartures(departures) {
             <span class="arrow-indicator">▾</span>
           </button>
         ` : ''}
+        ${nextStopsHtml}
         <a href="${getMapStationUrl(state.currentStation.name, dep.direction)}" target="_blank" rel="noopener noreferrer" class="dep-map-btn" title="Pokaż trasę na mapie (OpenStreetMap)">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon>

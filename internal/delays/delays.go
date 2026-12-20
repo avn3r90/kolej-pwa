@@ -86,19 +86,6 @@ var (
 
 	stationDelaysCacheMu sync.RWMutex
 	lastStationDelays    = make(map[string]StationDelaySummary)
-
-	trainStopsCacheMu sync.RWMutex
-	trainStopsCache   = make(map[string]cachedTrainRoute)
-)
-
-type cachedTrainRoute struct {
-	stops     []bilkom.TrainStop
-	fetchedAt time.Time
-}
-
-const (
-	maxTrainStopsCacheSize = 250
-	trainStopsCacheTTL     = 4 * time.Hour
 )
 
 func GetComprehensiveDelaysSummary() NetworkDelaysSummary {
@@ -242,7 +229,7 @@ func GetComprehensiveDelaysSummary() NetworkDelaysSummary {
 		return delayedLines[i].DelayMinutes > delayedLines[j].DelayMinutes
 	})
 
-	projectDelaysToStations(allDelayedTrains, stationDelayMap, fetchStopsWithCache)
+	projectDelaysToStations(allDelayedTrains, stationDelayMap, bilkom.FetchTrainStopsCached)
 
 	stationList := make([]StationDelaySummary, 0)
 	for _, s := range stationDelayMap {
@@ -300,53 +287,6 @@ func GetComprehensiveDelaysSummary() NetworkDelaysSummary {
 	return res
 }
 
-func fetchStopsWithCache(trainNumber, detailsURL string) []bilkom.TrainStop {
-	if detailsURL == "" {
-		return nil
-	}
-	key := trainNumber
-	if key == "" {
-		key = detailsURL
-	}
-
-	trainStopsCacheMu.RLock()
-	if entry, ok := trainStopsCache[key]; ok && time.Since(entry.fetchedAt) < trainStopsCacheTTL {
-		trainStopsCacheMu.RUnlock()
-		return entry.stops
-	}
-	trainStopsCacheMu.RUnlock()
-
-	stops, err := bilkom.FetchTrainStops(detailsURL)
-	if err != nil || len(stops) == 0 {
-		return nil
-	}
-
-	trainStopsCacheMu.Lock()
-	if len(trainStopsCache) >= maxTrainStopsCacheSize {
-		now := time.Now()
-		var oldestKey string
-		var oldestTime time.Time
-		for k, v := range trainStopsCache {
-			if now.Sub(v.fetchedAt) >= trainStopsCacheTTL {
-				delete(trainStopsCache, k)
-			} else if oldestKey == "" || v.fetchedAt.Before(oldestTime) {
-				oldestKey = k
-				oldestTime = v.fetchedAt
-			}
-		}
-		if len(trainStopsCache) >= maxTrainStopsCacheSize && oldestKey != "" {
-			delete(trainStopsCache, oldestKey)
-		}
-	}
-	trainStopsCache[key] = cachedTrainRoute{
-		stops:     stops,
-		fetchedAt: time.Now(),
-	}
-	trainStopsCacheMu.Unlock()
-
-	return stops
-}
-
 func findHubStopIndex(stops []bilkom.TrainStop, hubName, schedTime string) int {
 	normHub := stations.NormalizeStationName(hubName)
 	firstMatch := -1
@@ -374,14 +314,7 @@ func pickStopTime(st bilkom.TrainStop) string {
 }
 
 func addMinutesHHMM(hhmm string, addMin int) string {
-	if hhmm == "" || hhmm == "--:--" {
-		return hhmm
-	}
-	t, err := time.Parse("15:04", hhmm)
-	if err != nil {
-		return hhmm
-	}
-	return t.Add(time.Duration(addMin) * time.Minute).Format("15:04")
+	return bilkom.AddMinutesHHMM(hhmm, addMin)
 }
 
 func projectDelaysToStations(
