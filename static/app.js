@@ -405,14 +405,23 @@ const elements = {
 };
 
 // 0. Changelog & System Preferences (Themes & Map Provider)
-const CURRENT_APP_VERSION = 'v1.0.19';
+const CURRENT_APP_VERSION = 'v1.0.20';
 
 const CHANGELOG = [
+  {
+    version: 'v1.0.20',
+    date: '20 grudnia 2026',
+    title: 'Wydanie 1.0.20: Zmiany kosmetyczne i drobne poprawki w interfejsie',
+    current: true,
+    changes: [
+      'Zmiany kosmetyczne i drobne poprawki w interfejsie.'
+    ]
+  },
   {
     version: 'v1.0.19',
     date: '20 grudnia 2026',
     title: 'Wydanie 1.0.19: 3 najbliższe stacje na karcie odjazdu i numer toru na Pulpicie',
-    current: true,
+    current: false,
     changes: [
       'Dodano podgląd 3 najbliższych stacji z godziną dotarcia (z uwzględnieniem opóźnień) bezpośrednio na kartach w zakładce „Tablica” — w jednej linii na PC oraz w czytelnym, zawijanym pasie nad przyciskami na telefonie.',
       'Rozszerzono mini-tablice ulubionych stacji na Pulpicie o numer toru obok peronu (np. P1/T3).',
@@ -3641,10 +3650,15 @@ function renderDepartures(departures) {
       const remHtml = dep.remaining_stops > 0
         ? `<span class="dep-next-stops-more">+${dep.remaining_stops}</span>`
         : '';
+      const mobileRemCount = (dep.remaining_stops || 0) + Math.max(0, dep.next_stops.length - 1);
+      const mobileRemHtml = mobileRemCount > 0
+        ? `<span class="dep-next-stops-more dep-next-stops-more-mobile">+${mobileRemCount}</span>`
+        : '';
       nextStopsHtml = `
         <div class="dep-next-stops" title="Najbliższe stacje na trasie">
-          <span class="dep-next-stops-label">Następne:</span>
-          <span class="dep-next-stops-list">${itemsHtml}${remHtml}</span>
+          <span class="dep-next-stops-label dep-next-stops-label-desktop">Następne:</span>
+          <span class="dep-next-stops-label dep-next-stops-label-mobile">Następna:</span>
+          <span class="dep-next-stops-list">${itemsHtml}${remHtml}${mobileRemHtml}</span>
         </div>
       `;
     }
