@@ -405,14 +405,23 @@ const elements = {
 };
 
 // 0. Changelog & System Preferences (Themes & Map Provider)
-const CURRENT_APP_VERSION = 'v1.0.20';
+const CURRENT_APP_VERSION = 'v1.0.21';
 
 const CHANGELOG = [
+  {
+    version: 'v1.0.21',
+    date: '23 grudnia 2026',
+    title: 'Wydanie 1.0.21: Aktualizacja katalogu linii S40 oraz RE91',
+    current: true,
+    changes: [
+      'Zaktualizowano przebieg i kierunki linii SKM S40 (dodano relację Piaseczno ⟷ Warszawa Rakowiec) oraz KM RE91 (rozszerzono trasę o odcinek warszawski przez Młynów, Gdańską, Legionowo i Modlin).'
+    ]
+  },
   {
     version: 'v1.0.20',
     date: '20 grudnia 2026',
     title: 'Wydanie 1.0.20: Zmiany kosmetyczne i drobne poprawki w interfejsie',
-    current: true,
+    current: false,
     changes: [
       'Zmiany kosmetyczne i drobne poprawki w interfejsie.'
     ]
